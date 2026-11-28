@@ -17,5 +17,5 @@ castle, house, car, potion, sun, wave, mountain, crown, coin, treasure, magnifyi
 star) are cut, not redrawn, from the same transparent sheet, under the same licence (CC BY-SA 4.0, « Davy45270 »).
 
 - Cutting table: the `mot-*` entries of `decoupe.json` (box on the sheet, alpha under 4 % set to 0, trimmed to the
-  drawing, fitted in 120 px and centred in 128 px, then encoded).
+  drawing, fitted in 120 px, centred in 128 px, resized to 96 px, then encoded).
 - A word with no picture in this list shows its card without one: no picture is drawn by code in its place.

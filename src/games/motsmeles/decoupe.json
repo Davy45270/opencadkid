@@ -44,10 +44,10 @@
         634
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 5446
+      "octets": 3992
     },
     {
       "id": "mot-terre",
@@ -59,10 +59,10 @@
         633
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 5922
+      "octets": 4200
     },
     {
       "id": "mot-fusee",
@@ -74,10 +74,10 @@
         628
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 5970
+      "octets": 4154
     },
     {
       "id": "mot-foret",
@@ -89,10 +89,10 @@
         628
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 5856
+      "octets": 4132
     },
     {
       "id": "mot-ballon",
@@ -104,10 +104,10 @@
         631
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 5136
+      "octets": 3562
     },
     {
       "id": "mot-livre",
@@ -119,10 +119,10 @@
         639
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 4344
+      "octets": 3222
     },
     {
       "id": "mot-chateau",
@@ -134,10 +134,10 @@
         612
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 6308
+      "octets": 4382
     },
     {
       "id": "mot-maison",
@@ -149,10 +149,10 @@
         736
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 4594
+      "octets": 3430
     },
     {
       "id": "mot-voiture",
@@ -164,10 +164,10 @@
         746
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 4342
+      "octets": 3184
     },
     {
       "id": "mot-potion",
@@ -179,10 +179,10 @@
         735
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 4920
+      "octets": 3636
     },
     {
       "id": "mot-soleil",
@@ -194,10 +194,10 @@
         737
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 6558
+      "octets": 4686
     },
     {
       "id": "mot-vague",
@@ -209,10 +209,10 @@
         748
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 5550
+      "octets": 3940
     },
     {
       "id": "mot-montagne",
@@ -224,10 +224,10 @@
         736
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 3450
+      "octets": 2396
     },
     {
       "id": "mot-couronne",
@@ -239,10 +239,10 @@
         872
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 6268
+      "octets": 4540
     },
     {
       "id": "mot-piece",
@@ -254,10 +254,10 @@
         878
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 6184
+      "octets": 4398
     },
     {
       "id": "mot-tresor",
@@ -269,10 +269,10 @@
         885
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 7314
+      "octets": 5142
     },
     {
       "id": "mot-loupe",
@@ -284,10 +284,10 @@
         877
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 4850
+      "octets": 3434
     },
     {
       "id": "mot-crayon",
@@ -299,10 +299,10 @@
         877
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 4678
+      "octets": 3504
     },
     {
       "id": "mot-ampoule",
@@ -314,10 +314,10 @@
         869
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 5398
+      "octets": 3748
     },
     {
       "id": "mot-plage",
@@ -329,10 +329,10 @@
         880
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 5200
+      "octets": 3722
     },
     {
       "id": "mot-etoile",
@@ -344,10 +344,10 @@
         384
       ],
       "ancre": "centre",
-      "taille": 128,
-      "rognage": "-trim, fit 120, centred in 128",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
       "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 5690
+      "octets": 4274
     }
   ]
 }
