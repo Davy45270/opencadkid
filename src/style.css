@@ -1326,6 +1326,10 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
 .motsmeles-level-list strong{font-size:clamp(24px,4vw,36px);line-height:1.15}
 .motsmeles-level-list span{font-size:1.125rem;white-space:nowrap}
 .motsmeles-level-list [aria-label]{position:absolute;top:0;right:6px;color:#8a672c}
+@media (orientation:portrait){
+    /* Share extra height beyond 740px across the four rows. */
+    .motsmeles-level-list{grid-auto-rows:minmax(max(72px,calc(72px + (100dvh - 740px) / 4)),1fr)}
+}
 @media (orientation:landscape){
     .motsmeles-levels{
         grid-template:"header header" auto "guide levels" minmax(0,1fr) / minmax(0,1fr) minmax(0,2fr);
