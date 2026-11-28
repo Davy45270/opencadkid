@@ -189,31 +189,98 @@ test('the instruction names the directions for the selected level', async ({ pag
     await expect(page.getByRole('status')).not.toContainText('gauche à droite');
 });
 
-test('Champion fits all 225 cells and fifteen readable cards at 360 × 740', async ({ page }, info) => {
-    test.skip(info.project.name !== 'mobile', 'Use the mobile viewport project.');
-    await page.setViewportSize({ width: 360, height: 740 });
-    const seed = seedWith(7, grid => grid.placements.length === 15);
-    await openLevel(page, 7, seed);
-    await expect(cells(page)).toHaveCount(225);
-    await expect(page.locator('[data-motsmeles-word]')).toHaveCount(15);
-    const layout = await page.locator('.motsmeles-play').evaluate(play => {
-        const fits = (el: Element): boolean => {
-            const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
-            return left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight && width > 0 && height > 0;
-        };
-        const cards = [...play.querySelectorAll('[data-motsmeles-word]')];
-        return {
-            scrolls: [document.documentElement, play.parentElement!].some(el => el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth),
-            gridWidth: play.querySelector('.motsmeles-grid')!.getBoundingClientRect().width,
-            visible: [...play.querySelectorAll('[data-motsmeles-cell]'), ...cards].every(fits),
-            smallestText: Math.min(...cards.map(card => parseFloat(getComputedStyle(card.querySelector('strong')!).fontSize))),
-        };
-    });
-    expect(layout.scrolls).toBe(false);
-    expect(layout.gridWidth).toBeGreaterThanOrEqual(360 * 0.94);
-    expect(layout.visible).toBe(true);
-    expect(layout.smallestText).toBeGreaterThanOrEqual(15);
-});
+// These seeds exercise the longest words and full card lists.
+const readingCases = [
+    { level: 4, seed: 16, target: 'COURONNE' },
+    { level: 6, seed: 3, target: 'DIPLODOCUS' },
+    { level: 7, seed: 354, target: 'DIPLODOCUS' },
+] as const;
+
+for (const [width, height] of [[360, 740], [390, 844], [844, 390], [1280, 800]] as const) {
+    for (const { level, seed, target } of readingCases) {
+        if (level === 6 && width !== 844) continue;
+        const desktop = width === 1280;
+        test(`level ${level} shows every word in full at ${width} × ${height}`, async ({ page }, info) => {
+            test.skip(info.project.name !== (desktop ? 'desktop' : 'mobile'), 'Use the matching viewport project.');
+            await page.setViewportSize({ width, height });
+            await openLevel(page, level, seed);
+
+            const { size, placements } = generate(level, seed);
+            const words = placements.map(({ word }) => word);
+            expect(words).toContain(target);
+            await expect(cells(page)).toHaveCount(size ** 2);
+            const cards = page.locator('[data-motsmeles-word]');
+            await expect(cards.locator('strong')).toHaveText(words);
+            if (level === 7 && width === 360) {
+                await expect(cards).toHaveCount(15);
+                // DIPLODOCUS has no illustration in the dictionary. Give it the
+                // same image footprint as COURONNE to exercise the tightest layout.
+                await cards.filter({ hasText: 'DIPLODOCUS' }).evaluate(card => {
+                    const picture = document.querySelector('[data-motsmeles-word="COURONNE"] img')!;
+                    card.prepend(picture.cloneNode());
+                });
+            }
+
+            const layout = await page.locator('.motsmeles-play').evaluate(play => {
+                const grid = play.querySelector('.motsmeles-grid')!.getBoundingClientRect();
+                const panel = play.querySelector('.motsmeles-words')!.getBoundingClientRect();
+                const hint = play.querySelector('.motsmeles-hint')!.getBoundingClientRect();
+                const instruction = play.querySelector('#motsmeles-message')!;
+                return {
+                    scrolls: [document.documentElement, play.parentElement!].some(el =>
+                        el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth),
+                    visible: [...play.querySelectorAll('.motsmeles-cell, .motsmeles-word, .motsmeles-bubble')].every(el => {
+                        const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
+                        return left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight && width > 0 && height > 0;
+                    }),
+                    gridWidth: grid.width,
+                    panelGap: panel.left - grid.right,
+                    sideGaps: [grid.left, innerWidth - panel.right],
+                    hintWidth: hint.width,
+                    hintHeight: hint.height,
+                    instructionSize: parseFloat(getComputedStyle(instruction).fontSize),
+                    labels: [...play.querySelectorAll('.motsmeles-word strong')].map(label => {
+                        const { height, left, right, top, bottom } = label.getBoundingClientRect();
+                        const card = label.parentElement!;
+                        const bounds = card.getBoundingClientRect();
+                        const picture = card.querySelector('img')?.getBoundingClientRect();
+                        const { lineHeight, fontSize } = getComputedStyle(label);
+                        return {
+                            word: label.textContent,
+                            height,
+                            contained: left >= bounds.left && right <= bounds.right && top >= bounds.top && bottom <= bounds.bottom,
+                            pictureAbove: !picture || picture.bottom <= top,
+                            lineHeight: parseFloat(lineHeight),
+                            fontSize: parseFloat(fontSize),
+                            scrollWidth: label.scrollWidth,
+                            clientWidth: label.clientWidth,
+                        };
+                    }),
+                };
+            });
+
+            expect(layout.scrolls).toBe(false);
+            expect(layout.visible).toBe(true);
+            if (level === 7 && width === 360) expect(layout.gridWidth).toBeGreaterThanOrEqual(width * 0.94);
+            for (const label of layout.labels) {
+                expect(label.contained, label.word).toBe(true);
+                expect(label.pictureAbove, label.word).toBe(true);
+                expect(label.height, label.word).toBeLessThanOrEqual(1.3 * label.lineHeight);
+                expect(label.scrollWidth, label.word).toBeLessThanOrEqual(label.clientWidth);
+                expect(label.fontSize, label.word).toBeGreaterThanOrEqual(desktop ? 18 : 15);
+            }
+            if (desktop) {
+                expect(layout.hintWidth).toBeGreaterThanOrEqual(44);
+                expect(layout.hintHeight).toBeGreaterThanOrEqual(44);
+                expect(layout.instructionSize).toBeGreaterThanOrEqual(16);
+                for (const gap of [layout.panelGap, ...layout.sideGaps]) {
+                    expect(gap).toBeGreaterThanOrEqual(0);
+                    expect(gap).toBeLessThanOrEqual(24);
+                }
+            }
+        });
+    }
+}
 
 test('touch cancellation clears the active selection', async ({ page, context }, info) => {
     test.skip(info.project.name !== 'mobile', 'Real mobile touch input only.');
