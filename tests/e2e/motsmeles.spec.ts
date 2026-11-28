@@ -597,7 +597,8 @@ test('all fifteen Champion cards can be reached inside the strip at 360 × 740',
         return (card.parentElement!.getBoundingClientRect().right - left) / width;
     })).toBeCloseTo(0.5, 1);
     for (const card of await cards.all()) {
-        await card.scrollIntoViewIfNeeded();
+        // scrollIntoViewIfNeeded leaves a half-visible card where it is: scroll the strip to it explicitly.
+        await card.evaluate(element => element.scrollIntoView({ inline: 'start', block: 'nearest' }));
         await expect(card).toBeVisible();
         await expect(card).toBeInViewport({ ratio: 0.99 });
     }
