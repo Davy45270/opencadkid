@@ -1,5 +1,5 @@
 import type { CDPSession, Page } from '@playwright/test';
-import type { Grid, Placement, State } from '../../src/engines/motsmeles';
+import { dictionary, generate, type Grid, type Placement, type State } from '../../src/engines/motsmeles';
 import { test, expect, touchFrame } from './helpers';
 
 const card = (page: Page) => page.locator('[data-game="motsmeles"]');
@@ -9,7 +9,16 @@ const marked = (page: Page, attribute: 'found' | 'selected') => page.locator(`[d
 const round = (page: Page): Promise<{ state: State; grid: Grid }> =>
     page.evaluate(() => (window as unknown as { __kid: { state: () => { motsmeles: { state: State; grid: Grid } } } }).__kid.state().motsmeles);
 
-async function openLevel(page: Page, level = 1): Promise<void> {
+async function openLevel(page: Page, level = 1, seed?: number): Promise<void> {
+    if (seed !== undefined) {
+        await page.addInitScript(seed => {
+            const original = crypto.getRandomValues.bind(crypto);
+            crypto.getRandomValues = array => {
+                if (array instanceof Uint32Array && array.length === 1) { array[0] = seed; return array; }
+                return original(array);
+            };
+        }, seed);
+    }
     await page.addInitScript(() => {
         localStorage.setItem('opencadkid.v1', JSON.stringify({ version: 1, locale: 'fr', voice: false, sound: false }));
         localStorage.setItem('opencadkid-son-2026-11-17', '1');
@@ -30,8 +39,10 @@ async function point(page: Page, index: number): Promise<{ x: number; y: number 
     const box = (await cells(page).nth(index).boundingBox())!;
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
-async function touch(cdp: CDPSession, page: Page, type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', index?: number): Promise<void> {
-    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: index === undefined ? [] : [await point(page, index)] });
+type ScreenPoint = { x: number; y: number };
+async function touch(cdp: CDPSession, page: Page, type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', target?: number | ScreenPoint): Promise<void> {
+    const location = typeof target === 'number' ? await point(page, target) : target;
+    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: location ? [location] : [] });
     await touchFrame(page);
 }
 async function expectFound(page: Page, word: Placement, path: number[]): Promise<void> {
@@ -71,23 +82,137 @@ test('an L-shaped finger drag finds no word', async ({ page, context }, info) =>
     await openLevel(page);
     const { grid } = await round(page);
     const word = grid.placements[0]!, path = wordCells(grid, word);
-    const start = path[0]!, end = path.at(-1)!, offset = word.row === 0 ? grid.size : -grid.size;
+    const start = path[0]!, end = path.at(-1)!;
+    const from = await point(page, start), to = await point(page, end);
+    const box = (await page.locator('.motsmeles-grid').boundingBox())!;
+    const offset = (word.row < grid.size / 2 ? 1 : -1) * 1.3 * box.height / grid.size;
     const cdp = await context.newCDPSession(page);
     await touch(cdp, page, 'touchStart', start);
-    await touch(cdp, page, 'touchMove', start + offset);
-    await touch(cdp, page, 'touchMove', end + offset);
+    await touch(cdp, page, 'touchMove', { x: from.x, y: from.y + offset });
+    await touch(cdp, page, 'touchMove', { x: to.x, y: to.y + offset });
     await touch(cdp, page, 'touchEnd');
     await expect(marked(page, 'found')).toHaveCount(0);
     // Returning to the real last letter still cannot make a bent trace valid.
     await touch(cdp, page, 'touchStart', start);
-    await touch(cdp, page, 'touchMove', start + offset);
-    await touch(cdp, page, 'touchMove', end + offset);
+    await touch(cdp, page, 'touchMove', { x: from.x, y: from.y + offset });
+    await touch(cdp, page, 'touchMove', { x: to.x, y: to.y + offset });
     await touch(cdp, page, 'touchMove', end);
     await touch(cdp, page, 'touchEnd');
     expect((await round(page)).state.found).toEqual([]);
     await expect(marked(page, 'found')).toHaveCount(0);
     await expect(marked(page, 'selected')).toHaveCount(0);
     await cdp.detach();
+});
+
+for (const drift of [0.9, 1.3]) {
+    test(`a finger drag drifts ${drift} cells from a level three word`, async ({ page, context }, info) => {
+        test.skip(info.project.name !== 'mobile', 'Real mobile touch input only.');
+        const seed = seedWith(3, grid => grid.placements.some(word => word.dir === 'E'));
+        await openLevel(page, 3, seed);
+        const before = await round(page);
+        const word = before.grid.placements.find(word => word.dir === 'E')!;
+        const path = wordCells(before.grid, word);
+        const start = await point(page, path[0]!), end = await point(page, path.at(-1)!);
+        const box = (await page.locator('.motsmeles-grid').boundingBox())!;
+        const offset = (word.row < before.grid.size / 2 ? 1 : -1) * drift * box.height / before.grid.size;
+        const cdp = await context.newCDPSession(page);
+        await touch(cdp, page, 'touchStart', start);
+        for (const fraction of [0.25, 0.5, 0.75]) {
+            await touch(cdp, page, 'touchMove', { x: start.x + (end.x - start.x) * fraction, y: start.y + offset });
+        }
+        await touch(cdp, page, 'touchMove', end);
+        await expect(marked(page, 'selected')).toHaveCount(drift < 1 ? path.length : 0);
+        await touch(cdp, page, 'touchEnd');
+        if (drift < 1) {
+            await expectFound(page, word, path);
+        } else {
+            expect((await round(page)).state).toEqual(before.state);
+            await expect(page.locator('[data-motsmeles-word][data-found]')).toHaveCount(0);
+            await expect(marked(page, 'found')).toHaveCount(0);
+        }
+        await cdp.detach();
+    });
+}
+
+function seedWith(level: number, condition: (grid: Grid) => boolean): number {
+    for (let seed = 0; seed < 100; seed++) if (condition(generate(level, seed))) return seed;
+    throw new Error(`No matching grid for level ${level}`);
+}
+
+test('the hint highlights the first cell and card of an unfound word', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'Real mobile touch input only.');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openLevel(page, 2);
+    const { grid } = await round(page);
+    const path = wordCells(grid, grid.placements[0]!);
+    await cells(page).nth(path[0]!).tap();
+    await cells(page).nth(path.at(-1)!).tap();
+    const before = await round(page);
+    expect(before.state.found).toEqual([grid.placements[0]!.word]);
+    const word = grid.placements[1]!;
+    const button = page.getByRole('button', { name: 'Indice' });
+    const bounds = (await button.boundingBox())!;
+    expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(44);
+    await button.tap();
+    const markedCell = page.locator('[data-motsmeles-cell][data-hint]');
+    const markedCard = page.locator('[data-motsmeles-word][data-hint]');
+    await expect(markedCell).toHaveAttribute('data-motsmeles-cell', String(word.row * before.grid.size + word.col));
+    await expect(markedCell).toHaveText(Array.from(word.word)[0]!);
+    await expect(markedCell).toHaveCSS('animation-name', 'none');
+    await expect(markedCard).toHaveAttribute('data-motsmeles-word', word.word);
+    expect((await round(page)).state).toEqual(before.state);
+    await expect(markedCell).toHaveCount(0);
+    await expect(markedCard).toHaveCount(0);
+});
+
+test('a level two card loads its illustration when the word has one', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'Use the mobile viewport project.');
+    const illustrated = new Set(dictionary.filter(entry => entry.image !== null).map(entry => entry.word));
+    const seed = seedWith(2, grid => grid.placements.some(p => illustrated.has(p.word)) && grid.placements.some(p => !illustrated.has(p.word)));
+    await openLevel(page, 2, seed);
+    const { grid } = await round(page);
+    const withPicture = grid.placements.find(p => illustrated.has(p.word))!;
+    const withoutPicture = grid.placements.find(p => !illustrated.has(p.word))!;
+    const image = page.locator(`[data-motsmeles-word="${withPicture.word}"] img`);
+    await expect(image).toHaveAttribute('alt', '');
+    expect(await image.evaluate(async (img: HTMLImageElement) => { await img.decode(); return img.naturalWidth; })).toBeGreaterThan(0);
+    await expect(page.locator(`[data-motsmeles-word="${withoutPicture.word}"] img`)).toHaveCount(0);
+});
+
+test('the instruction names the directions for the selected level', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'Real mobile touch input only.');
+    await openLevel(page);
+    await expect(page.getByRole('status')).toContainText('de gauche à droite');
+    await page.getByRole('button', { name: 'Retour' }).tap();
+    await levelButton(page, 2).tap();
+    await expect(page.getByRole('status')).toContainText('vers la droite ou vers le bas');
+    await expect(page.getByRole('status')).not.toContainText('gauche à droite');
+});
+
+test('Champion fits all 225 cells and fifteen readable cards at 360 × 740', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'Use the mobile viewport project.');
+    await page.setViewportSize({ width: 360, height: 740 });
+    const seed = seedWith(7, grid => grid.placements.length === 15);
+    await openLevel(page, 7, seed);
+    await expect(cells(page)).toHaveCount(225);
+    await expect(page.locator('[data-motsmeles-word]')).toHaveCount(15);
+    const layout = await page.locator('.motsmeles-play').evaluate(play => {
+        const fits = (el: Element): boolean => {
+            const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
+            return left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight && width > 0 && height > 0;
+        };
+        const cards = [...play.querySelectorAll('[data-motsmeles-word]')];
+        return {
+            scrolls: [document.documentElement, play.parentElement!].some(el => el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth),
+            gridWidth: play.querySelector('.motsmeles-grid')!.getBoundingClientRect().width,
+            visible: [...play.querySelectorAll('[data-motsmeles-cell]'), ...cards].every(fits),
+            smallestText: Math.min(...cards.map(card => parseFloat(getComputedStyle(card.querySelector('strong')!).fontSize))),
+        };
+    });
+    expect(layout.scrolls).toBe(false);
+    expect(layout.gridWidth).toBeGreaterThanOrEqual(360 * 0.94);
+    expect(layout.visible).toBe(true);
+    expect(layout.smallestText).toBeGreaterThanOrEqual(15);
 });
 
 test('touch cancellation clears the active selection', async ({ page, context }, info) => {
@@ -225,7 +350,7 @@ for (const [width, height, minOwlHeight] of [[390, 844, 140], [360, 740, 110], [
 }
 
 for (const [width, height] of [[390, 844], [360, 740], [405, 720], [1280, 800]] as const) {
-    test(`all word search levels fit at ${width} × ${height}`, async ({ page }, info) => {
+    test(`the first three word search levels fit at ${width} × ${height}`, async ({ page }, info) => {
         test.skip(info.project.name !== (width > height ? 'desktop' : 'mobile'), 'Use the matching viewport project.');
         await page.setViewportSize({ width, height });
         await openLevel(page);
@@ -272,7 +397,8 @@ for (const [width, height] of [[390, 844], [360, 740], [405, 720], [844, 390], [
 
         const picker = page.locator('.motsmeles-levels');
         const buttons = picker.locator('[data-motsmeles-level]');
-        await expect(buttons).toHaveCount(3);
+        await expect(buttons).toHaveCount(7);
+        await expect(levelButton(page, 7).getByText('15 × 15')).toBeVisible();
         await expect(levelButton(page, 1).getByText('4 × 4')).toBeVisible();
         await expect(levelButton(page, 1).getByLabel('Terminé')).toHaveText('★');
         await expect(picker.getByText('Choisis un niveau.')).toBeVisible();
@@ -299,9 +425,10 @@ for (const [width, height] of [[390, 844], [360, 740], [405, 720], [844, 390], [
                     owlRect.bottom - owlHeight - header.bottom,
                     bubble.top - owlRect.bottom,
                     boxes[0]!.top - bubble.bottom,
-                    boxes[1]!.top - boxes[0]!.bottom,
-                    boxes[2]!.top - boxes[1]!.bottom,
-                    innerHeight - safeBottom - boxes[2]!.bottom,
+                    boxes[2]!.top - boxes[0]!.bottom,
+                    boxes[4]!.top - boxes[2]!.bottom,
+                    boxes[6]!.top - boxes[4]!.bottom,
+                    innerHeight - safeBottom - boxes[6]!.bottom,
                 ],
                 owlRight: owlRect.right,
             };

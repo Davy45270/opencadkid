@@ -1,6 +1,6 @@
 # Opencadkid — game specification 1.1.0
 
-Audience: ages 4–8, primarily touch phones. French first, English included. No reading is required in child play, except in `dictee` (6 and up) and `motsmeles` (ages 5–7). Their cards show the suggested ages. Spoken instructions, procedural SVG pictograms, object illustrations and dot patterns convey the task. No timer, lives, punishment, advertising, purchase, account, analytics or external runtime resource. The first home gesture unlocks browser audio. Reduced motion removes shakes, bounces and decorative particles. Local speech voices are preferred; speech availability offline depends on installed device voices.
+Audience: ages 4–8, primarily touch phones. French first, English included. No reading is required in child play, except in `dictee` (6 and up) and `motsmeles` (ages 5–11). Their cards show the suggested ages. Spoken instructions, procedural SVG pictograms, object illustrations and dot patterns convey the task. No timer, lives, punishment, advertising, purchase, account, analytics or external runtime resource. The first home gesture unlocks browser audio. Reduced motion removes shakes, bounces and decorative particles. Local speech voices are preferred; speech availability offline depends on installed device voices.
 
 ## Catalogue
 
@@ -42,7 +42,7 @@ Audience: ages 4–8, primarily touch phones. French first, English included. No
 | vis | Les vis de Pestouille | Pestouille’s screws | Pestouille | Pestouille takes a toy apart to put it away: the child touches a free screw (or the plate holding it), which flies into the pot of its colour; a plate with no screw left falls into the toy chest. No reserve, no dead end, no clock, no lives: the only obstacle is the order, when a plate hides another; a useless touch is a funny try. 32 scenes, greedy- and robot-checked. |
 | grille | La grille de CaliRoux | CaliRoux’s grid | CaliRoux | A 4 × 4 then 6 × 6 grid of pictures, each picture once per row, column and square; touch an empty cell then a picture of the tray (or drag it). Only the right picture stays; a wrong one is a funny try and goes back. No clock, no lives, no numbers. 34 scenes, each with exactly one solution found by looking. |
 | autobus | Les bus de CaliRoux | CaliRoux’s buses | CaliRoux | Children wait at the bus stop, each for the bus of their colour; buses, grey cars and cones fill a little yard. Touch a vehicle: it drives straight ahead along its lane as far as it can, or backs up when it cannot go forward; a bus reaching its gate leaves with the first child, only if it is that child’s colour. No clock, no lives, no dead end: 32 scenes, each proved. |
-| motsmeles | Mystère des mots | Word mystery | Owl | Find short words in a grid, guided by an owl, at three levels and without a timer. |
+| motsmeles | Mystère des mots | Word mystery | Owl | Find short words in a grid, guided by an owl, at seven levels and without a timer. |
 | dictee | La dictée magique | The magic dictation | Lumi | For readers, 6 and up: a finite vertical feed of word cards; hear a French word, write it on a big keyboard (letters in order at the first grade), the card answers at once; spaced review of missed words. No clock, lives, streak or endless scrolling. |
 | atelier | L'atelier de Boubou | Boubou's studio | Boubou | Colour drawing regions and the background, paint over the model or on a blank page, play the model's animation; creation rather than scoring. |
 
@@ -1044,9 +1044,21 @@ Gallery format version 1 stores palette indices, positional region colours and h
 
 ## Word mystery: Mystère des mots
 
-- Three levels are open from the start. Découverte (Discovery) uses a 4×4 grid with 1–2 words placed rightward. Apprenti (Apprentice) uses a 5×5 grid with 2–3 words placed rightward or downward. Explorateur (Explorer) uses a 6×6 grid with 3–4 words in those same directions. Words do not share cells.
-- The French and English vocabularies use familiar short words. French accents carry through in uppercase NFC. A seeded generator draws words that fit, tries the longest first with bounded backtracking, and fills empty cells with letters A–Z. It checks that every target occurs exactly once and that no blocked word can be read in any of the eight directions. If retries on derived seeds fail, it uses a verified level-specific backup.
-- The owl explains the task aloud and in a bubble. Cards show the words and let the child listen to each one. On a phone the square grid sits between the owl and the cards. In landscape the owl and cards sit to the right of the grid. The play screen fills the viewport and the letters have touch targets of at least 44 CSS pixels at the supported sizes.
-- A straight finger, mouse or pen stroke can start at either end of a word. Two taps work too. With a keyboard, the arrow keys move the focus and Enter or Space mark each end. A cancelled stroke clears the selection. The active line is blue, an incorrect stroke flashes red briefly, and found words stay green with a strike and check mark on their cards. There is no clock or penalty.
-- When all the words are found, the owl celebrates briefly and says “Well done!”. The player can replay the level with a fresh grid or go to the next level when one exists. The owl stays still under reduced motion. Completion is recorded per level in `opencadkid.motsmeles.v1`. The owl and logo are precached for offline play.
-- `tests/motsmeles.test.ts` independently checks generated grids, line selection and records. `tests/e2e/motsmeles.spec.ts` covers real touch input, keyboard completion, saved progress and the full-screen layout.
+All seven levels are open from the start.
+
+| Level | Grid | Words | Directions | Shared cells |
+| --- | --- | --- | --- | --- |
+| Découverte / Discovery | 4×4 | 1–2 | Right | No |
+| Apprenti / Apprentice | 5×5 | 2–3 | Right and down | No |
+| Explorateur / Explorer | 6×6 | 3–4 | Right and down | No |
+| Aventurier / Adventurer | 8×8 | 5–6 | Right, down and diagonally down-right | No |
+| Détective / Detective | 10×10 | 6–8 | Right, down and both downward diagonals | No |
+| Expert | 12×12 | 8–10 | All eight directions | Identical letters only |
+| Champion | 15×15 | 10–15 | All eight directions | Identical letters only |
+
+- A seeded generator draws from familiar words in French and English, preserves uppercase NFC accents and places the longest words first with bounded backtracking. Empty cells use unaccented A–Z letters weighted by language. The generator checks for blocked words and extra occurrences of targets in all eight directions. It redraws only filler cells in offending sequences. If the bounded attempts fail, each level and language has a verified backup.
+- The owl explains the directions available at the selected level. The word cards show an illustration where available and can be tapped to hear the word. The hint highlights the starting cell and the card of the first unfound word for a few seconds. Under reduced motion, the highlight stays steady.
+- On a phone the square grid sits between the owl and the cards. On a 360×740 phone the Champion grid uses the full available width and all 225 cells and up to 15 cards fit without scrolling. Card text stays at least 15 CSS pixels. In landscape the owl and cards sit to the right of the grid.
+- A finger, mouse or pen stroke works from either end of a word. The stroke can stray up to one cell from its axis or half a cell behind its starting centre. Two taps work too. With a keyboard, the arrow keys move the focus and Enter or Space mark each end. A cancelled stroke clears the selection. The active line is blue, an incorrect stroke flashes red briefly, and found words stay green with a strike and check mark on their cards. There is no clock or penalty.
+- When all the words are found, the owl celebrates briefly and says “Well done!”. The player can replay the level with a fresh grid or go to the next level when one exists. The owl stays still under reduced motion. Completion is recorded per level in `opencadkid.motsmeles.v1`. The owl, logo and word illustrations are precached for offline play.
+- `tests/motsmeles.test.ts` independently checks generated grids, tracing, hints and records. `tests/e2e/motsmeles.spec.ts` covers real touch input, keyboard completion, saved progress, illustrations and the full-screen layout.
