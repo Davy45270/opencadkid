@@ -323,6 +323,18 @@ describe('hint (§ 6, § 7: the « Indice » button, PED 002)', () => {
         const s0 = start(3, 5), s1 = select(s0, ...ends(s0.grid, 0)).state;
         expect(hint(s1)?.word).toBe(s0.grid.placements[1]!.word);
     });
+
+    it('with a card touched, the hint is about that word; once it is found, or for a word not in the grid, back to the first unfound', () => {
+        for (const l of levels) for (let seed = 0; seed < 30; seed++) {
+            const s0 = start(l.id, seed), last = s0.grid.placements.length - 1, p = s0.grid.placements[last]!;
+            expect(hint(s0, p.word)).toEqual({ word: p.word, cell: cellsOf(s0.grid, last)[0] });
+            expect(hint(s0, 'PAS-DANS-LA-GRILLE')).toEqual(hint(s0));
+            expect(hint(s0, undefined)).toEqual(hint(s0));
+            const s1 = select(s0, ...ends(s0.grid, last)).state;
+            expect(hint(s1, p.word)).toEqual(hint(s1));
+            if (!s1.finished) expect(hint(s1, p.word)!.word).not.toBe(p.word);
+        }
+    });
 });
 
 describe('records (PRF 001)', () => {

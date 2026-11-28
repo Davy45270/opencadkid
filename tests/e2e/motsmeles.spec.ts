@@ -519,3 +519,62 @@ for (const [width, height] of [[390, 844], [360, 740], [405, 720], [844, 390], [
         if (width === 390) expect(layout.owlHeight).toBeGreaterThanOrEqual(160);
     });
 }
+
+// Written before the fix (red first). In portrait the grid spans the width at every level, and a word's picture
+// dominates its card, above the word: a child who cannot read yet finds the word by its picture.
+for (const [width, height] of [[360, 740], [390, 844], [405, 720]] as const) {
+    for (const level of [1, 2, 3, 4, 5, 6, 7]) {
+        test(`level ${level} at ${width} × ${height}: the grid spans at least 95 % of the width, without scrolling`, async ({ page }, info) => {
+            test.skip(info.project.name !== 'mobile', 'Use the mobile viewport project.');
+            await page.setViewportSize({ width, height });
+            await openLevel(page, level);
+            const m = await page.evaluate(() => ({
+                vw: innerWidth, vh: innerHeight, scrollH: document.documentElement.scrollHeight, scrollW: document.documentElement.scrollWidth,
+                grid: document.querySelector('.motsmeles-grid')!.getBoundingClientRect().width,
+            }));
+            expect(m.grid / m.vw, `grid ${m.grid} px of ${m.vw}`).toBeGreaterThanOrEqual(0.95);
+            expect(m.scrollH).toBeLessThanOrEqual(m.vh);
+            expect(m.scrollW).toBeLessThanOrEqual(m.vw);
+        });
+    }
+    for (const level of [2, 4, 7]) {
+        test(`level ${level} at ${width} × ${height}: each picture is at least 48 px, above its word, twice its height`, async ({ page }, info) => {
+            test.skip(info.project.name !== 'mobile', 'Use the mobile viewport project.');
+            await page.setViewportSize({ width, height });
+            const pictured = new Set(dictionary.filter(entry => entry.image !== null).map(entry => entry.word));
+            await openLevel(page, level, seedWith(level, grid => grid.placements.some(p => pictured.has(p.word))));
+            const pictures = await page.evaluate(async () => Promise.all([...document.querySelectorAll<HTMLImageElement>('[data-motsmeles-word] img')].map(async img => {
+                await img.decode().catch(() => undefined);
+                const card = img.closest('[data-motsmeles-word]')!, word = card.querySelector('strong')!.getBoundingClientRect(), box = img.getBoundingClientRect();
+                return { word: card.getAttribute('data-motsmeles-word'), width: box.width, height: box.height, bottom: box.bottom, wordTop: word.top, wordHeight: word.height, natural: img.naturalWidth };
+            })));
+            expect(pictures.length).toBeGreaterThan(0);
+            for (const p of pictures) {
+                expect(p.natural, `${p.word} loaded`).toBeGreaterThan(0);
+                expect(Math.min(p.width, p.height), `${p.word} picture size`).toBeGreaterThanOrEqual(48);
+                expect(p.bottom, `${p.word}: picture above the word`).toBeLessThanOrEqual(p.wordTop + 1);
+                expect(p.height, `${p.word}: picture dominates the word`).toBeGreaterThanOrEqual(2 * p.wordHeight);
+            }
+        });
+    }
+}
+
+test('the hint is about the card the child touched last, then back to the first unfound word', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'Real mobile touch input only.');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openLevel(page, 3, seedWith(3, grid => grid.placements.length >= 3));
+    const { grid } = await round(page);
+    const target = grid.placements.at(-1)!, first = grid.placements[0]!;
+    await page.locator(`[data-motsmeles-listen="${target.word}"]`).tap();
+    await page.getByRole('button', { name: 'Indice' }).tap();
+    const markedCell = page.locator('[data-motsmeles-cell][data-hint]');
+    await expect(markedCell).toHaveAttribute('data-motsmeles-cell', String(target.row * grid.size + target.col));
+    await expect(page.locator('[data-motsmeles-word][data-hint]')).toHaveAttribute('data-motsmeles-word', target.word);
+    // Once that word is found, the hint goes back to the first word not found.
+    const path = wordCells(grid, target);
+    await cells(page).nth(path[0]!).tap();
+    await cells(page).nth(path.at(-1)!).tap();
+    expect((await round(page)).state.found).toContain(target.word);
+    await page.getByRole('button', { name: 'Indice' }).tap();
+    await expect(page.locator('[data-motsmeles-cell][data-hint]')).toHaveAttribute('data-motsmeles-cell', String(first.row * grid.size + first.col));
+});
