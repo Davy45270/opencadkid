@@ -29,7 +29,10 @@ const webp = readdirSync(new URL('assets/', root)).filter(name => name.endsWith(
 const props = webp.filter(name => name.startsWith('cherche-'));
 const wordSearch = webp.filter(name => name.startsWith('motsmeles-'));
 const assets = webp.filter(name => !props.includes(name) && !wordSearch.includes(name));
-assert.equal(wordSearch.length, 2, 'Expected the word-search owl and logo');
+assert.equal(wordSearch.filter(name => /^motsmeles-(?:chouette|logo)-/.test(name)).length, 2, 'Expected the word-search owl and logo');
+const wordPictures = wordSearch.filter(name => name.startsWith('motsmeles-mot-'));
+assert.equal(wordPictures.length, 21, 'Expected 21 word illustrations');
+for (const name of wordPictures) assert(statSync(new URL(`assets/${name}`, root)).size <= 8 * 1024, `Word illustration over 8 KiB: ${name}`);
 for (const name of wordSearch) assert(urls.includes(`assets/${name}`), `Word-search image not precached: ${name}`);
 assert.equal(assets.length, 7, `Expected six painted scenes and one start sign, found ${assets.length}`);
 assert.equal(assets.filter(name => /^panneau-[\w-]+\.webp$/.test(name)).length, 1, 'Missing the path start sign');

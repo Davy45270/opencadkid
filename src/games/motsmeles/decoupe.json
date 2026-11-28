@@ -4,9 +4,350 @@
   "marge": 4,
   "alpha": "alpha of the sheet kept (no background removal); alpha under 4 % set to 0: -channel A -fx 'u<0.04?0:u'",
   "elements": [
-    { "id": "chouette", "fichier": "motsmeles-chouette.webp", "boite": [317, 262, 1198, 88], "ancre": "bas", "taille": 256,
-      "webp": "cwebp -q 85 -m 6 -sharp_yuv -alpha_q 100", "octets": 18758, "rmse": 0.0161 },
-    { "id": "logo", "fichier": "motsmeles-logo.webp", "boite": [231, 218, 18, 126], "ancre": "centre", "taille": 192,
-      "webp": "cwebp -q 85 -m 6 -sharp_yuv -alpha_q 100", "octets": 12406, "rmse": 0.0192 }
+    {
+      "id": "chouette",
+      "fichier": "motsmeles-chouette.webp",
+      "boite": [
+        317,
+        262,
+        1198,
+        88
+      ],
+      "ancre": "bas",
+      "taille": 256,
+      "webp": "cwebp -q 85 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 18758,
+      "rmse": 0.0161
+    },
+    {
+      "id": "logo",
+      "fichier": "motsmeles-logo.webp",
+      "boite": [
+        231,
+        218,
+        18,
+        126
+      ],
+      "ancre": "centre",
+      "taille": 192,
+      "webp": "cwebp -q 85 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 12406,
+      "rmse": 0.0192
+    },
+    {
+      "id": "mot-pomme",
+      "fichier": "motsmeles-mot-pomme.webp",
+      "boite": [
+        93,
+        93,
+        171,
+        634
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3992
+    },
+    {
+      "id": "mot-terre",
+      "fichier": "motsmeles-mot-terre.webp",
+      "boite": [
+        100,
+        96,
+        306,
+        633
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4200
+    },
+    {
+      "id": "mot-fusee",
+      "fichier": "motsmeles-mot-fusee.webp",
+      "boite": [
+        107,
+        103,
+        434,
+        628
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4154
+    },
+    {
+      "id": "mot-foret",
+      "fichier": "motsmeles-mot-foret.webp",
+      "boite": [
+        120,
+        97,
+        568,
+        628
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4132
+    },
+    {
+      "id": "mot-ballon",
+      "fichier": "motsmeles-mot-ballon.webp",
+      "boite": [
+        99,
+        97,
+        712,
+        631
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3562
+    },
+    {
+      "id": "mot-livre",
+      "fichier": "motsmeles-mot-livre.webp",
+      "boite": [
+        115,
+        86,
+        1103,
+        639
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3222
+    },
+    {
+      "id": "mot-chateau",
+      "fichier": "motsmeles-mot-chateau.webp",
+      "boite": [
+        107,
+        111,
+        1256,
+        612
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4382
+    },
+    {
+      "id": "mot-maison",
+      "fichier": "motsmeles-mot-maison.webp",
+      "boite": [
+        110,
+        94,
+        145,
+        736
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3430
+    },
+    {
+      "id": "mot-voiture",
+      "fichier": "motsmeles-mot-voiture.webp",
+      "boite": [
+        125,
+        85,
+        409,
+        746
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3184
+    },
+    {
+      "id": "mot-potion",
+      "fichier": "motsmeles-mot-potion.webp",
+      "boite": [
+        90,
+        96,
+        673,
+        735
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3636
+    },
+    {
+      "id": "mot-soleil",
+      "fichier": "motsmeles-mot-soleil.webp",
+      "boite": [
+        100,
+        96,
+        1165,
+        737
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4686
+    },
+    {
+      "id": "mot-vague",
+      "fichier": "motsmeles-mot-vague.webp",
+      "boite": [
+        106,
+        80,
+        1280,
+        748
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3940
+    },
+    {
+      "id": "mot-montagne",
+      "fichier": "motsmeles-mot-montagne.webp",
+      "boite": [
+        132,
+        86,
+        1396,
+        736
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 2396
+    },
+    {
+      "id": "mot-couronne",
+      "fichier": "motsmeles-mot-couronne.webp",
+      "boite": [
+        81,
+        76,
+        272,
+        872
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4540
+    },
+    {
+      "id": "mot-piece",
+      "fichier": "motsmeles-mot-piece.webp",
+      "boite": [
+        94,
+        94,
+        355,
+        878
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4398
+    },
+    {
+      "id": "mot-tresor",
+      "fichier": "motsmeles-mot-tresor.webp",
+      "boite": [
+        108,
+        99,
+        622,
+        885
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 5142
+    },
+    {
+      "id": "mot-loupe",
+      "fichier": "motsmeles-mot-loupe.webp",
+      "boite": [
+        76,
+        99,
+        738,
+        877
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3434
+    },
+    {
+      "id": "mot-crayon",
+      "fichier": "motsmeles-mot-crayon.webp",
+      "boite": [
+        64,
+        99,
+        820,
+        877
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3504
+    },
+    {
+      "id": "mot-ampoule",
+      "fichier": "motsmeles-mot-ampoule.webp",
+      "boite": [
+        66,
+        111,
+        889,
+        869
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3748
+    },
+    {
+      "id": "mot-plage",
+      "fichier": "motsmeles-mot-plage.webp",
+      "boite": [
+        111,
+        105,
+        1415,
+        880
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3722
+    },
+    {
+      "id": "mot-etoile",
+      "fichier": "motsmeles-mot-etoile.webp",
+      "boite": [
+        60,
+        63,
+        1142,
+        384
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "-trim, fit 120, centred in 128, then resized to 96",
+      "webp": "cwebp -q 82 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4274
+    }
   ]
 }
