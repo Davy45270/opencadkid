@@ -229,7 +229,8 @@ for (const [width, height] of [[360, 740], [390, 844], [844, 390], [1280, 800]] 
                 return {
                     scrolls: [document.documentElement, play.parentElement!].some(el =>
                         el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth),
-                    visible: [...play.querySelectorAll('.motsmeles-cell, .motsmeles-word, .motsmeles-bubble')].every(el => {
+                    // Cards may sit in a strip that scrolls sideways (decided 28/11): their reach is tested on its own.
+                    visible: [...play.querySelectorAll('.motsmeles-cell, .motsmeles-bubble')].every(el => {
                         const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
                         return left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight && width > 0 && height > 0;
                     }),
@@ -357,7 +358,9 @@ async function paintedOwlRect(img: HTMLImageElement) {
     return { left: Math.max(clip.left, imageLeft), right: Math.min(clip.right, imageLeft + width), top, bottom, height: bottom - top };
 }
 
-for (const [width, height, minOwlHeight] of [[390, 844, 140], [360, 740, 110], [405, 720, 100]] as const) {
+// Since word pictures dominate their cards (decided 28/11), the owl gives them room: it stays a painted owl, not a
+// thumbnail, at 80 px at least on the smaller phones.
+for (const [width, height, minOwlHeight] of [[390, 844, 110], [360, 740, 80], [405, 720, 80]] as const) {
     for (const level of [1, 3]) {
         test(`portrait level ${level} fills ${width} × ${height} with a painted owl and compact cards`, async ({ page }, info) => {
             test.skip(info.project.name !== 'mobile', 'Use the mobile viewport project.');
@@ -375,7 +378,7 @@ for (const [width, height, minOwlHeight] of [[390, 844, 140], [360, 740, 110], [
                 const lineHeight = parseFloat(getComputedStyle(message).lineHeight);
                 const cards = [...play.querySelectorAll('.motsmeles-word')].map(word => {
                     const { top, bottom, height } = word.getBoundingClientRect();
-                    return { top, bottom, height, fontSize: parseFloat(getComputedStyle(word.querySelector('strong')!).fontSize) };
+                    return { top, bottom, height, pictured: word.querySelector('img') !== null, fontSize: parseFloat(getComputedStyle(word.querySelector('strong')!).fontSize) };
                 });
                 return {
                     header: rect('.motsmeles-header'),
@@ -396,7 +399,7 @@ for (const [width, height, minOwlHeight] of [[390, 844, 140], [360, 740, 110], [
             expect(layout.cards.length).toBeGreaterThan(0);
             for (const card of layout.cards) {
                 expect(card.top).toBeGreaterThanOrEqual(layout.grid.bottom);
-                expect(card.height).toBeLessThanOrEqual(64);
+                expect(card.height).toBeLessThanOrEqual(card.pictured ? 112 : 64); // a 48 px picture and its word, or the word alone
                 expect(card.fontSize).toBeGreaterThanOrEqual(24);
             }
 
