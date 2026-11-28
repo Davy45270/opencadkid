@@ -3,7 +3,7 @@ import { bindAction } from '../../shell/activation';
 import type { Locale } from '../../shell/i18n';
 import { stopSpeech } from '../../shell/speech';
 import type { StoragePort } from '../../shell/storage';
-import { gameView, labels, levelView } from './view';
+import { gameView, labels, levelView, panDirections } from './view';
 
 export const RECORDS_KEY = 'opencadkid.motsmeles.v1';
 export function readRecords(storage?: StoragePort): Records {
@@ -55,6 +55,12 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         const cells = [...grid.querySelectorAll<HTMLButtonElement>('[data-motsmeles-cell]')];
         const size = initial.grid.size;
         const hintButton = play.querySelector<HTMLButtonElement>('[data-motsmeles-hint]')!;
+        const magnifier = play.querySelector<HTMLButtonElement>('[data-motsmeles-magnifier]')!;
+        const pan = play.querySelector<HTMLElement>('.motsmeles-pan')!;
+        const arrows = [...pan.querySelectorAll('button')];
+        const message = play.querySelector('#motsmeles-message')!;
+        const instruction = instructionOf(initial.level, locale);
+        let preferredWord: string | undefined;
         let hintTimer: number | undefined;
         let hinted: Element[] = [];
         function clearHint(): void {
@@ -64,14 +70,77 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         }
         bindAction(hintButton, () => {
             clearHint();
-            const next = hint(session.state!);
+            const next = hint(session.state!, preferredWord);
             if (!next) return;
             hinted = [cells[next.cell]!, play.querySelector(`[data-motsmeles-word="${next.word}"]`)!];
             hinted.forEach(element => element.setAttribute('data-hint', ''));
+            if (cells[next.cell]!.hidden) centerWindow(next.cell, windowSize);
+            hinted[1]!.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             hintTimer = window.setTimeout(clearHint, 2400);
-        }, 'motsmeles:hint');
+        }, () => `motsmeles:hint:${session.state!.found.length}:${preferredWord ?? ''}`);
         let anchor: number | null = null, cursor = 0, errorTimer: number | undefined;
         let gesture: { id: number; from: number; points: [number, number][]; x: number; y: number; moved: boolean } | undefined;
+        let armed = false, windowSize = size, top = 0, left = 0, capacity = size;
+
+        function setWindow(rows: number, row: number, col: number): void {
+            const limit = size - rows;
+            windowSize = rows;
+            top = Math.max(0, Math.min(limit, row));
+            left = Math.max(0, Math.min(limit, col));
+            grid.style.setProperty('--window-size', String(rows));
+            pan.hidden = rows === size;
+            arrows.forEach((button, i) => {
+                const { row: dy, col: dx } = panDirections[i]!;
+                button.disabled = (dy < 0 && top === 0) || (dy > 0 && top === limit) ||
+                    (dx < 0 && left === 0) || (dx > 0 && left === limit);
+            });
+            const hadGridFocus = grid.contains(document.activeElement);
+            cells.forEach((cell, i) => {
+                const r = Math.floor(i / size), c = i % size;
+                cell.hidden = r < top || r >= top + rows || c < left || c >= left + rows;
+            });
+            if (cells[cursor]!.hidden) {
+                cells[cursor]!.tabIndex = -1;
+                cursor = top * size + left;
+                cells[cursor]!.tabIndex = 0;
+                if (hadGridFocus) focusCell(cursor);
+            }
+        }
+        function centerWindow(index: number, rows: number): void {
+            const half = Math.floor(rows / 2);
+            setWindow(rows, Math.floor(index / size) - half, index % size - half);
+        }
+        function showMagnifierState(): void {
+            magnifier.setAttribute('aria-pressed', String(armed || windowSize < size));
+            message.textContent = session.state?.finished ? t.bravo : armed ? t.zoomPrompt : instruction;
+        }
+        function measureGrid(): void {
+            const gap = parseFloat(getComputedStyle(grid).columnGap);
+            const { width, height } = grid.getBoundingClientRect();
+            const next = Math.max(1, Math.min(size, Math.floor((Math.min(width, height) + gap) / (44 + gap))));
+            if (next === capacity) return;
+            capacity = next;
+            magnifier.hidden = capacity === size;
+            if (capacity === size) armed = false;
+            if (windowSize < size) {
+                if (gesture) reset();
+                const middle = Math.floor(windowSize / 2);
+                centerWindow((top + middle) * size + left + middle, capacity);
+            }
+            showMagnifierState();
+        }
+        bindAction(magnifier, () => {
+            if (gesture) reset();
+            if (windowSize < size) setWindow(size, 0, 0);
+            else armed = !armed;
+            showMagnifierState();
+        }, () => `motsmeles:magnifier:${armed}:${windowSize}`);
+        arrows.forEach((button, i) => bindAction(button, () => {
+            if (gesture) return;
+            const { row, col } = panDirections[i]!;
+            const step = Math.max(1, Math.floor(windowSize / 2));
+            setWindow(windowSize, top + row * step, left + col * step);
+        }, () => `motsmeles:pan:${i}:${top}:${left}`));
 
         function highlight(path: readonly number[]): void {
             cells.forEach((cell, i) => {
@@ -117,14 +186,21 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
                     writeRecords(storage, session.records);
                     play.classList.add('motsmeles-won');
                     hintButton.hidden = true;
-                    play.querySelector('#motsmeles-message')!.textContent = t.bravo;
+                    showMagnifierState();
                     play.querySelector<HTMLElement>('.motsmeles-actions')!.hidden = false;
                     speak([t.bravo]);
                 }
             }
         }
         function tap(index: number): void {
-            if (gesture || session.state?.finished) return;
+            if (gesture) return;
+            if (armed) {
+                armed = false;
+                centerWindow(index, capacity);
+                showMagnifierState();
+                return;
+            }
+            if (session.state?.finished) return;
             if (anchor === null) {
                 anchor = index;
                 highlight([index]);
@@ -136,41 +212,49 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         }
         function point(event: PointerEvent): [number, number] {
             const rect = grid.getBoundingClientRect();
-            return [(event.clientY - rect.top) * size / rect.height, (event.clientX - rect.left) * size / rect.width];
+            return [(event.clientY - rect.top) * windowSize / rect.height, (event.clientX - rect.left) * windowSize / rect.width];
+        }
+        function traceWindow(points: readonly [number, number][]): number[] | null {
+            const path = trace(windowSize, points);
+            return path?.map(index => (top + Math.floor(index / windowSize)) * size + left + index % windowSize) ?? null;
         }
         grid.addEventListener('pointerdown', event => {
-            if (gesture || !event.isPrimary || event.button !== 0 || session.state?.finished) return;
+            if (gesture || !event.isPrimary || event.button !== 0 || (session.state?.finished && !armed)) return;
             const origin = point(event);
-            const from = trace(size, [origin])?.[0];
+            const from = traceWindow([origin])?.[0];
             if (from === undefined) return;
             event.preventDefault();
             focusCell(from);
             clearError();
             gesture = { id: event.pointerId, from, points: [origin], x: event.clientX, y: event.clientY, moved: false };
             grid.setPointerCapture(event.pointerId);
-            highlight(anchor === null ? [from] : [anchor, from]);
+            if (!armed) highlight(anchor === null ? [from] : [anchor, from]);
         });
         grid.addEventListener('pointermove', event => {
             if (gesture?.id !== event.pointerId) return;
             const position = point(event);
-            const to = trace(size, [position])?.[0];
+            const to = traceWindow([position])?.[0];
             gesture.points.push(position);
             if (to !== gesture.from || Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) >= 12) gesture.moved = true;
-            if (!gesture.moved) return;
+            if (!gesture.moved || armed) return;
             anchor = null;
-            highlight(trace(size, gesture.points) ?? []);
+            highlight(traceWindow(gesture.points) ?? []);
         });
         grid.addEventListener('pointerup', event => {
             if (gesture?.id !== event.pointerId) return;
             const { from, moved, points } = gesture;
-            const end = point(event), to = trace(size, [end])?.[0];
+            const end = point(event), to = traceWindow([end])?.[0];
+            if (armed && (moved || to !== from)) {
+                gesture = undefined;
+                return;
+            }
             if (!moved && to === from) {
                 gesture = undefined;
                 tap(from);
                 return;
             }
             points.push(end);
-            const path = trace(size, points);
+            const path = traceWindow(points);
             reset();
             if (!path || path.length > 1) attempt(from, path?.at(-1) ?? to ?? from, !path);
         });
@@ -188,7 +272,7 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
             if (step) {
                 event.preventDefault();
                 const r = row + step[0], c = col + step[1];
-                if (r >= 0 && c >= 0 && r < size && c < size) focusCell(r * size + c);
+                if (r >= top && c >= left && r < top + windowSize && c < left + windowSize) focusCell(r * size + c);
             } else if (event.key === 'Escape') reset();
         });
         cells.forEach((cell, index) => {
@@ -196,11 +280,15 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         });
 
         const cancelGesture = (): void => { reset(); clearError(); };
+        const gridObserver = new ResizeObserver(measureGrid);
+        gridObserver.observe(grid);
+        measureGrid();
         window.addEventListener('blur', cancelGesture);
         window.addEventListener('pagehide', cancelGesture);
         disposeBoard = () => {
             cancelGesture();
             clearHint();
+            gridObserver.disconnect();
             window.removeEventListener('blur', cancelGesture);
             window.removeEventListener('pagehide', cancelGesture);
         };
@@ -211,11 +299,14 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         }, 'motsmeles:levels');
         bindAction(play.querySelector<HTMLElement>('[data-motsmeles-instruction]')!, () => {
             const state = session.state!;
-            speak([state.finished ? t.bravo : instructionOf(state.level, locale)]);
+            speak([state.finished ? t.bravo : instruction]);
         }, 'motsmeles:instruction');
         for (const button of play.querySelectorAll<HTMLButtonElement>('[data-motsmeles-listen]')) {
             const word = button.dataset.motsmelesListen!;
-            bindAction(button, () => speak([word]), `motsmeles:listen:${word}`);
+            bindAction(button, () => {
+                preferredWord = word;
+                speak([word]);
+            }, `motsmeles:listen:${word}`);
         }
         bindAction(play.querySelector<HTMLElement>('[data-motsmeles-again]')!, () => begin(initial.level), `motsmeles:again:${initial.grid.seed}`);
         bindAction(play.querySelector<HTMLElement>('[data-motsmeles-next]')!, () => begin(initial.level + 1), `motsmeles:next:${initial.level}`);

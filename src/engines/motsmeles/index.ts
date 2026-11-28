@@ -365,9 +365,10 @@ type Event = { kind: 'trouve'; word: string; cells: number[] }
 export function start(level: number, seed: number, language: Language = 'fr'): State {
     return { level, grid: generate(level, seed, language), found: [], finished: false };
 }
-export function hint(state: State): { word: string; cell: number } | null {
+export function hint(state: State, preferredWord?: string): { word: string; cell: number } | null {
     if (state.finished) return null;
-    const placement = state.grid.placements.find(({ word }) => !state.found.includes(word));
+    const unfound = state.grid.placements.filter(({ word }) => !state.found.includes(word));
+    const placement = unfound.find(({ word }) => word === preferredWord) ?? unfound[0];
     return placement ? { word: placement.word, cell: placement.row * state.grid.size + placement.col } : null;
 }
 

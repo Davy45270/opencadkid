@@ -578,3 +578,98 @@ test('the hint is about the card the child touched last, then back to the first 
     await page.getByRole('button', { name: 'Indice' }).tap();
     await expect(page.locator('[data-motsmeles-cell][data-hint]')).toHaveAttribute('data-motsmeles-cell', String(first.row * grid.size + first.col));
 });
+
+test('all fifteen Champion cards can be reached inside the strip at 360 × 740', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'Use the mobile viewport project.');
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openLevel(page, 7, 354);
+    const strip = page.locator('.motsmeles-words ul');
+    const cards = strip.locator('[data-motsmeles-word]');
+    await expect(cards).toHaveCount(15);
+    await expect(strip).toHaveCSS('overflow-x', 'auto');
+    await expect(strip).toHaveCSS('scroll-snap-type', 'x mandatory');
+    await expect(cards.nth(2)).toBeInViewport({ ratio: 0.4 });
+    expect(await cards.nth(2).evaluate(card => {
+        const { left, width } = card.getBoundingClientRect();
+        return (card.parentElement!.getBoundingClientRect().right - left) / width;
+    })).toBeCloseTo(0.5, 1);
+    for (const card of await cards.all()) {
+        await card.scrollIntoViewIfNeeded();
+        await expect(card).toBeVisible();
+        await expect(card).toBeInViewport({ ratio: 0.99 });
+    }
+    expect(await strip.evaluate(list => list.scrollLeft)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => {
+        const app = document.querySelector('#app')!;
+        return [scrollX, scrollY, app.scrollLeft, app.scrollTop,
+            document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight];
+    })).toEqual([0, 0, 0, 0, 0, 0]);
+});
+
+test('the Champion magnifier supports dragging and two taps across windows', async ({ page, context }, info) => {
+    test.skip(info.project.name !== 'mobile', 'Real mobile touch input only.');
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openLevel(page, 1, 5);
+    const loupe = page.getByRole('button', { name: 'Loupe' });
+    await expect(loupe).toBeHidden();
+    await page.getByRole('button', { name: 'Retour' }).tap();
+    await levelButton(page, 7).tap();
+    await expect(loupe).toBeVisible();
+    const gridBox = (await page.locator('.motsmeles-grid').boundingBox())!;
+    const cdp = await context.newCDPSession(page);
+    const tapAt = async (target: number | ScreenPoint): Promise<void> => {
+        await touch(cdp, page, 'touchStart', target);
+        await touch(cdp, page, 'touchEnd');
+    };
+    const tapButton = async (name: string): Promise<void> => {
+        const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+        await tapAt({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+    };
+    const before = await round(page);
+    const visible = page.locator('[data-motsmeles-cell]:visible');
+    await tapButton('Loupe');
+    await tapAt(141);
+    await expect(visible).toHaveCount(49);
+    expect(await page.locator('.motsmeles-grid').boundingBox()).toEqual(gridBox);
+    expect(await visible.evaluateAll(buttons => buttons.every(button => {
+        const { width, height } = button.getBoundingClientRect();
+        return Math.min(width, height) >= 44;
+    }))).toBe(true);
+    expect((await round(page)).state).toEqual(before.state);
+    for (const arrow of ['Vers la gauche', 'Vers le haut', 'Vers le bas', 'Vers la droite']) {
+        const box = (await page.getByRole('button', { name: arrow, exact: true }).boundingBox())!;
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    }
+
+    // With this seed, CAROTTE fits the window and COURONNE extends one cell past its right edge.
+    await touch(cdp, page, 'touchStart', 138);
+    for (let index = 139; index <= 144; index++) await touch(cdp, page, 'touchMove', index);
+    await touch(cdp, page, 'touchEnd');
+    const afterDrag = (await round(page)).state;
+    expect(afterDrag.found).toEqual(['CAROTTE']);
+
+    await expect(cells(page).nth(192)).toBeHidden();
+    await tapAt(185);
+    await tapButton('Vers la droite');
+    await expect(cells(page).nth(185)).toBeHidden();
+    await expect(cells(page).nth(185)).toHaveAttribute('data-selected', '');
+    expect((await round(page)).state).toEqual(afterDrag);
+    await tapAt(192);
+    const afterTaps = (await round(page)).state;
+    expect(afterTaps.found).toEqual(['CAROTTE', 'COURONNE']);
+
+    await tapButton('Loupe');
+    await expect(loupe).toHaveAttribute('aria-pressed', 'false');
+    await expect(visible).toHaveCount(225);
+    await expect(marked(page, 'found')).toHaveCount(15);
+    for (const word of afterTaps.found) {
+        const placement = before.grid.placements.find(p => p.word === word)!;
+        for (const index of wordCells(before.grid, placement)) {
+            await expect(cells(page).nth(index)).toHaveAttribute('data-found', '');
+        }
+        await expect(page.locator(`[data-motsmeles-word="${word}"]`)).toHaveAttribute('data-found', '');
+    }
+    expect((await round(page)).state).toEqual(afterTaps);
+    await cdp.detach();
+});

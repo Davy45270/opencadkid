@@ -30,5 +30,5 @@ const wordImages: Readonly<Record<string, string>> = {
 };
 export function wordPicture(image: string | null): string {
     const url = image && wordImages[`./${image}`];
-    return url ? `<img class="motsmeles-word-image" src="${url}" alt="" decoding="async" width="32" height="32">` : '';
+    return url ? `<img class="motsmeles-word-image" src="${url}" alt="" decoding="async" width="48" height="48">` : '';
 }
