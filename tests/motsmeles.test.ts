@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../src/engines/rng';
-import { BLOCKED, complete, dictionary, generate, isUnlocked, levelOf, levels, line, parseRecords, place, problems, select, start, type Dir, type Grid, type State } from '../src/engines/motsmeles';
+import { existsSync, statSync } from 'node:fs';
+import { BLOCKED, complete, dictionary, fallbackGrid, generate, hint, instructionOf, isUnlocked, levelOf, levels, line, parseRecords, place, problems, select, start, trace, type Dir, type Grid, type State } from '../src/engines/motsmeles';
 
 /** Oracle of the word-search game, written before its engine. It re-implements, outside the engine, the search of a word
  * in the eight directions and checks every grid against it: the engine is never asked whether its own grid is right. */
@@ -45,15 +46,30 @@ function independentProblems(g: Grid, levelId: number): string[] {
 }
 const SEEDS = 10_000;
 
-describe('levels (spec § 2, MVP of § 18: three levels)', () => {
-    it('Découverte 4×4 1–2 words E, Apprenti 5×5 2–3 E/S, Explorateur 6×6 3–4 E/S, no crossing, all open', () => {
-        expect(levels.map(l => [l.id, l.size, l.minWords, l.maxWords, [...l.dirs].sort().join(''), l.crossing])).toEqual([
-            [1, 4, 1, 2, 'E', false], [2, 5, 2, 3, 'ES', false], [3, 6, 3, 4, 'ES', false]]);
-        for (const key of ['fr', 'en'] as const) expect(new Set(levels.map(l => l.name[key])).size).toBe(3);
-        expect(levels.map(l => l.name.fr)).toEqual(['Découverte', 'Apprenti', 'Explorateur']);
+describe('levels (spec § 2: the seven levels)', () => {
+    it('Découverte … Champion: size, word count, directions and crossing of § 2 and § 12; all open', () => {
+        expect(levels.map(l => [l.id, l.size, l.minWords, l.maxWords, [...l.dirs].sort().join(','), l.crossing])).toEqual([
+            [1, 4, 1, 2, 'E', false], [2, 5, 2, 3, 'E,S', false], [3, 6, 3, 4, 'E,S', false],
+            [4, 8, 5, 6, 'E,S,SE', false], [5, 10, 6, 8, 'E,S,SE,SW', false],
+            [6, 12, 8, 10, 'E,N,NE,NW,S,SE,SW,W', true], [7, 15, 10, 15, 'E,N,NE,NW,S,SE,SW,W', true]]);
+        for (const key of ['fr', 'en'] as const) expect(new Set(levels.map(l => l.name[key])).size).toBe(7);
+        expect(levels.map(l => l.name.fr)).toEqual(['Découverte', 'Apprenti', 'Explorateur', 'Aventurier', 'Détective', 'Expert', 'Champion']);
         // Levels are indicative, not age barriers (§ 2): nothing is locked, even with no record at all.
         for (const l of levels) expect(isUnlocked({}, l.id)).toBe(true);
-        expect(() => levelOf(4)).toThrow(RangeError);
+        expect(() => levelOf(8)).toThrow(RangeError);
+        expect(() => levelOf(0)).toThrow(RangeError);
+    });
+
+    it('the instruction names the directions of the level, and only them', () => {
+        for (const lang of ['fr', 'en'] as const) for (const l of levels) {
+            const text = instructionOf(l.id, lang);
+            expect(text.length, `${lang} ${l.id}`).toBeGreaterThan(10);
+            // « de gauche à droite » only where every word reads to the right.
+            expect(/gauche à droite|left to right/u.test(text), `${lang} ${l.id}: ${text}`).toBe(l.dirs.length === 1 && l.dirs[0] === 'E');
+            expect(/bas|down/u.test(text), `${lang} ${l.id}: ${text}`).toBe(l.dirs.includes('S') && l.dirs.length < 8);
+            expect(/diagonale|diagonal/u.test(text), `${lang} ${l.id}: ${text}`).toBe(l.dirs.some(d => d.length === 2) && l.dirs.length < 8);
+            expect(/tous les sens|every direction/u.test(text), `${lang} ${l.id}: ${text}`).toBe(l.dirs.length === 8);
+        }
     });
 });
 
@@ -71,6 +87,29 @@ describe('dictionary (§ 5, § 13)', () => {
         // The filter knows at least the obvious words a child must never read by chance.
         for (const b of ['CON', 'CUL', 'PUTE', 'MERDE']) expect(BLOCKED).toContain(b);
     });
+
+    it('a picture next to a word only where the sheet has one, cut from it: nothing invented', () => {
+        // The 21 pictures cut from the transparent sheet (decoupe.json), and the word each one shows.
+        const sheet: Record<string, string> = {
+            POMME: 'pomme', TERRE: 'terre', FUSÉE: 'fusee', FORÊT: 'foret', BALLON: 'ballon', LIVRE: 'livre', CHÂTEAU: 'chateau',
+            MAISON: 'maison', VOITURE: 'voiture', POTION: 'potion', SOLEIL: 'soleil', VAGUE: 'vague', MONTAGNE: 'montagne',
+            COURONNE: 'couronne', PIÈCE: 'piece', TRÉSOR: 'tresor', LOUPE: 'loupe', CRAYON: 'crayon', AMPOULE: 'ampoule',
+            PLAGE: 'plage', ÉTOILE: 'etoile' };
+        const pictured = dictionary.filter(e => e.image !== null);
+        expect(Object.fromEntries(pictured.map(e => [e.word, e.image]))).toEqual(
+            Object.fromEntries(Object.entries(sheet).map(([w, id]) => [w, `motsmeles-mot-${id}.webp`])));
+        for (const e of pictured) {
+            const file = `src/games/motsmeles/${e.image}`;
+            expect(existsSync(file), file).toBe(true);
+            expect(statSync(file).size, file).toBeLessThanOrEqual(8 * 1024);
+        }
+        // Words the spec names in its universes (§ 5) are in the dictionary, pictured or not.
+        for (const w of ['CHAT', 'CHIEN', 'LAPIN', 'LION', 'GIRAFE', 'BALEINE', 'CRABE', 'FOSSILE', 'DIPLODOCUS', 'LUNE', 'MARS', 'ÉTOILE',
+            'ARBRE', 'FEUILLE', 'ROSE', 'GRAINE', 'POMME', 'POIRE', 'CAROTTE', 'CHOU', 'FARINE', 'SUCRE', 'LIT', 'TABLE', 'LIVRE', 'GOMME',
+            'TRAIN', 'VÉLO', 'POMPIER', 'MÉDECIN', 'PIANO', 'FLÛTE', 'CHÂTEAU', 'CHEVALIER', 'TRÉSOR', 'ÎLE', 'NEIGE', 'LUGE', 'SAPIN',
+            'RENNE', 'POTION', 'BAGUETTE', 'MOTEUR', 'CAPTEUR', 'FOURMI', 'ABEILLE'])
+            expect(dictionary.some(e => e.word === w), w).toBe(true);
+    });
 });
 
 describe('generator (§ 12, GEN 001 … GEN 006, FR 001, FR 002)', () => {
@@ -87,6 +126,34 @@ describe('generator (§ 12, GEN 001 … GEN 006, FR 001, FR 002)', () => {
             // The fallback grid is a safety net, not the normal way: at most 1 % of the seeds.
             expect(fallbacks, `level ${l.id}`).toBeLessThanOrEqual(SEEDS / 100);
         }
+    }, 300_000);
+
+    it('the fallback grid of every level is itself a valid grid of that level, in both languages', () => {
+        for (const lang of ['fr', 'en'] as const) for (const l of levels) for (const seed of [0, 1, 99]) {
+            const g = fallbackGrid(l.id, seed, lang);
+            expect(g.fallback).toBe(true);
+            expect(independentProblems(g, l.id), `${lang} level ${l.id}`).toEqual([]);
+            expect(problems(g, l)).toEqual([]);
+        }
+    });
+
+    it('filling letters follow the frequency of letters in French: K, W, X, Y, Z, Q stay rare; no accent', () => {
+        const count = new Map<string, number>();
+        let total = 0;
+        for (const id of [1, 4, 7]) for (let seed = 0; seed < 1500; seed++) {
+            const g = generate(id, seed);
+            if (g.fallback) continue;
+            const used = new Set(g.placements.flatMap((_, i) => cellsOf(g, i)));
+            g.letters.forEach((x, c) => { if (!used.has(c)) { count.set(x, (count.get(x) ?? 0) + 1); total++; } });
+        }
+        const share = (x: string) => (count.get(x) ?? 0) / total;
+        expect([...count.keys()].every(x => /^[A-Z]$/u.test(x)), [...count.keys()].join('')).toBe(true);
+        for (const rare of ['K', 'W', 'X', 'Y', 'Z']) expect(share(rare), rare).toBeLessThan(0.008);
+        expect(share('Q'), 'Q').toBeLessThan(0.02);
+        expect(share('K') + share('W') + share('X') + share('Y') + share('Z') + share('Q'), 'six rare letters').toBeLessThan(0.035);
+        const sorted = [...count.entries()].sort((a, b) => b[1] - a[1]).map(([x]) => x);
+        expect(sorted[0]).toBe('E');
+        expect(['A', 'E', 'I', 'O', 'U'].reduce((n, v) => n + share(v), 0)).toBeGreaterThan(0.33);
     }, 120_000);
 
     it('GEN 002: same seed, same level, same version: the same grid; another seed: another grid', () => {
@@ -156,6 +223,38 @@ describe('selection (§ 3, SEL 001 … SEL 003)', () => {
         expect(line(5, 4, 5)).toBeNull(); // end of a row → start of the next: not a straight line
     });
 
+    // trace(): the finger's path in cell units ([row, col], cell r, c covers [r, r+1) × [c, c+1)). The finger may stray
+    // half a cell beyond the row (or column, or diagonal) it follows, i.e. up to one cell from its axis; not more.
+    const along = (r0: number, c0: number, r1: number, c1: number, wobble = 0, n = 24): [number, number][] =>
+        Array.from({ length: n + 1 }, (_, k) => {
+            const t = k / n, len = Math.hypot(r1 - r0, c1 - c0) || 1, side = k % 2 ? wobble : -wobble;
+            return [r0 + (r1 - r0) * t + side * (c1 - c0) / len * (k && k < n ? 1 : 0), c0 + (c1 - c0) * t - side * (r1 - r0) / len * (k && k < n ? 1 : 0)];
+        });
+    it('trace(): a straight drag gives the cells of its line; a tap gives its cell', () => {
+        expect(trace(6, along(0.5, 0.5, 0.5, 3.5))).toEqual([0, 1, 2, 3]);
+        expect(trace(6, along(0.5, 3.5, 0.5, 0.5))).toEqual([3, 2, 1, 0]);
+        expect(trace(6, along(0.5, 2.5, 4.5, 2.5))).toEqual([2, 8, 14, 20, 26]);
+        expect(trace(6, along(0.5, 0.5, 3.5, 3.5))).toEqual([0, 7, 14, 21]);
+        expect(trace(6, along(0.5, 5.5, 3.5, 2.5))).toEqual([5, 10, 15, 20]);
+        expect(trace(6, [[2.3, 2.6]])).toEqual([14]);
+        expect(trace(6, [[2.3, 2.6], [2.4, 2.7]])).toEqual([14]);
+        expect(trace(6, [])).toBeNull();
+        expect(trace(6, [[-0.2, 1]])).toBeNull(); // starts outside the grid
+    });
+    it('trace(): half a cell of tolerance beyond the line, then refused', () => {
+        // Wobbling 0.9 cell off the axis: the finger enters the next row by 0.4 cell, accepted.
+        expect(trace(6, along(0.5, 0.5, 0.5, 3.5, 0.9))).toEqual([0, 1, 2, 3]);
+        expect(trace(6, along(1.5, 0.5, 1.5, 4.5, 0.9))).toEqual([6, 7, 8, 9, 10]);
+        expect(trace(6, along(0.5, 0.5, 3.5, 3.5, 0.9))).toEqual([0, 7, 14, 21]);
+        // The last point half a cell into the next row still ends on the row followed.
+        expect(trace(6, [...along(1.5, 0.5, 1.5, 3.5), [2.4, 3.5]])).toEqual([6, 7, 8, 9]);
+        // Beyond: 1.2 cell off the axis, refused; a real turn (an L) is refused.
+        expect(trace(6, along(1.5, 0.5, 1.5, 4.5, 1.2))).toBeNull();
+        expect(trace(6, [...along(0.5, 0.5, 0.5, 3.5), ...along(0.5, 3.5, 3.5, 3.5)])).toBeNull();
+        // Past the edge of the grid, the line stops at the last cell.
+        expect(trace(6, along(0.5, 0.5, 0.5, 8.2))).toEqual([0, 1, 2, 3, 4, 5]);
+    });
+
     const play = (s: State, from: number, to: number) => select(s, from, to);
     it('SEL 001: first to last letter finds the word, either way; the word stays found', () => {
         for (let seed = 0; seed < 200; seed++) {
@@ -206,11 +305,32 @@ describe('selection (§ 3, SEL 001 … SEL 003)', () => {
     });
 });
 
+describe('hint (§ 6, § 7: the « Indice » button, PED 002)', () => {
+    it('shows the first letter of the first word not found yet, costs nothing, never blocks', () => {
+        for (const l of levels) for (let seed = 0; seed < 50; seed++) {
+            let s = start(l.id, seed);
+            for (let i = 0; i < s.grid.placements.length; i++) {
+                const h = hint(s), p = s.grid.placements[i]!;
+                expect(h).toEqual({ word: p.word, cell: cellsOf(s.grid, i)[0] });
+                expect(s.grid.letters[h!.cell]).toBe([...p.word][0]);
+                expect(hint(s)).toEqual(h); // asking again changes nothing
+                s = select(s, ...ends(s.grid, i)).state;
+            }
+            expect(s.finished).toBe(true);
+            expect(hint(s)).toBeNull();
+        }
+        // Words found out of order: the hint skips them.
+        const s0 = start(3, 5), s1 = select(s0, ...ends(s0.grid, 0)).state;
+        expect(hint(s1)?.word).toBe(s0.grid.placements[1]!.word);
+    });
+});
+
 describe('records (PRF 001)', () => {
     it('a finished grid is kept per level; garbage reads as no record', () => {
         expect(parseRecords(null)).toEqual({});
         expect(parseRecords('{oops')).toEqual({});
         expect(parseRecords(JSON.stringify({ 1: 1, 9: 1, 2: 'x' }))).toEqual({ 1: 1 });
+        expect(parseRecords(JSON.stringify({ 7: 1, 8: 1 }))).toEqual({ 7: 1 });
         const r = complete(complete({}, 2), 2);
         expect(r).toEqual({ 2: 1 });
         expect(parseRecords(JSON.stringify(r))).toEqual(r);
