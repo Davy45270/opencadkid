@@ -148,6 +148,30 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
                     grid: box('.motscroises-grid'),
                     board: box('.motscroises-board'),
                     picture: box('.motscroises-picture').height,
+                    // The letter dots of the clue stay on one line.
+                    dotRows: new Set([...play.querySelectorAll('.motscroises-count i')].map(dot => Math.round(dot.getBoundingClientRect().top))).size,
+                    // The widest empty band: a sampled screen where nothing visible sits (the board itself is only a frame).
+                    band: (() => {
+                        const step = 8, seen = [...play.querySelectorAll('.motscroises-header > *, .motscroises-hint, .motscroises-clue-card, .motscroises-listen, .motscroises-grid, .motscroises-key')]
+                            .map(el => el.getBoundingClientRect()).filter(b => b.width > 2 && b.height > 2);
+                        const cols = Math.floor(innerWidth / step), rows = Math.floor(innerHeight / step), heights = new Array<number>(cols).fill(0);
+                        const minRows = Math.ceil(innerHeight * .08 / step), minCols = Math.ceil(innerWidth * .25 / step);
+                        let worst = 0;
+                        for (let r = 0; r < rows; r++) {
+                            const y = r * step + step / 2;
+                            for (let c = 0; c < cols; c++) {
+                                const x = c * step + step / 2;
+                                // A gap of a few pixels between two boxes is not empty: each box counts with a 6 px margin.
+                                heights[c] = seen.some(b => x >= b.left - 6 && x <= b.right + 6 && y >= b.top - 6 && y <= b.bottom + 6) ? 0 : heights[c]! + 1;
+                            }
+                            let run = 0;
+                            for (let c = 0; c < cols; c++) {
+                                run = heights[c]! >= minRows ? run + 1 : 0;
+                                if (run >= minCols) worst = Math.max(worst, run * step);
+                            }
+                        }
+                        return worst;
+                    })(),
                     fits: document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth &&
                         targets.every(el => {
                             const b = el.getBoundingClientRect();
@@ -169,6 +193,9 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
             if (width < height) expect(layout.boardWidth).toBeGreaterThanOrEqual(.95);
             // A picture large enough for a child who does not read yet.
             expect(layout.picture).toBeGreaterThanOrEqual(52);
+            expect(layout.dotRows).toBe(1);
+            // No empty band at least a quarter of the width wide and 8 % of the height tall.
+            expect(layout.band).toBe(0);
         }
     });
 }
