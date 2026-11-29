@@ -224,7 +224,7 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
                 width: box.width / innerWidth,
                 // Read by children of 5 to 7: the computed sizes of the lesson name and of the board size, the row height.
                 name: Math.min(...buttons.map(b => parseFloat(getComputedStyle(b.querySelector('strong')!).fontSize))),
-                size: Math.min(...buttons.map(b => parseFloat(getComputedStyle(b.querySelector('span')!).fontSize))),
+                size: Math.min(...buttons.map(b => parseFloat(getComputedStyle(b.querySelector('.go-level-size')!).fontSize))),
                 row: Math.min(...buttons.map(b => b.getBoundingClientRect().height)),
                 guide: (() => { const g = screen.querySelector('.go-level-guide svg')!.getBoundingClientRect(); return Math.min(g.width, g.height); })(),
             };

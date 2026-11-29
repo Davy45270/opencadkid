@@ -120,7 +120,7 @@ export function levelView(records: Records, locale: Locale, resume: LessonState 
         <header>${backButton(t.back)}<h1>${t.title}</h1></header>
         <div class="go-level-guide">${characterSvg('dragon', 'joie', 'repos', 'reduce')}<p>${t.levels}</p></div>
         <div class="go-level-list">${resume ? `<button class="go-resume" data-go-resume><strong>${t.resume}</strong><span>${levelOf(resume.level).name[locale]}</span></button>` : ''}${levels.map((level, index) => `<button data-go-level="${level.id}">
-            <b class="go-level-number" aria-hidden="true">${index + 1}</b><strong>${level.name[locale]}</strong><span>${exercisesOf(level)[0]!.size} × ${exercisesOf(level)[0]!.size}</span>
+            <b class="go-level-number" aria-hidden="true">${index + 1}</b><span class="go-level-text"><strong>${level.name[locale]}</strong><span class="go-level-size">${exercisesOf(level)[0]!.size} × ${exercisesOf(level)[0]!.size}</span></span>
             ${records[level.id] ? `<span class="go-star" aria-label="${t.completed}">★</span>` : ''}
         </button>`).join('')}</div>
     </section>`;
