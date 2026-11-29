@@ -104,16 +104,18 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
                     fitText();
                     return Math.min(...[...play.querySelectorAll('.go-character svg')].map(el => { const b = el.getBoundingClientRect(); return Math.min(b.width, b.height); }));
                 };
+                // Beside counts only when Pestouille then spans the card height (else the card keeps an empty band).
+                const inner = play.querySelector('.go-guide')!.clientHeight - 12;
                 const beside = drawn(false);
-                if (drawn(true) < beside) drawn(false);
+                if (drawn(true) < beside && beside >= inner * .8) drawn(false);
             }
         }
         /** The instruction grows to the largest size that its box (and the guide card) still holds, so the card is filled. */
         function fitText(): void {
             const guide = play.querySelector<HTMLElement>('.go-guide')!;
-            // Stacked under the characters, the instruction keeps half the card at most, so the characters stay large.
+            // Stacked under the characters, the instruction keeps 38 % of the card at most, so Pestouille stays large.
             // With two characters stacked in a column (capture Go in landscape), the text keeps a third so each character keeps a third.
-            const share = play.dataset.kind === 'atari' && getComputedStyle(guide).flexDirection === 'column' ? .34 : .5;
+            const share = play.dataset.kind === 'atari' && getComputedStyle(guide).flexDirection === 'column' ? .34 : .38;
             const stacked = getComputedStyle(guide).display === 'grid' || getComputedStyle(guide).flexDirection === 'column';
             const fits = (): boolean => message.scrollHeight <= message.clientHeight + 1 && message.scrollWidth <= message.clientWidth + 1 && guide.scrollHeight <= guide.clientHeight + 1
                 && (!stacked || message.getBoundingClientRect().height <= guide.clientHeight * share);
