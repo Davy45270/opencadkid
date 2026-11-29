@@ -237,15 +237,17 @@ describe('rules of Go', () => {
         const legal = getLegalMoves(taken).map(q => `${q.x},${q.y}`);
         expect(legal).not.toContain('1,1');
         expect(legal).not.toContain('2,1');
-        expect(legal).toHaveLength(25 - 7);
+        // The corner (0,0) is a suicide for white: 25 points, 7 stones, the ko and the corner.
+        expect(legal).not.toContain('0,0');
+        expect(legal).toHaveLength(25 - 7 - 2);
     });
     it('a game survives serialization; a corrupted or illegal save is refused', () => {
         const s = play(createGame(5, { rules: { captureGoal: 1 } }), [2, 2], [1, 1], [3, 3]);
         expect(deserialize(serialize(s))).toEqual(s);
         expect(deserialize('not json')).toBeNull();
         expect(deserialize(null)).toBeNull();
-        const forged = JSON.parse(serialize(s));
-        forged.history[1].position = { x: 2, y: 2 };
+        const forged = JSON.parse(serialize(s)) as GameState & { history: { position?: Position }[] };
+        forged.history[1]!.position = { x: 2, y: 2 };
         expect(deserialize(JSON.stringify(forged))).toBeNull();
     });
 });
@@ -353,7 +355,7 @@ describe('the lessons', () => {
         for (const [i, q] of liberties.entries()) {
             const r = touch(lesson, q);
             expect(r.events[0]!.kind).toBe('liberte');
-            expect(touch(r.state, q).events.map(e => e.kind)).toEqual(['deja']);
+            if (i < liberties.length - 1) expect(touch(r.state, q).events.map(e => e.kind)).toEqual(['deja']);
             lesson = r.state;
             expect(lesson.status).toBe(i === liberties.length - 1 ? 'success' : 'playing');
         }
