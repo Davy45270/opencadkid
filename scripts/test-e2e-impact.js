@@ -108,6 +108,16 @@ test('single classifications', () => {
     assert.deepEqual(classify('src/shell/parental.ts', root).specs, ['parental']);
     assert.equal(classify('vite.config.ts', root).level, 'N3');
 });
+test('a shared folder of src/games names the games that import it, not N3', () => {
+    // The short-word pictures live in src/games/motscourts/, imported by the crossword (and the word search).
+    for (const file of ['src/games/motscourts/art.ts', 'src/games/motscourts/motscourts-ane.webp', 'src/games/motscourts/ASSETS.md']) {
+        const r = classify(file, root);
+        assert.equal(r.level, 'N2', file);
+        assert.ok(r.games.includes('motscroises'), `${file}: ${r.games.join(', ')}`);
+    }
+    // A folder that nothing imports stays N3.
+    assert.equal(classify('src/games/inconnu/x.ts', root).level, 'N3');
+});
 test('manual list is validated', () => {
     assert.deepEqual(manual('tests/e2e/home.spec.ts tests/e2e/puzzle.spec.ts:130', root).specs, ['tests/e2e/home.spec.ts', 'tests/e2e/puzzle.spec.ts:130']);
     assert.throws(() => manual('--grep .', root), /refusées/);

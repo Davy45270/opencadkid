@@ -8,6 +8,7 @@
     { "path": "src/games/puzzle/", "maxImage": 60000, "maxSide": 800, "maxTotal": 360000 },
     { "path": "src/games/chemin/painted/", "maxImage": 60000, "maxSide": 800 },
     { "path": "src/games/cherche/props/", "maxImage": 20000, "maxSide": 256 },
+    { "path": "src/games/motscourts/", "maxImage": 40000, "maxSide": 192, "maxTotal": 1520000 },
     { "path": "src/games/*/", "maxImage": 20000, "maxSide": 512, "maxTotal": 120000 },
     { "path": "", "maxImage": 20000, "maxSide": 512, "maxTotal": 50000 }
   ]

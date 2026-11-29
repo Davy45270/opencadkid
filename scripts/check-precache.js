@@ -28,7 +28,11 @@ for (const url of urls) {
 // its picture, measured 891,890 bytes. WebP pictures do not shrink by gzip.
 // Then set to 1,000,000 bytes by the owner's decision of 29 November 2026, to leave room for the next game (a Go
 // teacher) without raising it again; the build still measures 891,890 bytes.
-assert(compressed < 1_000_000, `Precache exceeds 1,000,000 bytes gzip: ${compressed} bytes`);
+// Raised to 2,410,000 bytes by the owner's decision of 29 November 2026 (« triple the ceiling if need be », within
+// 3,000,000): every word picture of the word games is precached, offline from the first visit, at its best quality.
+// The build measured 942,169 bytes before the 117 atlas pictures and the lossless short words, 2,403,688 bytes after;
+// the ceiling is that measure rounded up to 10 kB, no more.
+assert(compressed < 2_410_000, `Precache exceeds 2,410,000 bytes gzip: ${compressed} bytes`);
 // Paintings: six puzzle scenes and the path start sign, hashed WebP files, never precached, each within its 60 kB budget.
 const webp = readdirSync(new URL('assets/', root)).filter(name => name.endsWith('.webp'));
 const props = webp.filter(name => name.startsWith('cherche-'));
@@ -48,10 +52,11 @@ const crosswordPictures = crossword.filter(name => name.startsWith('motscroises-
 assert.equal(crosswordPictures.length, 21, 'Expected 21 crossword word pictures');
 for (const name of crosswordPictures) assert(statSync(new URL(`assets/${name}`, root)).size <= 8 * 1024, `Crossword picture over 8 KiB: ${name}`);
 for (const name of crossword) assert(urls.includes(`assets/${name}`), `Crossword image not precached: ${name}`);
-// The sixteen short words of the first level, shared by the word games, precached once for both.
-assert.equal(shortWords.length, 16, 'Expected 16 short-word pictures');
-for (const name of shortWords) assert(statSync(new URL(`assets/${name}`, root)).size <= 8 * 1024, `Short-word picture over 8 KiB: ${name}`);
-for (const name of shortWords) assert(urls.includes(`assets/${name}`), `Short-word picture not precached: ${name}`);
+// The pictures of the shared sheets (16 short words, 117 words of the atlas), shared by the word games, precached once
+// for both, in lossless WebP: offline from the first visit.
+assert.equal(shortWords.length, 133, 'Expected 133 shared word pictures');
+for (const name of shortWords) assert(statSync(new URL(`assets/${name}`, root)).size <= 40 * 1024, `Shared word picture over 40 KiB: ${name}`);
+for (const name of shortWords) assert(urls.includes(`assets/${name}`), `Shared word picture not precached: ${name}`);
 assert.equal(assets.length, 7, `Expected six painted scenes and one start sign, found ${assets.length}`);
 assert.equal(assets.filter(name => /^panneau-[\w-]+\.webp$/.test(name)).length, 1, 'Missing the path start sign');
 assert(!urls.some(url => url.endsWith('.webp') && !/^assets\/(?:cherche|motsmeles|motscroises|motscourts)-/.test(url)), 'Paintings must not be precached');

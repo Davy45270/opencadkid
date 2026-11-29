@@ -1575,6 +1575,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
         grid-template:"header header" auto "board clue" minmax(auto,1fr) "board keys" minmax(auto,1fr) / minmax(0,3fr) minmax(280px,2fr);
         --mc-picture:clamp(72px,22dvh,200px);
     }
+    .motscroises-play[style*="--mc-board-w"]:not([data-layout]){grid-template-columns:var(--mc-board-w) minmax(280px,1fr)}
     .motscroises-play[data-layout="stacked"]{grid-template:"header header" auto "board board" var(--mc-board-h) "clue keys" minmax(auto,1fr) / minmax(0,1fr) minmax(0,1fr)}
     .motscroises-clue{align-items:stretch}
     .motscroises-listen{align-self:center}

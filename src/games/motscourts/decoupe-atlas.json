@@ -1,0 +1,1413 @@
+{
+  "planche": "OpenCadeKids_Mots_Croises_atlas_5.png",
+  "sha256": "29d9bc7cfb3dd41d26bd98b93bab63c19e297dca2545978cf66ad4e12ef78c52",
+  "cellules": "panel frames of the atlas, each panel cut in 4 × 4 equal cells, 8 px margin",
+  "detourage": "flood fill of the white sheet from the cell border (stopped by the black outlines), edge pixels get an alpha from their darkness (no white fringe), parts mostly outside the cell and far small pieces dropped; rembg -m u2netp was tried first and lost the rain drops and the white pompom",
+  "webp": "cwebp -lossless -z 9 -exact, never enlarged, fit 120/128, centred",
+  "elements": [
+    {
+      "id": "coq",
+      "fichier": "motscourts-coq.webp",
+      "cellule": [
+        3,
+        43,
+        97,
+        156
+      ],
+      "taille": 96,
+      "octets": 11718
+    },
+    {
+      "id": "poule",
+      "fichier": "motscourts-poule.webp",
+      "cellule": [
+        97,
+        43,
+        190,
+        156
+      ],
+      "taille": 96,
+      "octets": 9244
+    },
+    {
+      "id": "vache",
+      "fichier": "motscourts-vache.webp",
+      "cellule": [
+        190,
+        43,
+        284,
+        156
+      ],
+      "taille": 96,
+      "octets": 11352
+    },
+    {
+      "id": "cochon",
+      "fichier": "motscourts-cochon.webp",
+      "cellule": [
+        284,
+        43,
+        378,
+        156
+      ],
+      "taille": 96,
+      "octets": 10210
+    },
+    {
+      "id": "poire",
+      "fichier": "motscourts-poire.webp",
+      "cellule": [
+        482,
+        43,
+        576,
+        156
+      ],
+      "taille": 96,
+      "octets": 7552
+    },
+    {
+      "id": "kiwi",
+      "fichier": "motscourts-kiwi.webp",
+      "cellule": [
+        576,
+        43,
+        669,
+        156
+      ],
+      "taille": 96,
+      "octets": 10926
+    },
+    {
+      "id": "miel",
+      "fichier": "motscourts-miel.webp",
+      "cellule": [
+        669,
+        43,
+        763,
+        156
+      ],
+      "taille": 96,
+      "octets": 11418
+    },
+    {
+      "id": "table",
+      "fichier": "motscourts-table.webp",
+      "cellule": [
+        773,
+        43,
+        867,
+        156
+      ],
+      "taille": 96,
+      "octets": 8570
+    },
+    {
+      "id": "chaise",
+      "fichier": "motscourts-chaise.webp",
+      "cellule": [
+        867,
+        43,
+        960,
+        156
+      ],
+      "taille": 96,
+      "octets": 8316
+    },
+    {
+      "id": "tapis",
+      "fichier": "motscourts-tapis.webp",
+      "cellule": [
+        960,
+        43,
+        1054,
+        156
+      ],
+      "taille": 96,
+      "octets": 9878
+    },
+    {
+      "id": "lampe",
+      "fichier": "motscourts-lampe.webp",
+      "cellule": [
+        1054,
+        43,
+        1148,
+        156
+      ],
+      "taille": 96,
+      "octets": 7864
+    },
+    {
+      "id": "rose",
+      "fichier": "motscourts-rose.webp",
+      "cellule": [
+        1345,
+        43,
+        1438,
+        156
+      ],
+      "taille": 96,
+      "octets": 11530
+    },
+    {
+      "id": "herbe",
+      "fichier": "motscourts-herbe.webp",
+      "cellule": [
+        1438,
+        43,
+        1532,
+        156
+      ],
+      "taille": 96,
+      "octets": 9662
+    },
+    {
+      "id": "lapin",
+      "fichier": "motscourts-lapin.webp",
+      "cellule": [
+        3,
+        156,
+        97,
+        268
+      ],
+      "taille": 96,
+      "octets": 8600
+    },
+    {
+      "id": "canard",
+      "fichier": "motscourts-canard.webp",
+      "cellule": [
+        97,
+        156,
+        190,
+        268
+      ],
+      "taille": 96,
+      "octets": 10016
+    },
+    {
+      "id": "mouton",
+      "fichier": "motscourts-mouton.webp",
+      "cellule": [
+        190,
+        156,
+        284,
+        268
+      ],
+      "taille": 96,
+      "octets": 10428
+    },
+    {
+      "id": "chevre",
+      "fichier": "motscourts-chevre.webp",
+      "cellule": [
+        284,
+        156,
+        378,
+        268
+      ],
+      "taille": 96,
+      "octets": 9888
+    },
+    {
+      "id": "pain",
+      "fichier": "motscourts-pain.webp",
+      "cellule": [
+        388,
+        156,
+        482,
+        268
+      ],
+      "taille": 96,
+      "octets": 7908
+    },
+    {
+      "id": "riz",
+      "fichier": "motscourts-riz.webp",
+      "cellule": [
+        482,
+        156,
+        576,
+        268
+      ],
+      "taille": 96,
+      "octets": 9618
+    },
+    {
+      "id": "oeuf",
+      "fichier": "motscourts-oeuf.webp",
+      "cellule": [
+        576,
+        156,
+        669,
+        268
+      ],
+      "taille": 96,
+      "octets": 9490
+    },
+    {
+      "id": "lait",
+      "fichier": "motscourts-lait.webp",
+      "cellule": [
+        669,
+        156,
+        763,
+        268
+      ],
+      "taille": 96,
+      "octets": 7702
+    },
+    {
+      "id": "porte",
+      "fichier": "motscourts-porte.webp",
+      "cellule": [
+        773,
+        156,
+        867,
+        268
+      ],
+      "taille": 96,
+      "octets": 6748
+    },
+    {
+      "id": "mur",
+      "fichier": "motscourts-mur.webp",
+      "cellule": [
+        867,
+        156,
+        960,
+        268
+      ],
+      "taille": 96,
+      "octets": 8308
+    },
+    {
+      "id": "four",
+      "fichier": "motscourts-four.webp",
+      "cellule": [
+        960,
+        156,
+        1054,
+        268
+      ],
+      "taille": 96,
+      "octets": 8376
+    },
+    {
+      "id": "vase",
+      "fichier": "motscourts-vase.webp",
+      "cellule": [
+        1054,
+        156,
+        1148,
+        268
+      ],
+      "taille": 96,
+      "octets": 9074
+    },
+    {
+      "id": "pluie",
+      "fichier": "motscourts-pluie.webp",
+      "cellule": [
+        1158,
+        156,
+        1252,
+        268
+      ],
+      "taille": 96,
+      "octets": 9072
+    },
+    {
+      "id": "soleil",
+      "fichier": "motscourts-soleil.webp",
+      "cellule": [
+        1345,
+        156,
+        1438,
+        268
+      ],
+      "taille": 96,
+      "octets": 11466
+    },
+    {
+      "id": "nuage",
+      "fichier": "motscourts-nuage.webp",
+      "cellule": [
+        1438,
+        156,
+        1532,
+        268
+      ],
+      "taille": 96,
+      "octets": 6122
+    },
+    {
+      "id": "zebre",
+      "fichier": "motscourts-zebre.webp",
+      "cellule": [
+        3,
+        268,
+        97,
+        380
+      ],
+      "taille": 96,
+      "octets": 8594
+    },
+    {
+      "id": "tigre",
+      "fichier": "motscourts-tigre.webp",
+      "cellule": [
+        97,
+        268,
+        190,
+        380
+      ],
+      "taille": 96,
+      "octets": 13702
+    },
+    {
+      "id": "singe",
+      "fichier": "motscourts-singe.webp",
+      "cellule": [
+        190,
+        268,
+        284,
+        380
+      ],
+      "taille": 96,
+      "octets": 11498
+    },
+    {
+      "id": "panda",
+      "fichier": "motscourts-panda.webp",
+      "cellule": [
+        284,
+        268,
+        378,
+        380
+      ],
+      "taille": 96,
+      "octets": 10262
+    },
+    {
+      "id": "tarte",
+      "fichier": "motscourts-tarte.webp",
+      "cellule": [
+        388,
+        268,
+        482,
+        380
+      ],
+      "taille": 96,
+      "octets": 11132
+    },
+    {
+      "id": "pizza",
+      "fichier": "motscourts-pizza.webp",
+      "cellule": [
+        482,
+        268,
+        576,
+        380
+      ],
+      "taille": 96,
+      "octets": 10766
+    },
+    {
+      "id": "frites",
+      "fichier": "motscourts-frites.webp",
+      "cellule": [
+        576,
+        268,
+        669,
+        380
+      ],
+      "taille": 96,
+      "octets": 10822
+    },
+    {
+      "id": "pasteque",
+      "fichier": "motscourts-pasteque.webp",
+      "cellule": [
+        669,
+        268,
+        763,
+        380
+      ],
+      "taille": 96,
+      "octets": 9694
+    },
+    {
+      "id": "tasse",
+      "fichier": "motscourts-tasse.webp",
+      "cellule": [
+        773,
+        268,
+        867,
+        380
+      ],
+      "taille": 96,
+      "octets": 7772
+    },
+    {
+      "id": "verre",
+      "fichier": "motscourts-verre.webp",
+      "cellule": [
+        867,
+        268,
+        960,
+        380
+      ],
+      "taille": 96,
+      "octets": 6750
+    },
+    {
+      "id": "douche",
+      "fichier": "motscourts-douche.webp",
+      "cellule": [
+        960,
+        268,
+        1054,
+        380
+      ],
+      "taille": 96,
+      "octets": 9718
+    },
+    {
+      "id": "savon",
+      "fichier": "motscourts-savon.webp",
+      "cellule": [
+        1054,
+        268,
+        1148,
+        380
+      ],
+      "taille": 96,
+      "octets": 8676
+    },
+    {
+      "id": "mer",
+      "fichier": "motscourts-mer.webp",
+      "cellule": [
+        1158,
+        268,
+        1252,
+        380
+      ],
+      "taille": 96,
+      "octets": 11864
+    },
+    {
+      "id": "lac",
+      "fichier": "motscourts-lac.webp",
+      "cellule": [
+        1252,
+        268,
+        1345,
+        380
+      ],
+      "taille": 96,
+      "octets": 10350
+    },
+    {
+      "id": "feu",
+      "fichier": "motscourts-feu.webp",
+      "cellule": [
+        1345,
+        268,
+        1438,
+        380
+      ],
+      "taille": 96,
+      "octets": 9202
+    },
+    {
+      "id": "ile",
+      "fichier": "motscourts-ile.webp",
+      "cellule": [
+        1438,
+        268,
+        1532,
+        380
+      ],
+      "taille": 96,
+      "octets": 11172
+    },
+    {
+      "id": "lionne",
+      "fichier": "motscourts-lionne.webp",
+      "cellule": [
+        3,
+        380,
+        97,
+        493
+      ],
+      "taille": 96,
+      "octets": 11334
+    },
+    {
+      "id": "cerf",
+      "fichier": "motscourts-cerf.webp",
+      "cellule": [
+        97,
+        380,
+        190,
+        493
+      ],
+      "taille": 96,
+      "octets": 9834
+    },
+    {
+      "id": "lama",
+      "fichier": "motscourts-lama.webp",
+      "cellule": [
+        190,
+        380,
+        284,
+        493
+      ],
+      "taille": 96,
+      "octets": 8508
+    },
+    {
+      "id": "bison",
+      "fichier": "motscourts-bison.webp",
+      "cellule": [
+        284,
+        380,
+        378,
+        493
+      ],
+      "taille": 96,
+      "octets": 12668
+    },
+    {
+      "id": "fraise",
+      "fichier": "motscourts-fraise.webp",
+      "cellule": [
+        388,
+        380,
+        482,
+        493
+      ],
+      "taille": 96,
+      "octets": 9788
+    },
+    {
+      "id": "citron",
+      "fichier": "motscourts-citron.webp",
+      "cellule": [
+        482,
+        380,
+        576,
+        493
+      ],
+      "taille": 96,
+      "octets": 11356
+    },
+    {
+      "id": "banane",
+      "fichier": "motscourts-banane.webp",
+      "cellule": [
+        576,
+        380,
+        669,
+        493
+      ],
+      "taille": 96,
+      "octets": 9144
+    },
+    {
+      "id": "gateau",
+      "fichier": "motscourts-gateau.webp",
+      "cellule": [
+        669,
+        380,
+        763,
+        493
+      ],
+      "taille": 96,
+      "octets": 10450
+    },
+    {
+      "id": "balai",
+      "fichier": "motscourts-balai.webp",
+      "cellule": [
+        773,
+        380,
+        867,
+        493
+      ],
+      "taille": 96,
+      "octets": 6570
+    },
+    {
+      "id": "canape",
+      "fichier": "motscourts-canape.webp",
+      "cellule": [
+        867,
+        380,
+        960,
+        493
+      ],
+      "taille": 96,
+      "octets": 8496
+    },
+    {
+      "id": "reveil",
+      "fichier": "motscourts-reveil.webp",
+      "cellule": [
+        960,
+        380,
+        1054,
+        493
+      ],
+      "taille": 96,
+      "octets": 12790
+    },
+    {
+      "id": "radio",
+      "fichier": "motscourts-radio.webp",
+      "cellule": [
+        1054,
+        380,
+        1148,
+        493
+      ],
+      "taille": 96,
+      "octets": 9158
+    },
+    {
+      "id": "rocher",
+      "fichier": "motscourts-rocher.webp",
+      "cellule": [
+        1158,
+        380,
+        1252,
+        493
+      ],
+      "taille": 96,
+      "octets": 8336
+    },
+    {
+      "id": "sable",
+      "fichier": "motscourts-sable.webp",
+      "cellule": [
+        1252,
+        380,
+        1345,
+        493
+      ],
+      "taille": 96,
+      "octets": 6676
+    },
+    {
+      "id": "montagne",
+      "fichier": "motscourts-montagne.webp",
+      "cellule": [
+        1345,
+        380,
+        1438,
+        493
+      ],
+      "taille": 96,
+      "octets": 8568
+    },
+    {
+      "id": "voiture",
+      "fichier": "motscourts-voiture.webp",
+      "cellule": [
+        3,
+        546,
+        97,
+        660
+      ],
+      "taille": 96,
+      "octets": 10274
+    },
+    {
+      "id": "taxi",
+      "fichier": "motscourts-taxi.webp",
+      "cellule": [
+        97,
+        546,
+        190,
+        660
+      ],
+      "taille": 96,
+      "octets": 12390
+    },
+    {
+      "id": "moto",
+      "fichier": "motscourts-moto.webp",
+      "cellule": [
+        190,
+        546,
+        284,
+        660
+      ],
+      "taille": 96,
+      "octets": 8986
+    },
+    {
+      "id": "train",
+      "fichier": "motscourts-train.webp",
+      "cellule": [
+        284,
+        546,
+        378,
+        660
+      ],
+      "taille": 96,
+      "octets": 11678
+    },
+    {
+      "id": "de",
+      "fichier": "motscourts-de.webp",
+      "cellule": [
+        388,
+        546,
+        482,
+        660
+      ],
+      "taille": 96,
+      "octets": 8544
+    },
+    {
+      "id": "bille",
+      "fichier": "motscourts-bille.webp",
+      "cellule": [
+        482,
+        546,
+        576,
+        660
+      ],
+      "taille": 96,
+      "octets": 10204
+    },
+    {
+      "id": "cube",
+      "fichier": "motscourts-cube.webp",
+      "cellule": [
+        576,
+        546,
+        669,
+        660
+      ],
+      "taille": 96,
+      "octets": 10478
+    },
+    {
+      "id": "robot",
+      "fichier": "motscourts-robot.webp",
+      "cellule": [
+        669,
+        546,
+        763,
+        660
+      ],
+      "taille": 96,
+      "octets": 10074
+    },
+    {
+      "id": "robe",
+      "fichier": "motscourts-robe.webp",
+      "cellule": [
+        773,
+        546,
+        867,
+        660
+      ],
+      "taille": 96,
+      "octets": 10726
+    },
+    {
+      "id": "jupe",
+      "fichier": "motscourts-jupe.webp",
+      "cellule": [
+        867,
+        546,
+        960,
+        660
+      ],
+      "taille": 96,
+      "octets": 8048
+    },
+    {
+      "id": "pull",
+      "fichier": "motscourts-pull.webp",
+      "cellule": [
+        960,
+        546,
+        1054,
+        660
+      ],
+      "taille": 96,
+      "octets": 10192
+    },
+    {
+      "id": "gants",
+      "fichier": "motscourts-gants.webp",
+      "cellule": [
+        1054,
+        546,
+        1148,
+        660
+      ],
+      "taille": 96,
+      "octets": 11184
+    },
+    {
+      "id": "nez",
+      "fichier": "motscourts-nez.webp",
+      "cellule": [
+        1158,
+        546,
+        1252,
+        660
+      ],
+      "taille": 96,
+      "octets": 8190
+    },
+    {
+      "id": "oeil",
+      "fichier": "motscourts-oeil.webp",
+      "cellule": [
+        1252,
+        546,
+        1345,
+        660
+      ],
+      "taille": 96,
+      "octets": 8888
+    },
+    {
+      "id": "main",
+      "fichier": "motscourts-main.webp",
+      "cellule": [
+        1345,
+        546,
+        1438,
+        660
+      ],
+      "taille": 96,
+      "octets": 8752
+    },
+    {
+      "id": "bras",
+      "fichier": "motscourts-bras.webp",
+      "cellule": [
+        1438,
+        546,
+        1532,
+        660
+      ],
+      "taille": 96,
+      "octets": 7478
+    },
+    {
+      "id": "camion",
+      "fichier": "motscourts-camion.webp",
+      "cellule": [
+        190,
+        660,
+        284,
+        774
+      ],
+      "taille": 96,
+      "octets": 7458
+    },
+    {
+      "id": "puzzle",
+      "fichier": "motscourts-puzzle.webp",
+      "cellule": [
+        388,
+        660,
+        482,
+        774
+      ],
+      "taille": 96,
+      "octets": 11482
+    },
+    {
+      "id": "baudruche",
+      "fichier": "motscourts-baudruche.webp",
+      "cellule": [
+        576,
+        660,
+        669,
+        774
+      ],
+      "taille": 96,
+      "octets": 6186
+    },
+    {
+      "id": "poupee",
+      "fichier": "motscourts-poupee.webp",
+      "cellule": [
+        669,
+        660,
+        763,
+        774
+      ],
+      "taille": 96,
+      "octets": 12724
+    },
+    {
+      "id": "bottes",
+      "fichier": "motscourts-bottes.webp",
+      "cellule": [
+        773,
+        660,
+        867,
+        774
+      ],
+      "taille": 96,
+      "octets": 10588
+    },
+    {
+      "id": "manteau",
+      "fichier": "motscourts-manteau.webp",
+      "cellule": [
+        867,
+        660,
+        960,
+        774
+      ],
+      "taille": 96,
+      "octets": 10494
+    },
+    {
+      "id": "short",
+      "fichier": "motscourts-short.webp",
+      "cellule": [
+        960,
+        660,
+        1054,
+        774
+      ],
+      "taille": 96,
+      "octets": 9992
+    },
+    {
+      "id": "jean",
+      "fichier": "motscourts-jean.webp",
+      "cellule": [
+        1054,
+        660,
+        1148,
+        774
+      ],
+      "taille": 96,
+      "octets": 9628
+    },
+    {
+      "id": "dos",
+      "fichier": "motscourts-dos.webp",
+      "cellule": [
+        1158,
+        660,
+        1252,
+        774
+      ],
+      "taille": 96,
+      "octets": 8968
+    },
+    {
+      "id": "cou",
+      "fichier": "motscourts-cou.webp",
+      "cellule": [
+        1252,
+        660,
+        1345,
+        774
+      ],
+      "taille": 96,
+      "octets": 8288
+    },
+    {
+      "id": "tete",
+      "fichier": "motscourts-tete.webp",
+      "cellule": [
+        1345,
+        660,
+        1438,
+        774
+      ],
+      "taille": 96,
+      "octets": 11430
+    },
+    {
+      "id": "dent",
+      "fichier": "motscourts-dent.webp",
+      "cellule": [
+        1438,
+        660,
+        1532,
+        774
+      ],
+      "taille": 96,
+      "octets": 6978
+    },
+    {
+      "id": "metro",
+      "fichier": "motscourts-metro.webp",
+      "cellule": [
+        3,
+        774,
+        97,
+        889
+      ],
+      "taille": 96,
+      "octets": 10858
+    },
+    {
+      "id": "tram",
+      "fichier": "motscourts-tram.webp",
+      "cellule": [
+        97,
+        774,
+        190,
+        889
+      ],
+      "taille": 96,
+      "octets": 10514
+    },
+    {
+      "id": "canoe",
+      "fichier": "motscourts-canoe.webp",
+      "cellule": [
+        190,
+        774,
+        284,
+        889
+      ],
+      "taille": 96,
+      "octets": 10746
+    },
+    {
+      "id": "kart",
+      "fichier": "motscourts-kart.webp",
+      "cellule": [
+        284,
+        774,
+        378,
+        889
+      ],
+      "taille": 96,
+      "octets": 8632
+    },
+    {
+      "id": "corde",
+      "fichier": "motscourts-corde.webp",
+      "cellule": [
+        388,
+        774,
+        482,
+        889
+      ],
+      "taille": 96,
+      "octets": 9332
+    },
+    {
+      "id": "brique",
+      "fichier": "motscourts-brique.webp",
+      "cellule": [
+        482,
+        774,
+        576,
+        889
+      ],
+      "taille": 96,
+      "octets": 10134
+    },
+    {
+      "id": "domino",
+      "fichier": "motscourts-domino.webp",
+      "cellule": [
+        576,
+        774,
+        669,
+        889
+      ],
+      "taille": 96,
+      "octets": 7446
+    },
+    {
+      "id": "toupie",
+      "fichier": "motscourts-toupie.webp",
+      "cellule": [
+        669,
+        774,
+        763,
+        889
+      ],
+      "taille": 96,
+      "octets": 10642
+    },
+    {
+      "id": "bonnet",
+      "fichier": "motscourts-bonnet.webp",
+      "cellule": [
+        773,
+        774,
+        867,
+        889
+      ],
+      "taille": 96,
+      "octets": 10476
+    },
+    {
+      "id": "cape",
+      "fichier": "motscourts-cape.webp",
+      "cellule": [
+        867,
+        774,
+        960,
+        889
+      ],
+      "taille": 96,
+      "octets": 10176
+    },
+    {
+      "id": "culotte",
+      "fichier": "motscourts-culotte.webp",
+      "cellule": [
+        960,
+        774,
+        1054,
+        889
+      ],
+      "taille": 96,
+      "octets": 7690
+    },
+    {
+      "id": "moufles",
+      "fichier": "motscourts-moufles.webp",
+      "cellule": [
+        1054,
+        774,
+        1148,
+        889
+      ],
+      "taille": 96,
+      "octets": 10568
+    },
+    {
+      "id": "joue",
+      "fichier": "motscourts-joue.webp",
+      "cellule": [
+        1158,
+        774,
+        1252,
+        889
+      ],
+      "taille": 96,
+      "octets": 8136
+    },
+    {
+      "id": "genou",
+      "fichier": "motscourts-genou.webp",
+      "cellule": [
+        1252,
+        774,
+        1345,
+        889
+      ],
+      "taille": 96,
+      "octets": 6860
+    },
+    {
+      "id": "doigt",
+      "fichier": "motscourts-doigt.webp",
+      "cellule": [
+        1345,
+        774,
+        1438,
+        889
+      ],
+      "taille": 96,
+      "octets": 7160
+    },
+    {
+      "id": "auto",
+      "fichier": "motscourts-auto.webp",
+      "cellule": [
+        3,
+        889,
+        97,
+        1003
+      ],
+      "taille": 96,
+      "octets": 10356
+    },
+    {
+      "id": "quad",
+      "fichier": "motscourts-quad.webp",
+      "cellule": [
+        97,
+        889,
+        190,
+        1003
+      ],
+      "taille": 96,
+      "octets": 11334
+    },
+    {
+      "id": "tracteur",
+      "fichier": "motscourts-tracteur.webp",
+      "cellule": [
+        190,
+        889,
+        284,
+        1003
+      ],
+      "taille": 96,
+      "octets": 11980
+    },
+    {
+      "id": "scooter",
+      "fichier": "motscourts-scooter.webp",
+      "cellule": [
+        284,
+        889,
+        378,
+        1003
+      ],
+      "taille": 96,
+      "octets": 11094
+    },
+    {
+      "id": "yoyo",
+      "fichier": "motscourts-yoyo.webp",
+      "cellule": [
+        388,
+        889,
+        482,
+        1003
+      ],
+      "taille": 96,
+      "octets": 12166
+    },
+    {
+      "id": "masque",
+      "fichier": "motscourts-masque.webp",
+      "cellule": [
+        482,
+        889,
+        576,
+        1003
+      ],
+      "taille": 96,
+      "octets": 11560
+    },
+    {
+      "id": "piano",
+      "fichier": "motscourts-piano.webp",
+      "cellule": [
+        576,
+        889,
+        669,
+        1003
+      ],
+      "taille": 96,
+      "octets": 8898
+    },
+    {
+      "id": "tambour",
+      "fichier": "motscourts-tambour.webp",
+      "cellule": [
+        669,
+        889,
+        763,
+        1003
+      ],
+      "taille": 96,
+      "octets": 12110
+    },
+    {
+      "id": "beret",
+      "fichier": "motscourts-beret.webp",
+      "cellule": [
+        867,
+        889,
+        960,
+        1003
+      ],
+      "taille": 96,
+      "octets": 7742
+    },
+    {
+      "id": "pyjama",
+      "fichier": "motscourts-pyjama.webp",
+      "cellule": [
+        960,
+        889,
+        1054,
+        1003
+      ],
+      "taille": 96,
+      "octets": 11014
+    },
+    {
+      "id": "echarpe",
+      "fichier": "motscourts-echarpe.webp",
+      "cellule": [
+        1054,
+        889,
+        1148,
+        1003
+      ],
+      "taille": 96,
+      "octets": 11228
+    },
+    {
+      "id": "bouche",
+      "fichier": "motscourts-bouche.webp",
+      "cellule": [
+        1158,
+        889,
+        1252,
+        1003
+      ],
+      "taille": 96,
+      "octets": 8326
+    },
+    {
+      "id": "langue",
+      "fichier": "motscourts-langue.webp",
+      "cellule": [
+        1252,
+        889,
+        1345,
+        1003
+      ],
+      "taille": 96,
+      "octets": 9396
+    },
+    {
+      "id": "oreille",
+      "fichier": "motscourts-oreille.webp",
+      "cellule": [
+        1345,
+        889,
+        1438,
+        1003
+      ],
+      "taille": 96,
+      "octets": 7952
+    },
+    {
+      "id": "ventre",
+      "fichier": "motscourts-ventre.webp",
+      "cellule": [
+        1438,
+        889,
+        1532,
+        1003
+      ],
+      "taille": 96,
+      "octets": 7288
+    }
+  ]
+}

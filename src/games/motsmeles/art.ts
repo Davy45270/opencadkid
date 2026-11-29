@@ -1,3 +1,4 @@
+import { shortWordImages } from '../motscourts/art';
 const owlUrl = new URL('./motsmeles-chouette.webp', import.meta.url).href;
 const logoUrl = new URL('./motsmeles-logo.webp', import.meta.url).href;
 
@@ -29,6 +30,6 @@ const wordImages: Readonly<Record<string, string>> = {
     './motsmeles-mot-voiture.webp': new URL('./motsmeles-mot-voiture.webp', import.meta.url).href,
 };
 export function wordPicture(image: string | null): string {
-    const url = image && wordImages[`./${image}`];
+    const url = image && (wordImages[`./${image}`] ?? shortWordImages[image]);
     return url ? `<img class="motsmeles-word-image" src="${url}" alt="" decoding="async" width="48" height="48">` : '';
 }
