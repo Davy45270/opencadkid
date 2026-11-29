@@ -95,9 +95,11 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         function fitText(): void {
             const guide = play.querySelector<HTMLElement>('.go-guide')!;
             // Stacked under the characters, the instruction keeps half the card at most, so the characters stay large.
+            // With two characters stacked in a column (capture Go in landscape), the text keeps a third so each character keeps a third.
+            const share = play.dataset.kind === 'atari' && getComputedStyle(guide).flexDirection === 'column' ? .34 : .5;
             const stacked = getComputedStyle(guide).display === 'grid' || getComputedStyle(guide).flexDirection === 'column';
             const fits = (): boolean => message.scrollHeight <= message.clientHeight + 1 && message.scrollWidth <= message.clientWidth + 1 && guide.scrollHeight <= guide.clientHeight + 1
-                && (!stacked || message.getBoundingClientRect().height <= guide.clientHeight * .5);
+                && (!stacked || message.getBoundingClientRect().height <= guide.clientHeight * share);
             let low = 14, high = 56;
             while (high - low > 1) {
                 const middle = (low + high) >> 1;

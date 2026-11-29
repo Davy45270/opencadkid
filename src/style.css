@@ -1677,6 +1677,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
     .go-guide{flex-direction:column;align-items:stretch}
     .go-character,.go-play[data-kind="atari"] .go-character{flex:1 1 0;align-self:stretch;width:auto;height:auto;max-width:none;aspect-ratio:auto;min-height:0}
     .go-message{flex:0 0 auto;max-height:45%;justify-content:center;text-align:center}
+    .go-play[data-kind="atari"] .go-message{max-height:34%}
     .go-levels{grid-template:"header header" auto "guide levels" minmax(0,1fr) / minmax(0,1fr) minmax(0,2fr)}
 }
 @keyframes go-pulse{50%{transform:scale(1.15);opacity:.7}}
