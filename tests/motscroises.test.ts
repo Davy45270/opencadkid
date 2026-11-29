@@ -5,7 +5,7 @@ import {
     applyLetter, complete, computeProgress, dictionary, dictionaryOf, eraseLetter, fallbackPuzzle, generatePuzzle,
     getEntryCells, graphemes, isUnlocked, keyboardLetters, layout, letterChoices, levelOf, levels, nextEntry,
     parseRecords, parseSaved, puzzlesForList, revealHint, selectCell, selectEntry, start, toPuzzle, validateEntry,
-    validatePuzzle, type Coord, type Entry, type Puzzle, type State,
+    validatePuzzle, wordsOfLevel, type Coord, type Entry, type Puzzle, type State,
 } from '../src/engines/motscroises';
 
 /**
@@ -451,8 +451,13 @@ describe('playing (spec § 5, § 9 and § 18 UX 01 … PED 02)', () => {
         for (const language of ['fr', 'en'] as const) {
             const keys = keyboardLetters(3, language);
             expect(keys.slice(0, 26).join('')).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
-            const needed = new Set(dictionaryOf(language).filter(w => graphemes(w.word).length <= 6).flatMap(w => graphemes(w.word)));
+            const needed = new Set(wordsOfLevel(3, language).flatMap(w => graphemes(w.word)));
             for (const letter of needed) expect(keys).toContain(letter);
+            // Four rows of seven keys with the eraser: the grid keeps its room on a 360 × 569 phone.
+            expect(keys.length).toBeLessThanOrEqual(27);
+            // The short words drawn for the first level stay on the levels that offer their letters.
+            expect(wordsOfLevel(3, language).some(w => w.image.startsWith('motscourts-'))).toBe(false);
+            expect(wordsOfLevel(1, language).some(w => w.image.startsWith('motscourts-'))).toBe(true);
         }
     });
 });
