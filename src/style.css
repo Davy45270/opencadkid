@@ -1450,3 +1450,126 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
     .motsmeles-won .motsmeles-owl,.motsmeles-cell[data-error],
     .motsmeles-cell[data-hint],.motsmeles-word[data-hint]{animation:none}
 }
+.motscroises-logo{width:96px;height:96px;max-width:100%;object-fit:contain}
+#app[data-theme="motscroises"]{max-width:none;padding:0;background:#f3eeff;color:#2b1d55}
+#app[data-theme="motscroises"]:has(.motscroises-play){height:100dvh;min-height:0;overflow:hidden}
+.motscroises-play{
+    --mc-gap:clamp(4px,1.2dvh,12px);
+    position:relative;display:grid;gap:var(--mc-gap);height:100%;
+    grid-template:"header" auto "clue" auto "board" minmax(0,1fr) "keys" auto / minmax(0,1fr);
+    padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+}
+.motscroises-header{grid-area:header;display:flex;align-items:center;gap:8px;min-width:0}
+.motscroises-header h1,.motscroises-levels h1{margin:0;min-width:0;font-size:clamp(1.2rem,5vw,1.8rem);line-height:1.1}
+.motscroises-header h1 small{display:block;font-size:.9rem;font-weight:600;color:#5b4a8f}
+.motscroises-header .round,.motscroises-levels .round{flex:none;width:48px;height:48px;padding:10px;box-shadow:none}
+.motscroises-header .round svg,.motscroises-levels .round svg{transform:rotate(180deg)}
+.motscroises-hint{
+    display:flex;align-items:center;gap:4px;flex:none;margin-left:auto;min-width:48px;min-height:48px;
+    padding:2px 12px 2px 4px;border-color:#b9a6ef;background:white;box-shadow:none;font-size:1rem;
+}
+.motscroises-hint:disabled{opacity:.45}
+.motscroises-button-picture{display:block;width:40px;height:40px;object-fit:contain}
+.motscroises-clue{grid-area:clue;display:flex;align-items:center;gap:8px;min-width:0}
+.motscroises-clue-card{
+    display:flex;flex:1;align-items:center;justify-content:center;gap:10px;min-width:0;
+    padding:4px 10px;border:3px solid #7c5cd6;border-radius:20px;background:white;
+}
+.motscroises-picture{width:var(--mc-picture,clamp(56px,15dvh,150px));height:var(--mc-picture,clamp(56px,15dvh,150px));object-fit:contain;flex:none}
+.motscroises-arrow{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:#e7dcff;color:#4b2fa8}
+.motscroises-arrow svg{width:28px;height:28px}
+.motscroises-arrow[data-direction="down"] svg{transform:rotate(90deg)}
+.motscroises-count{display:flex;flex-wrap:wrap;gap:4px;max-width:96px}
+.motscroises-count i{display:block;width:12px;height:12px;border-radius:50%;background:#7c5cd6}
+.motscroises-listen{flex:none;width:52px;height:52px;min-width:48px;min-height:48px;padding:10px;border-color:#b9a6ef;background:white;box-shadow:none;color:#4b2fa8}
+.motscroises-message{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.motscroises-board{grid-area:board;display:grid;place-items:center;min-width:0;min-height:0;container-type:size}
+.motscroises-grid{
+    --cell:44px;
+    display:grid;grid-template-columns:repeat(var(--cols),var(--cell));grid-auto-rows:var(--cell);gap:4px;
+    user-select:none;
+}
+.motscroises-void{display:block}
+.motscroises-cell{
+    position:relative;display:grid;place-items:center;min-width:0;min-height:0;padding:0;
+    border:3px solid #2b1d55;border-radius:calc(var(--cell) * .18);background:white;box-shadow:0 3px 0 #2b1d55;
+    color:#1c1340;font:800 calc(var(--cell) * .58)/1 system-ui,'Segoe UI',sans-serif;touch-action:manipulation;
+}
+.motscroises-cell:active{transform:none}
+.motscroises-number{position:absolute;left:4px;top:2px;font-size:max(11px,calc(var(--cell) * .2));font-weight:700;color:#4b3b80}
+.motscroises-cell[data-word]{background:#d4e8ff;border-color:#1d5fbf;box-shadow:0 3px 0 #1d5fbf}
+.motscroises-cell[data-active]{background:#ffd84d;border-color:#8a5a00;box-shadow:0 3px 0 #8a5a00;outline:3px solid #8a5a00;outline-offset:1px}
+.motscroises-cell[data-given]{color:#5a32c0}
+.motscroises-cell[data-done]{background:#d8f5d0;border-color:#2f8a3b;box-shadow:0 3px 0 #2f8a3b;color:#144a1c}
+.motscroises-cell[data-revealed]{color:#a05a00}
+.motscroises-cell[data-error]{background:#ffe0e0;border-color:#d64545;box-shadow:0 3px 0 #d64545;animation:motscroises-error .3s ease-out}
+.motscroises-cell:focus-visible{outline:3px solid #182349;outline-offset:2px}
+.motscroises-keys{
+    grid-area:keys;display:grid;gap:4px;min-width:0;
+    grid-template-columns:repeat(auto-fit,minmax(44px,1fr));grid-auto-rows:46px;
+}
+.motscroises-play[data-help="letters"] .motscroises-keys{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));grid-auto-rows:clamp(56px,9dvh,80px);gap:8px}
+.motscroises-keys[hidden]{display:none}
+.motscroises-key{
+    min-width:44px;min-height:44px;padding:0;border:2px solid #7c5cd6;border-radius:12px;background:white;
+    box-shadow:0 3px 0 #7c5cd6;color:#2b1d55;font:800 1.35rem/1 system-ui,'Segoe UI',sans-serif;
+}
+.motscroises-play[data-help="letters"] .motscroises-key{font-size:clamp(1.8rem,5dvh,2.6rem);border-width:3px;border-radius:16px}
+.motscroises-erase{display:grid;place-items:center;background:#fff2f2;border-color:#d68a8a;box-shadow:0 3px 0 #d68a8a}
+.motscroises-erase .motscroises-button-picture{width:min(40px,80%);height:min(40px,80%)}
+.motscroises-end{
+    grid-area:keys;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+    padding:8px;border:3px solid #2f8a3b;border-radius:20px;background:white;
+}
+.motscroises-end[hidden]{display:none}
+.motscroises-end .motscroises-owl{width:auto;height:clamp(64px,14dvh,140px)}
+.motscroises-end p{margin:0;font-size:1.4rem;font-weight:800}
+.motscroises-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.motscroises-actions button{min-height:48px;padding:6px 16px;box-shadow:none}
+.motscroises-actions [hidden]{display:none}
+.motscroises-won .motscroises-end .motscroises-owl{animation:motscroises-cheer .5s ease-out}
+.motscroises-levels{
+    display:grid;grid-template:"header" auto "guide" minmax(0,1fr) "levels" auto / minmax(0,1fr);gap:10px;height:100dvh;
+    padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+.motscroises-levels header{grid-area:header;display:flex;align-items:center;gap:8px}
+.motscroises-level-guide{grid-area:guide;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:6px;min-height:0}
+.motscroises-owl{display:block;object-fit:contain}
+.motscroises-level-guide .motscroises-owl{width:100%;height:100%;min-height:0;object-position:center bottom}
+.motscroises-level-guide p{margin:0;padding:8px 16px;border:2px solid #cdbff5;border-radius:18px;background:white;font-size:1.125rem}
+.motscroises-level-list{grid-area:levels;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(72px,1fr);gap:10px}
+.motscroises-level-list button{
+    position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:72px;padding:4px;
+    border-color:#b9a6ef;background:white;box-shadow:none;
+}
+.motscroises-level-list strong{font-size:clamp(24px,4vw,34px);line-height:1.15}
+.motscroises-level-list span{font-size:1.125rem}
+.motscroises-level-list .motscroises-star{position:absolute;top:2px;right:8px;color:#8a672c}
+.motscroises-level-list .motscroises-resume{background:#ffd84d;border-color:#8a5a00}
+@media (orientation:portrait) and (max-height:660px){
+    /* Short phones: the clue goes up next to the back button, the grid keeps cells of 44 px. */
+    .motscroises-play{grid-template:"header clue" auto "board board" minmax(0,1fr) "keys keys" auto / auto minmax(0,1fr);--mc-picture:52px}
+    .motscroises-header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .motscroises-header{display:contents}
+    .motscroises-header .round{grid-area:header}
+    .motscroises-hint{grid-row:1;grid-column:2;justify-self:end;padding:2px}
+    .motscroises-hint span{display:none}
+    .motscroises-clue{grid-area:clue;padding-right:52px}
+    .motscroises-clue-card{padding:2px 8px}
+    .motscroises-listen{width:48px;height:48px}
+}
+@media (orientation:landscape){
+    .motscroises-play{
+        grid-template:"header header" auto "board clue" auto "board keys" minmax(0,1fr) / minmax(0,3fr) minmax(280px,2fr);
+        --mc-picture:clamp(72px,22dvh,200px);
+    }
+    .motscroises-keys{align-content:start;grid-auto-rows:minmax(48px,64px)}
+    .motscroises-play[data-help="letters"] .motscroises-keys{grid-auto-rows:minmax(64px,96px)}
+    .motscroises-end{grid-area:keys;align-self:start;flex-direction:column}
+    .motscroises-levels{grid-template:"header header" auto "guide levels" minmax(0,1fr) / minmax(0,1fr) minmax(0,2fr)}
+}
+@keyframes motscroises-cheer{50%{transform:translateY(-8px) rotate(-5deg)}}
+@keyframes motscroises-error{50%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){
+    .motscroises-won .motscroises-end .motscroises-owl,.motscroises-cell[data-error]{animation:none}
+}

@@ -1,0 +1,412 @@
+{
+  "planche": "OpenCadeKids_Mots_Croises_transparent.png",
+  "sha256": "51cd6a86b6d016185ba3bd7a6560b4a8a58d4e5f65f7fdc74136b32c6d94f96d",
+  "marge": 6,
+  "alpha": "alpha of the sheet kept (no background removal); alpha under 4 % set to 0",
+  "mesure": "rmse = WebP against the same crop before encoding, both flattened on grey",
+  "contre_epreuve": {
+    "cercle_en_code_contre_chouette": 0.2609
+  },
+  "elements": [
+    {
+      "id": "logo",
+      "fichier": "motscroises-logo.webp",
+      "boite": [
+        252,
+        233,
+        22,
+        93
+      ],
+      "ancre": "centre",
+      "taille": 160,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 85 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 8930,
+      "rmse": 0.0235
+    },
+    {
+      "id": "chouette",
+      "fichier": "motscroises-chouette.webp",
+      "boite": [
+        353,
+        290,
+        1154,
+        6
+      ],
+      "ancre": "bas",
+      "taille": 192,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 85 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 12986,
+      "rmse": 0.0257
+    },
+    {
+      "id": "indice",
+      "fichier": "motscroises-indice.webp",
+      "boite": [
+        88,
+        83,
+        616,
+        331
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 85 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4718,
+      "rmse": 0.0216
+    },
+    {
+      "id": "gomme",
+      "fichier": "motscroises-gomme.webp",
+      "boite": [
+        90,
+        85,
+        532,
+        489
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 85 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4332,
+      "rmse": 0.0149
+    },
+    {
+      "id": "mot-chat",
+      "fichier": "motscroises-mot-chat.webp",
+      "boite": [
+        94,
+        84,
+        15,
+        802
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4452,
+      "rmse": 0.0218
+    },
+    {
+      "id": "mot-chien",
+      "fichier": "motscroises-mot-chien.webp",
+      "boite": [
+        105,
+        84,
+        100,
+        802
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3624,
+      "rmse": 0.0221
+    },
+    {
+      "id": "mot-cheval",
+      "fichier": "motscroises-mot-cheval.webp",
+      "boite": [
+        99,
+        85,
+        193,
+        802
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3848,
+      "rmse": 0.0195
+    },
+    {
+      "id": "mot-pomme",
+      "fichier": "motscroises-mot-pomme.webp",
+      "boite": [
+        83,
+        85,
+        286,
+        803
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3994,
+      "rmse": 0.0189
+    },
+    {
+      "id": "mot-fusee",
+      "fichier": "motscroises-mot-fusee.webp",
+      "boite": [
+        83,
+        89,
+        682,
+        797
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4410,
+      "rmse": 0.0224
+    },
+    {
+      "id": "mot-arbre",
+      "fichier": "motscroises-mot-arbre.webp",
+      "boite": [
+        92,
+        96,
+        758,
+        792
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4112,
+      "rmse": 0.017
+    },
+    {
+      "id": "mot-fleur",
+      "fichier": "motscroises-mot-fleur.webp",
+      "boite": [
+        81,
+        85,
+        915,
+        801
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4218,
+      "rmse": 0.0193
+    },
+    {
+      "id": "mot-casque",
+      "fichier": "motscroises-mot-casque.webp",
+      "boite": [
+        80,
+        91,
+        1085,
+        796
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4210,
+      "rmse": 0.0189
+    },
+    {
+      "id": "mot-coffre",
+      "fichier": "motscroises-mot-coffre.webp",
+      "boite": [
+        92,
+        81,
+        1163,
+        804
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4492,
+      "rmse": 0.0215
+    },
+    {
+      "id": "mot-flocon",
+      "fichier": "motscroises-mot-flocon.webp",
+      "boite": [
+        78,
+        83,
+        1348,
+        798
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 5244,
+      "rmse": 0.022
+    },
+    {
+      "id": "mot-sapin",
+      "fichier": "motscroises-mot-sapin.webp",
+      "boite": [
+        82,
+        105,
+        1419,
+        782
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3752,
+      "rmse": 0.0222
+    },
+    {
+      "id": "mot-maison",
+      "fichier": "motscroises-mot-maison.webp",
+      "boite": [
+        96,
+        85,
+        15,
+        901
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3610,
+      "rmse": 0.0229
+    },
+    {
+      "id": "mot-avion",
+      "fichier": "motscroises-mot-avion.webp",
+      "boite": [
+        101,
+        73,
+        206,
+        907
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4004,
+      "rmse": 0.0231
+    },
+    {
+      "id": "mot-bateau",
+      "fichier": "motscroises-mot-bateau.webp",
+      "boite": [
+        88,
+        88,
+        297,
+        898
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3686,
+      "rmse": 0.0195
+    },
+    {
+      "id": "mot-vague",
+      "fichier": "motscroises-mot-vague.webp",
+      "boite": [
+        91,
+        76,
+        469,
+        906
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4462,
+      "rmse": 0.0205
+    },
+    {
+      "id": "mot-volcan",
+      "fichier": "motscroises-mot-volcan.webp",
+      "boite": [
+        122,
+        85,
+        716,
+        901
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 2682,
+      "rmse": 0.0167
+    },
+    {
+      "id": "mot-loupe",
+      "fichier": "motscroises-mot-loupe.webp",
+      "boite": [
+        85,
+        85,
+        831,
+        903
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4004,
+      "rmse": 0.0205
+    },
+    {
+      "id": "mot-potion",
+      "fichier": "motscroises-mot-potion.webp",
+      "boite": [
+        81,
+        90,
+        909,
+        898
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3628,
+      "rmse": 0.0208
+    },
+    {
+      "id": "mot-livre",
+      "fichier": "motscroises-mot-livre.webp",
+      "boite": [
+        92,
+        74,
+        1063,
+        907
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3454,
+      "rmse": 0.0199
+    },
+    {
+      "id": "mot-note",
+      "fichier": "motscroises-mot-note.webp",
+      "boite": [
+        80,
+        84,
+        1151,
+        902
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4616,
+      "rmse": 0.0194
+    },
+    {
+      "id": "mot-ballon",
+      "fichier": "motscroises-mot-ballon.webp",
+      "boite": [
+        89,
+        87,
+        1311,
+        899
+      ],
+      "ancre": "centre",
+      "taille": 96,
+      "rognage": "connected parts mostly inside the box, -trim, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3816,
+      "rmse": 0.0147
+    }
+  ]
+}
