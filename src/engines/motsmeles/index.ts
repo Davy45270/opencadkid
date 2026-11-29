@@ -121,16 +121,18 @@ const illustrations = [
     ['AMPOULE', 'BULB', 'ampoule'], ['PLAGE', 'BEACH', 'plage'], ['ÉTOILE', 'STAR', 'etoile'],
 ];
 
+/** The grid of the first level: the pictured words of the shared sheets that the vocabulary lacks play there only. */
+const firstSize = 4;
 const blocked = ['CON', 'CUL', 'PUTE', 'MERDE', 'CONNE', 'PÈTE', 'ZIZI', 'ASS', 'FUCK', 'SHIT', 'DICK'] as const;
 function entries(language: Language) {
     const images = new Map(illustrations.map(([fr, en, id]) => [language === 'fr' ? fr : en, `motsmeles-mot-${id}.webp`]));
-    // The words drawn on the shared sheets bring their picture; those the vocabulary lacks join it, under « pictures »,
-    // unless a blocked word hides in them (CULOTTE, GLASS).
+    // The words drawn on the shared sheets bring their picture; the short ones the vocabulary lacks (four letters at
+    // most) join the first level, under « pictures », unless a blocked word hides in them.
     const shared = new Map(pictureWords.map(item => [item[language === 'fr' ? 1 : 2], pictureOf(item[0])]));
     const listed = Object.entries(vocabulary[language]).flatMap(([theme, words]) =>
         words.split(' ').map(word => ({ id: word.toLowerCase(), word, theme, image: images.get(word) ?? shared.get(word) ?? null })));
     const known = new Set(listed.map(entry => entry.word));
-    const added = [...shared].filter(([word]) => !known.has(word) && !blocked.some(b => word.includes(b)))
+    const added = [...shared].filter(([word]) => !known.has(word) && Array.from(word).length <= firstSize && !blocked.some(b => word.includes(b)))
         .map(([word, image]) => ({ id: word.toLowerCase(), word, theme: 'pictures', image: image as string | null }));
     return [...listed, ...added];
 }
@@ -253,7 +255,7 @@ const weights = {
     fr: frequencies.fr.reduce((total, weight) => total + weight, 0),
     en: frequencies.en.reduce((total, weight) => total + weight, 0),
 };
-const version = '2';
+const version = '3';
 
 function fillingLetter(language: Language, rng: () => number): string {
     let draw = rng() * weights[language];
@@ -314,7 +316,9 @@ export function fallbackGrid(levelId: number, seed: number, language: Language =
 
 export function generate(levelId: number, seed: number, language: Language = 'fr'): Grid {
     const level = levelOf(levelId);
-    const pool = dictionaryOf(language).filter(entry => Array.from(entry.word).length <= level.size);
+    // The pictured words added for the first level stay there: the grids of the other levels keep their seeds.
+    const pool = dictionaryOf(language).filter(entry => Array.from(entry.word).length <= level.size &&
+        (level.id === 1 || entry.theme !== 'pictures'));
     for (let attempt = 0; attempt < 16; attempt++) {
         const rng = makeRng(seed + Math.imul(attempt, 0x9e3779b9));
         const count = level.minWords + Math.floor(rng() * (level.maxWords - level.minWords + 1));

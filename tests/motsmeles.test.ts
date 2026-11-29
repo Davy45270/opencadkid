@@ -106,7 +106,11 @@ describe('dictionary (§ 5, § 13)', () => {
         }
         // The words drawn on the shared sheets (short words, atlas) bring their picture, kept in src/games/motscourts/.
         const shared = pictured.filter(e => e.image!.startsWith('motscourts-'));
-        expect(shared.length).toBeGreaterThanOrEqual(120);
+        expect(shared.length).toBeGreaterThanOrEqual(40);
+        // The pictured words the vocabulary lacked play on the first level only: the other grids keep their seeds.
+        for (const e of dictionary.filter(e => e.theme === 'pictures')) expect([...e.word].length, e.word).toBeLessThanOrEqual(4);
+        for (let seed = 0; seed < 200; seed++) for (const level of [2, 4, 7])
+            expect(generate(level, seed).placements.some(p => dictionary.find(e => e.word === p.word)?.theme === 'pictures')).toBe(false);
         for (const e of shared) {
             const file = `src/games/motscourts/${e.image}`;
             expect(existsSync(file), file).toBe(true);
