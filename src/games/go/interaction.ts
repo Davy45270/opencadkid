@@ -94,7 +94,10 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         /** The instruction grows to the largest size that its box (and the guide card) still holds, so the card is filled. */
         function fitText(): void {
             const guide = play.querySelector<HTMLElement>('.go-guide')!;
-            const fits = (): boolean => message.scrollHeight <= message.clientHeight + 1 && message.scrollWidth <= message.clientWidth + 1 && guide.scrollHeight <= guide.clientHeight + 1;
+            // Stacked under the characters, the instruction keeps half the card at most, so the characters stay large.
+            const stacked = getComputedStyle(guide).display === 'grid' || getComputedStyle(guide).flexDirection === 'column';
+            const fits = (): boolean => message.scrollHeight <= message.clientHeight + 1 && message.scrollWidth <= message.clientWidth + 1 && guide.scrollHeight <= guide.clientHeight + 1
+                && (!stacked || message.getBoundingClientRect().height <= guide.clientHeight * .5);
             let low = 14, high = 56;
             while (high - low > 1) {
                 const middle = (low + high) >> 1;
