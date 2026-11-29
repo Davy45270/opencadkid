@@ -38,17 +38,13 @@ const wordPictures = wordSearch.filter(name => name.startsWith('motsmeles-mot-')
 assert.equal(wordPictures.length, 21, 'Expected 21 word illustrations');
 for (const name of wordPictures) assert(statSync(new URL(`assets/${name}`, root)).size <= 8 * 1024, `Word illustration over 8 KiB: ${name}`);
 for (const name of wordSearch) assert(urls.includes(`assets/${name}`), `Word-search image not precached: ${name}`);
-// Crossword: the owl and the logo are precached; the two button pictures and the 21 word pictures (about 95 kB) would
-// take the precache over its budget, so each one is kept by a runtime cache the first time a grid shows it.
-const crosswordFrame = crossword.filter(name => /^motscroises-(?:chouette|logo)-/.test(name));
-assert.equal(crosswordFrame.length, 2, 'Expected the crossword owl and logo');
-for (const name of crosswordFrame) assert(urls.includes(`assets/${name}`), `Crossword image not precached: ${name}`);
-assert.equal(crossword.filter(name => /^motscroises-(?:indice|gomme)-/.test(name)).length, 2, 'Expected the crossword hint and eraser');
+// Crossword: every picture is precached (owl, logo, hint and eraser buttons, 21 word pictures), so that a child playing
+// offline never meets a word without its picture.
+assert.equal(crossword.filter(name => /^motscroises-(?:chouette|logo|indice|gomme)-/.test(name)).length, 4, 'Expected the crossword owl, logo, hint and eraser');
 const crosswordPictures = crossword.filter(name => name.startsWith('motscroises-mot-'));
 assert.equal(crosswordPictures.length, 21, 'Expected 21 crossword word pictures');
 for (const name of crosswordPictures) assert(statSync(new URL(`assets/${name}`, root)).size <= 8 * 1024, `Crossword picture over 8 KiB: ${name}`);
-assert(!crossword.some(name => !crosswordFrame.includes(name) && urls.includes(`assets/${name}`)), 'Crossword pictures beyond the owl and logo must not be precached');
-assert(/motscroises-/.test(worker), 'Missing runtime cache route for the crossword pictures');
+for (const name of crossword) assert(urls.includes(`assets/${name}`), `Crossword image not precached: ${name}`);
 assert.equal(assets.length, 7, `Expected six painted scenes and one start sign, found ${assets.length}`);
 assert.equal(assets.filter(name => /^panneau-[\w-]+\.webp$/.test(name)).length, 1, 'Missing the path start sign');
 assert(!urls.some(url => url.endsWith('.webp') && !/^assets\/(?:cherche|motsmeles|motscroises)-/.test(url)), 'Paintings must not be precached');
