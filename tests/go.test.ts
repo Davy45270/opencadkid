@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-    applyMove, chooseMove, complete, createGame, exercisesOf, getGroup, getLegalMoves, hint, isUnlocked, levelOf, levels,
+    applyMove, chooseMove, complete, PANDA_BASE, PANDA_FLOOR, pandaAfter, parsePanda, createGame, exercisesOf, getGroup, getLegalMoves, hint, isUnlocked, levelOf, levels,
     parseRecords, parseSaved, positionKey, resume, respond, score, serialize, deserialize, start, touch, undo,
     type Color, type GameState, type LessonState, type Position,
 } from '../src/engines/go';
@@ -265,18 +265,59 @@ describe('the panda, first opponent', () => {
         expect(corner).toEqual([]);
         expect(chooseMove(full, 1)).toEqual({ type: 'pass', player: 'white' });
     });
-    it('the panda is gentle: it does not take a stone while another move exists, and avoids putting itself in atari', () => {
-        // White to play; black (2,2) is in atari at (2,3), but the panda plays elsewhere.
+    // Decision of 29/11: real Atari Go, gentle. The panda may capture and win, plays weakly, steps down after each
+    // defeat of the child down to a floor, and climbs back only when the child wins.
+    it('at its base level the panda takes a stone whenever it can', () => {
+        // White to play; black (2,2) is in atari at (2,3).
         const s = createGame(5, { black: pts([[2, 2]]), white: pts([[1, 2], [2, 1], [3, 2]]), player: 'white', rules: { captureGoal: 1 } });
         for (let seed = 0; seed < 30; seed++) {
-            const move = chooseMove(s, seed);
-            expect(move.type).toBe('place');
-            if (move.type !== 'place') continue;
-            const r = applyMove(s, move);
-            expect(r.ok && r.captured).toEqual([]);
-            if (!r.ok) continue;
-            expect(getGroup(r.state, move.position)!.liberties.length).toBeGreaterThan(1);
+            const move = chooseMove(s, seed, PANDA_BASE);
+            expect(move).toEqual({ type: 'place', player: 'white', position: p(2, 3) });
         }
+    });
+    it('the panda steps down after a defeat of the child, down to a floor, and climbs back only when the child wins', () => {
+        expect(PANDA_FLOOR).toBeLessThan(PANDA_BASE);
+        expect(pandaAfter(PANDA_BASE, 'white')).toBe(PANDA_BASE - 1);
+        expect(pandaAfter(PANDA_FLOOR, 'white')).toBe(PANDA_FLOOR);
+        expect(pandaAfter(PANDA_FLOOR, 'black')).toBe(PANDA_FLOOR + 1);
+        expect(pandaAfter(PANDA_BASE, 'black')).toBe(PANDA_BASE);
+        // At the floor the panda passes up captures more often than at the base level (300 seeds).
+        const s = createGame(5, { black: pts([[2, 2]]), white: pts([[1, 2], [2, 1], [3, 2]]), player: 'white', rules: { captureGoal: 1 } });
+        const takes = (strength: number) => Array.from({ length: 300 }, (_, seed) => chooseMove(s, seed, strength))
+            .filter(m => m.type === 'place' && m.position.x === 2 && m.position.y === 3).length;
+        expect(takes(PANDA_BASE)).toBe(300);
+        expect(takes(PANDA_FLOOR)).toBeLessThan(takes(PANDA_BASE - 1));
+        expect(takes(PANDA_FLOOR)).toBeGreaterThan(0);
+        // The lesson carries the level: a new round after a defeat starts one step lower.
+        const level = levels.find(l => l.kind === 'atari')!;
+        expect(start(level.id, 0, 7).panda).toBe(PANDA_BASE);
+        expect(start(level.id, 0, 7, pandaAfter(PANDA_BASE, 'white')).panda).toBe(PANDA_BASE - 1);
+        expect(parsePanda(null)).toBe(PANDA_BASE);
+        expect(parsePanda('1')).toBe(1);
+        expect(parsePanda('9')).toBe(PANDA_BASE);
+        expect(parsePanda('x')).toBe(PANDA_BASE);
+    });
+    it('the panda can win a round, and with the same seed and level the round is the same', () => {
+        const level = levels.find(l => l.kind === 'atari')!;
+        // The child always plays its first legal move and never looks for a capture.
+        const round = (seed: number, strength: number) => {
+            let lesson = start(level.id, 0, seed, strength);
+            const kinds: string[] = [];
+            for (let i = 0; i < 60 && lesson.status === 'playing' && lesson.game.status === 'playing'; i++) {
+                const r = touch(lesson, getLegalMoves(lesson.game)[0]!);
+                kinds.push(...r.events.map(e => e.kind));
+                lesson = r.state;
+                if (lesson.status !== 'playing') break;
+                const a = respond(lesson);
+                kinds.push(...a.events.map(e => e.kind));
+                lesson = a.state;
+            }
+            return { history: lesson.game.history, winner: lesson.game.winner, kinds };
+        };
+        const lost = Array.from({ length: 20 }, (_, seed) => round(seed, PANDA_BASE)).filter(r => r.winner === 'white');
+        expect(lost.length).toBeGreaterThan(0);
+        expect(lost[0]!.kinds).toContain('perdu');
+        for (const seed of [3, 11]) for (const strength of [PANDA_FLOOR, PANDA_BASE]) expect(round(seed, strength)).toEqual(round(seed, strength));
     });
     it('thousands of seeded games: every legal move leaves no group without liberty, turns alternate, the game ends', () => {
         for (let seed = 1; seed <= 200; seed++) {
@@ -391,7 +432,7 @@ describe('the lessons', () => {
     });
     it('Atari Go: the child plays black, the panda answers in its turn; the first capture ends the game', () => {
         const level = levels.find(l => l.kind === 'atari')!;
-        let lesson = start(level.id, 0, 7);
+        let lesson = start(level.id, 0, 7, PANDA_FLOOR);
         expect(lesson.game.rules.captureGoal).toBe(1);
         const first = touch(lesson, p(2, 2));
         expect(first.events.map(e => e.kind)).toEqual(['pose']);
@@ -404,7 +445,7 @@ describe('the lessons', () => {
         expect(respond(answer.state).events).toEqual([]);
         // Seeded: the same seed gives the same answer.
         expect(respond(first.state)).toEqual(answer);
-        // Play on: the child captures a stone sooner or later, as the panda never takes one while it can do otherwise.
+        // Play on: the child, who takes a stone whenever it can, wins this seeded round against the panda at its floor.
         lesson = answer.state;
         for (let i = 0; i < 40 && lesson.status === 'playing'; i++) {
             const capture = getLegalMoves(lesson.game).find(q => {
