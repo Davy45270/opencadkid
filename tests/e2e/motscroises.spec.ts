@@ -6,6 +6,7 @@ const card = (page: Page) => page.locator('[data-game="motscroises"]');
 const levelButton = (page: Page, level: number) => page.locator(`[data-motscroises-level="${level}"]`);
 const cells = (page: Page) => page.locator('[data-motscroises-cell]');
 const cell = (page: Page, row: number, col: number) => page.locator(`[data-motscroises-cell="${row},${col}"]`);
+const letterIn = (page: Page, row: number, col: number) => cell(page, row, col).locator('.motscroises-letter');
 const key = (page: Page, letter: string) => page.locator(`[data-motscroises-key="${letter}"]`);
 const round = async (page: Page): Promise<State> =>
     (await page.evaluate(() => (window as unknown as { __kid: { state: () => { motscroises: { state: State } } } }).__kid.state().motscroises)).state;
@@ -111,17 +112,17 @@ test('the physical keyboard types, erases and moves to the next word; a reload r
     await page.keyboard.press('q');
     // A French keyboard sends « é » from one key; Playwright has no such key, so the event is sent as the browser would.
     await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'é', bubbles: true })));
-    await expect(cell(page, a!.row, a!.col)).toHaveText('Q');
-    await expect(cell(page, b!.row, b!.col)).toHaveText('É');
+    await expect(letterIn(page, a!.row, a!.col)).toHaveText('Q');
+    await expect(letterIn(page, b!.row, b!.col)).toHaveText('É');
     await page.keyboard.press('Backspace');
-    await expect(cell(page, b!.row, b!.col)).toHaveText('');
+    await expect(letterIn(page, b!.row, b!.col)).toHaveText('');
     await page.keyboard.press('Tab');
     expect((await round(page)).activeEntryId).toBe(before.puzzle.entries[1]!.id);
     // Saved after every action: the level list offers to resume, and the grid comes back as it was.
     await page.reload();
     await card(page).click();
     await page.locator('[data-motscroises-resume]').click();
-    await expect(cell(page, a!.row, a!.col)).toHaveText('Q');
+    await expect(letterIn(page, a!.row, a!.col)).toHaveText('Q');
     expect((await round(page)).puzzle).toEqual(before.puzzle);
 });
 
