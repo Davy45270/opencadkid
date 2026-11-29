@@ -78,21 +78,61 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         const cells = new Map([...grid.querySelectorAll<HTMLButtonElement>('[data-motscroises-cell]')].map(cell => [cell.dataset.motscroisesCell!, cell]));
         let revision = 0, shownEntry: string | null = null, shownKeys = '';
 
-        let extra = 0;
         function fit(): void {
-            // Square cells as large as the board allows: the grid fills the board in width or in height. In portrait,
-            // the height a short grid leaves free goes to the picture, the clue of a child who does not read yet.
-            const { width, height } = board.getBoundingClientRect();
+            // The grid takes square cells as large as the screen allows; whatever height it leaves free goes to the clue
+            // card (its picture is the clue of a child who does not read yet) and to the keys, so no empty band remains.
             const { rows, cols } = session.state?.puzzle ?? initial.puzzle;
-            const gap = 4, portrait = innerHeight > innerWidth && innerHeight > 660; // below 660 px the clue sits beside the header
-            const room = height + (portrait ? extra : 0);
-            const size = Math.floor(Math.min((width - gap * (cols - 1)) / cols, (room - gap * (rows - 1)) / rows));
-            grid.style.setProperty('--cell', `${Math.max(24, size)}px`);
-            const next = portrait ? Math.min(Math.max(0, room - (size * rows + gap * (rows - 1)) - 8), Math.round(innerHeight * .18)) : 0;
-            if (Math.abs(next - extra) > 2) {
-                extra = next;
-                play.style.setProperty('--mc-extra', `${extra}px`);
+            const gap = 4, landscape = innerWidth > innerHeight;
+            const cellFor = (width: number, height: number) => Math.floor(Math.min((width - gap * (cols - 1)) / cols, (height - gap * (rows - 1)) / rows));
+            for (const name of ['data-fit', 'data-layout']) play.removeAttribute(name);
+            for (const name of ['--mc-board-h', '--mc-pic']) play.style.removeProperty(name);
+            keys.style.removeProperty('grid-template-columns');
+            keys.style.removeProperty('--mc-key-size');
+            const frame = board.getBoundingClientRect();
+            let size = cellFor(frame.width, frame.height), room = frame.height;
+            if (landscape) {
+                // A wide grid (one word of the first level) is larger across the whole width, above the clue and the keys.
+                const style = getComputedStyle(play), header = play.querySelector('.motscroises-header')!.getBoundingClientRect().height;
+                const width = play.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+                const height = play.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - header - 2 * parseFloat(style.rowGap) - 180;
+                const stacked = cellFor(width, height);
+                if (stacked > size) {
+                    play.setAttribute('data-layout', 'stacked');
+                    size = stacked;
+                    room = Infinity;
+                }
             }
+            size = Math.max(24, size);
+            grid.style.setProperty('--cell', `${size}px`);
+            const used = size * rows + gap * (rows - 1);
+            if (play.hasAttribute('data-layout') || (!landscape && room - used > 8)) {
+                play.setAttribute('data-fit', '');
+                play.style.setProperty('--mc-board-h', `${used}px`);
+            }
+            if (landscape || play.hasAttribute('data-fit')) {
+                // Keys as square as their area allows, never under 44 px; measured twice, the row may grow with its keys.
+                for (let pass = 0; pass < 2; pass++) {
+                    const area = keys.getBoundingClientRect(), count = keys.children.length;
+                    let best = 0, score = Infinity, side = 46;
+                    for (let c = 1; c <= count; c++) {
+                        const r = Math.ceil(count / c), w = (area.width - gap * (c - 1)) / c, h = (area.height - gap * (r - 1)) / r;
+                        // Full rows only when possible: a last row half empty would leave a hole beside the eraser.
+                        const cost = Math.abs(Math.log(w / h)) + (r * c - count);
+                        if (w >= 44 && h >= 44 && cost < score) { best = c; score = cost; side = Math.min(w, h); }
+                    }
+                    if (best) {
+                        keys.style.setProperty('grid-template-columns', `repeat(${best},minmax(0,1fr))`);
+                        keys.style.setProperty('--mc-key-size', `${Math.floor(side)}px`);
+                    }
+                }
+            }
+            // The picture takes the height of its card, within the width its arrow and dots leave.
+            const inner = card.getBoundingClientRect(), style = getComputedStyle(card);
+            const others = [...card.children].filter(child => !child.classList.contains('motscroises-picture'))
+                .reduce((sum, child) => sum + child.getBoundingClientRect().width, 0) + parseFloat(style.columnGap) * (card.children.length - 1);
+            const pad = (side: 'Left' | 'Right' | 'Top' | 'Bottom') => parseFloat(style[`padding${side}`]) + parseFloat(style[`border${side}Width`]);
+            const fitPicture = Math.floor(Math.min(inner.height - pad('Top') - pad('Bottom') - 4, inner.width - pad('Left') - pad('Right') - others - 2, innerHeight * .4));
+            if (fitPicture > 52) play.style.setProperty('--mc-pic', `${fitPicture}px`);
         }
         function paint(state: State): void {
             const active = new Set(activeCells(state)), errors = new Set(state.errorCells.map(key));
@@ -201,7 +241,7 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         }
         document.addEventListener('keydown', onKey);
         const observer = new ResizeObserver(fit);
-        observer.observe(board);
+        observer.observe(play);
         fit();
         paint(initial);
         disposeBoard = () => {

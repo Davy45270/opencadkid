@@ -1475,11 +1475,11 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
     display:flex;flex:1;align-items:center;justify-content:center;gap:10px;min-width:0;
     padding:4px 10px;border:3px solid #7c5cd6;border-radius:20px;background:white;
 }
-.motscroises-picture{--mc-size:min(calc(var(--mc-picture,clamp(56px,15dvh,150px)) + var(--mc-extra,0px)),calc(100vw - 230px));width:var(--mc-size);height:var(--mc-size);object-fit:contain;flex:none}
+.motscroises-picture{--mc-size:var(--mc-pic,var(--mc-picture,clamp(56px,15dvh,150px)));width:var(--mc-size);height:var(--mc-size);object-fit:contain;flex:none}
 .motscroises-arrow{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:#e7dcff;color:#4b2fa8}
 .motscroises-arrow svg{width:28px;height:28px}
 .motscroises-arrow[data-direction="down"] svg{transform:rotate(90deg)}
-.motscroises-count{display:flex;flex-wrap:wrap;gap:4px;max-width:96px}
+.motscroises-count{display:flex;flex:none;gap:4px}
 .motscroises-count i{display:block;width:12px;height:12px;border-radius:50%;background:#7c5cd6}
 .motscroises-listen{flex:none;width:52px;height:52px;min-width:48px;min-height:48px;padding:10px;border-color:#b9a6ef;background:white;box-shadow:none;color:#4b2fa8}
 .motscroises-message{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -1546,6 +1546,13 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
 .motscroises-level-list span{font-size:1.125rem}
 .motscroises-level-list .motscroises-star{position:absolute;top:2px;right:8px;color:#8a672c}
 .motscroises-level-list .motscroises-resume{background:#ffd84d;border-color:#8a5a00}
+/* Set by the fit of the grid: the board row is exactly the grid, the clue card and the keys share the rest. */
+.motscroises-play[data-fit]{grid-template:"header" auto "clue" minmax(auto,1fr) "board" var(--mc-board-h) "keys" minmax(auto,1fr) / minmax(0,1fr)}
+.motscroises-play[data-fit] .motscroises-clue,.motscroises-play[data-layout] .motscroises-clue{align-items:stretch}
+.motscroises-play[data-fit] .motscroises-listen,.motscroises-play[data-layout] .motscroises-listen{align-self:center}
+.motscroises-play[data-fit] .motscroises-keys,.motscroises-play[data-fit][data-help="letters"] .motscroises-keys{align-content:stretch;grid-auto-rows:minmax(46px,1fr)}
+/* Large keys get large letters: half the side of the key. */
+.motscroises-keys[style*="--mc-key-size"] .motscroises-key{font-size:clamp(1.1rem,calc(var(--mc-key-size) * .45),4.5rem)}
 @media (orientation:portrait) and (max-height:660px){
     /* Short phones: the clue goes up next to the back button, the grid keeps cells of 44 px. */
     .motscroises-play{grid-template:"header clue" auto "board board" minmax(0,1fr) "keys keys" auto / auto minmax(0,1fr);--mc-picture:52px}
@@ -1557,14 +1564,21 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
     .motscroises-clue{grid-area:clue;padding-right:52px}
     .motscroises-clue-card{padding:2px 8px}
     .motscroises-listen{width:48px;height:48px}
+    .motscroises-play[data-fit]{grid-template:"header clue" auto "board board" var(--mc-board-h) "keys keys" minmax(auto,1fr) / auto minmax(0,1fr)}
+    .motscroises-play[data-fit] .motscroises-clue{align-items:center}
+    .motscroises-clue-card{gap:6px}
+    .motscroises-count{gap:3px}
+    .motscroises-count i{width:9px;height:9px}
 }
 @media (orientation:landscape){
     .motscroises-play{
-        grid-template:"header header" auto "board clue" auto "board keys" minmax(0,1fr) / minmax(0,3fr) minmax(280px,2fr);
+        grid-template:"header header" auto "board clue" minmax(auto,1fr) "board keys" minmax(auto,1fr) / minmax(0,3fr) minmax(280px,2fr);
         --mc-picture:clamp(72px,22dvh,200px);
     }
-    .motscroises-keys{align-content:start;grid-auto-rows:minmax(48px,64px)}
-    .motscroises-play[data-help="letters"] .motscroises-keys{grid-auto-rows:minmax(64px,96px)}
+    .motscroises-play[data-layout="stacked"]{grid-template:"header header" auto "board board" var(--mc-board-h) "clue keys" minmax(auto,1fr) / minmax(0,1fr) minmax(0,1fr)}
+    .motscroises-clue{align-items:stretch}
+    .motscroises-listen{align-self:center}
+    .motscroises-keys,.motscroises-play[data-help="letters"] .motscroises-keys{align-content:stretch;grid-auto-rows:minmax(48px,1fr)}
     .motscroises-end{grid-area:keys;align-self:start;flex-direction:column}
     .motscroises-levels{grid-template:"header header" auto "guide levels" minmax(0,1fr) / minmax(0,1fr) minmax(0,2fr)}
 }
