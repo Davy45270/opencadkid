@@ -86,6 +86,9 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
                 ? Math.min(height, width - 300 - gap)
                 : Math.min(width, height - header - actions - 3 * gap - 72);
             play.style.setProperty('--go-board', `${Math.max(44 * initial.game.boardSize, Math.floor(side))}px`);
+            // A guide card taller than 150 px has room for the two characters above the instruction (capture Go).
+            const guideHeight = play.querySelector('.go-guide')!.getBoundingClientRect().height;
+            play.toggleAttribute('data-tall-guide', !landscape && guideHeight > 150);
             fitText();
         }
         /** The instruction grows to the largest size that its box (and the guide card) still holds, so the card is filled. */

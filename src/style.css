@@ -1660,6 +1660,12 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
 .go-level-list span{font-size:1rem}
 .go-level-list .go-star{position:absolute;top:2px;right:8px;color:#8a672c}
 .go-level-list .go-resume{background:#ffd84d;border-color:#8a5a00}
+@media (orientation:portrait){
+    /* A tall guide card in capture Go: Pestouille and the panda side by side above the instruction, both large. */
+    .go-play[data-kind="atari"][data-tall-guide] .go-guide{flex-wrap:wrap;justify-content:space-around;align-content:stretch;row-gap:4px}
+    .go-play[data-kind="atari"][data-tall-guide] .go-character{height:54%;max-width:46%}
+    .go-play[data-kind="atari"][data-tall-guide] .go-message{flex:1 1 100%;order:4;height:42%;justify-content:center;text-align:center}
+}
 @media (orientation:landscape){
     .go-play{grid-template:"board header" auto "board guide" minmax(0,1fr) "board actions" auto / var(--go-board) minmax(280px,1fr)}
     .go-board{align-self:center}
