@@ -12,7 +12,7 @@ Gentle educational games for children aged **4–8**, designed for fingers and p
 
 In Word mystery, an owl guides children through seven levels, from a 4×4 grid to a 15×15 grid. Trace a word with a finger, tap its two ends or use the keyboard. The cards can be heard aloud, 21 words have illustrations, and a hint highlights the first letter of an unfound word.
 
-In Little Go master, Pestouille teaches the first steps of Go on a small board: put a stone on a crossing, find its liberties, capture a stone then a group, then play capture Go against a gentle panda.
+In Little Go master, Pestouille teaches the first steps of Go in twenty lessons on a small board: put a stone on a crossing, find its liberties, put in atari and escape, capture, connect and cut, then play capture Go to one and three stones against a gentle panda.
 
 In The owl’s crosswords, a picture gives each word of a small crossword: the child writes its name with the offered letters, then with the whole alphabet, over three levels. A crossing letter is shared by both words, and a hint fills one letter.
 
