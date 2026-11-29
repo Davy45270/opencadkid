@@ -1,5 +1,5 @@
 import {
-    applyMove, complete, exerciseOf, exercisesOf, hint, isUnlocked, levelOf, levels, parseRecords, parseSaved, respond,
+    applyMove, complete, exerciseOf, pandaAfter, parsePanda, exercisesOf, hint, isUnlocked, levelOf, levels, parseRecords, parseSaved, respond,
     start, touch, undoTurn, type LessonEvent, type LessonResult, type LessonState, type Records,
 } from '../../engines/go';
 import { bindAction } from '../../shell/activation';
@@ -10,6 +10,14 @@ import { capturesView, gameView, instructionOf, labels, levelView, pointLabel, p
 
 export const RECORDS_KEY = 'opencadkid.go.v1';
 export const GAME_KEY = 'opencadkid.go.partie.v1';
+/** The panda's level in capture Go, kept between rounds: down after a defeat, up after a win (decision of 29/11). */
+export const PANDA_KEY = 'opencadkid.go.panda.v1';
+export function readPanda(storage?: StoragePort): number {
+    try { return parsePanda(storage?.getItem(PANDA_KEY) ?? null); } catch { return parsePanda(null); }
+}
+function writePanda(storage: StoragePort | undefined, strength: number): void {
+    try { storage?.setItem(PANDA_KEY, String(strength)); } catch { /* Play continues without storage. */ }
+}
 export function readRecords(storage?: StoragePort): Records {
     try { return parseRecords(storage?.getItem(RECORDS_KEY) ?? null); } catch { return {}; }
 }
@@ -52,7 +60,7 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
     }
     function begin(id: number, step: number): void {
         if (!isUnlocked(session.records, id)) return;
-        const state = start(id, step, seed());
+        const state = start(id, step, seed(), readPanda(storage));
         session.screen = 'play';
         session.state = state;
         writeGame(storage, state);
@@ -141,6 +149,7 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
             const state = result.state;
             session.state = state;
             narrate(result.events, state);
+            if (exercise.kind === 'atari' && result.events.some(e => e.kind === 'perdu' || e.kind === 'reussi')) writePanda(storage, pandaAfter(state.panda, state.game.winner));
             if (state.status === 'success') {
                 const level = levelOf(state.level);
                 if (state.step === exercisesOf(level).length - 1) {

@@ -207,20 +207,37 @@ export function deserialize(raw: string | null): GameState | null {
 }
 
 /**
- * The panda, first opponent: simple moves. Gentle with a beginner, it does not take a stone while another move
- * exists, keeps away from putting its own stones in atari, and stays near the stones already played. Seeded.
+ * The panda's levels (decision of 29/11, real gentle capture Go): at its base level it takes a stone whenever it can;
+ * each defeat of the child takes it one step down, to a floor where it still takes one now and then.
  */
-export function chooseMove(state: GameState, seed: number): Move {
+export const PANDA_BASE = 2, PANDA_FLOOR = 0;
+const CAPTURE_CHANCE = [0.25, 0.6, 1] as const;
+/** The level of the next round: one step down after the panda won, one step up after the child won. */
+export function pandaAfter(strength: number, winner: GameState['winner']): number {
+    return winner === 'black' ? Math.min(PANDA_BASE, strength + 1) : Math.max(PANDA_FLOOR, strength - 1);
+}
+export function parsePanda(raw: string | null): number {
+    const n = Number(raw);
+    return raw !== null && Number.isInteger(n) && n >= PANDA_FLOOR && n <= PANDA_BASE ? n : PANDA_BASE;
+}
+
+/**
+ * The panda, first opponent: weak moves. It takes a stone when it sees one (always at its base level, less often
+ * lower), never defends its own stones, keeps away from putting them in atari, and stays near the stones played. Seeded.
+ */
+export function chooseMove(state: GameState, seed: number, strength: number = PANDA_BASE): Move {
     const player = state.currentPlayer, legal = getLegalMoves(state);
     if (legal.length === 0) return { type: 'pass', player };
     const rng = makeRng(seed);
+    const takes = rng() < CAPTURE_CHANCE[Math.min(PANDA_BASE, Math.max(PANDA_FLOOR, strength))]!;
     const scored = legal.map(q => {
         const r = applyMove(state, { type: 'place', player, position: q });
         if (!r.ok) return { q, cost: Infinity };
         const libs = getGroup(r.state, q)!.liberties.length;
         const near = neighbours(state.boardSize, q).some(n => state.board[n.y]![n.x] !== null) ? 0 : 1;
-        // Taking a stone costs most, then self-atari, then playing far from everything; ties broken by the seed.
-        return { q, cost: (r.captured.length ? 100 : 0) + (libs <= 1 ? 10 : 0) + near + rng() * 0.5 };
+        // A capture is first when the panda sees it this turn, last otherwise; then self-atari, then playing far.
+        const capture = r.captured.length ? (takes ? -100 : 100) : 0;
+        return { q, cost: capture + (libs <= 1 && !r.captured.length ? 10 : 0) + near + rng() * 0.5 };
     });
     scored.sort((a, b) => a.cost - b.cost);
     return { type: 'place', player, position: scored[0]!.q };
@@ -296,7 +313,7 @@ export function parseRecords(raw: string | null): Records {
 
 export interface LessonState {
     level: number; step: number; seed: number; game: GameState; found: Position[]; hint: 0 | 1 | 2 | 3;
-    status: 'playing' | 'success'; last: Position | null;
+    status: 'playing' | 'success'; last: Position | null; panda: number;
 }
 export type LessonEvent =
     | { kind: 'pose'; at: Position } | { kind: 'essai'; at: Position } | { kind: 'liberte'; at: Position } | { kind: 'deja'; at: Position }
@@ -305,13 +322,13 @@ export type LessonEvent =
 export interface LessonResult { state: LessonState; events: LessonEvent[] }
 
 export const exerciseOf = (state: Pick<LessonState, 'level' | 'step'>): Exercise => exercisesOf(levelOf(state.level))[state.step]!;
-export function start(levelId: number, step: number, seed: number): LessonState {
+export function start(levelId: number, step: number, seed: number, panda: number = PANDA_BASE): LessonState {
     const exercise = exercisesOf(levelOf(levelId))[step];
     if (!exercise) throw new Error(`Unknown exercise ${levelId}/${step}`);
     const game = exercise.kind === 'atari'
         ? createGame(exercise.size, { rules: { captureGoal: exercise.goal } })
         : createGame(exercise.size, { black: exercise.black, white: exercise.white, player: exercise.kind === 'capture' ? exercise.player : 'black' });
-    return { level: levelId, step, seed: seed >>> 0, game, found: [], hint: 0, status: 'playing', last: null };
+    return { level: levelId, step, seed: seed >>> 0, game, found: [], hint: 0, status: 'playing', last: null, panda: parsePanda(String(panda)) };
 }
 
 /** A touch on an intersection. Nothing is lost: a wrong try leaves the board as it was. */
@@ -349,12 +366,12 @@ export function touch(state: LessonState, q: Position): LessonResult {
 export function respond(state: LessonState): LessonResult {
     const exercise = exerciseOf(state);
     if (exercise.kind !== 'atari' || state.status !== 'playing' || state.game.status !== 'playing' || state.game.currentPlayer !== 'white') return { state, events: [] };
-    const move = chooseMove(state.game, (state.seed + state.game.history.length * 2654435761) >>> 0);
+    const move = chooseMove(state.game, (state.seed + state.game.history.length * 2654435761) >>> 0, state.panda);
     const r = applyMove(state.game, move);
     if (!r.ok) return { state, events: [] };
     const at = move.type === 'place' ? move.position : null;
     const events: LessonEvent[] = r.captured.length ? [{ kind: 'panda', at }, { kind: 'capture', stones: r.captured }] : [{ kind: 'panda', at }];
-    // The panda took a stone, or nobody can play: the round ends without a defeat being said; the child plays again.
+    // The panda took a stone, or nobody can play: the round is lost, the screen offers another one (decision of 29/11).
     if (r.state.status === 'finished' && r.state.winner !== 'black') events.push({ kind: 'perdu' });
     return { state: { ...state, game: r.state, last: at }, events };
 }
@@ -390,7 +407,7 @@ export function parseSaved(raw: string | null): LessonState | null {
     try {
         const data = JSON.parse(raw) as LessonState | null;
         if (!data || !levels.some(l => l.id === data.level) || !exercisesOf(levelOf(data.level))[data.step] || typeof data.seed !== 'number') return null;
-        const fresh = start(data.level, data.step, data.seed);
+        const fresh = start(data.level, data.step, data.seed, typeof data.panda === 'number' ? data.panda : PANDA_BASE);
         const game = deserialize(JSON.stringify(data.game));
         if (!game || JSON.stringify(createGame(game.boardSize, { black: game.setup.black, white: game.setup.white, player: game.setup.player, rules: game.rules })) !== JSON.stringify(fresh.game)) return null;
         const state: LessonState = { ...fresh, game, found: Array.isArray(data.found) ? data.found.filter(q => inside(game.boardSize, q)) : [], hint: ([0, 1, 2, 3] as const).find(h => h === data.hint) ?? 0, status: data.status === 'success' ? 'success' : 'playing', last: data.last && inside(game.boardSize, data.last) ? { x: data.last.x, y: data.last.y } : null };
