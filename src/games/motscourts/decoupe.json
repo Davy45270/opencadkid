@@ -14,11 +14,11 @@
         307,
         246
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 3194,
-      "rmse": 0.0239
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 24168,
+      "rmse": 0.0
     },
     {
       "id": "bus",
@@ -29,11 +29,11 @@
         323,
         232
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 3140,
-      "rmse": 0.0267
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 28096,
+      "rmse": 0.0
     },
     {
       "id": "nid",
@@ -44,11 +44,11 @@
         314,
         215
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 3130,
-      "rmse": 0.0247
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 26766,
+      "rmse": 0.0
     },
     {
       "id": "roi",
@@ -59,11 +59,11 @@
         281,
         258
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 4186,
-      "rmse": 0.0257
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 32254,
+      "rmse": 0.0
     },
     {
       "id": "ours",
@@ -74,11 +74,11 @@
         336,
         239
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 2764,
-      "rmse": 0.0221
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 23878,
+      "rmse": 0.0
     },
     {
       "id": "lune",
@@ -89,11 +89,11 @@
         289,
         236
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 3444,
-      "rmse": 0.0238
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 22788,
+      "rmse": 0.0
     },
     {
       "id": "lion",
@@ -104,11 +104,11 @@
         307,
         260
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 4410,
-      "rmse": 0.0284
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 33430,
+      "rmse": 0.0
     },
     {
       "id": "velo",
@@ -119,11 +119,11 @@
         383,
         242
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 4112,
-      "rmse": 0.0203
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 21146,
+      "rmse": 0.0
     },
     {
       "id": "bol",
@@ -134,11 +134,11 @@
         292,
         205
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 2592,
-      "rmse": 0.0185
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 20436,
+      "rmse": 0.0
     },
     {
       "id": "ane",
@@ -149,11 +149,11 @@
         324,
         274
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 3112,
-      "rmse": 0.0135
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 20864,
+      "rmse": 0.0
     },
     {
       "id": "cle",
@@ -164,11 +164,11 @@
         292,
         220
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 3304,
-      "rmse": 0.0179
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 19008,
+      "rmse": 0.0
     },
     {
       "id": "oie",
@@ -179,11 +179,11 @@
         281,
         268
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 3274,
-      "rmse": 0.0154
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 20746,
+      "rmse": 0.0
     },
     {
       "id": "rat",
@@ -194,11 +194,11 @@
         328,
         223
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 2830,
-      "rmse": 0.0149
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 17912,
+      "rmse": 0.0
     },
     {
       "id": "loup",
@@ -209,11 +209,11 @@
         325,
         267
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 2924,
-      "rmse": 0.0126
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 19320,
+      "rmse": 0.0
     },
     {
       "id": "sac",
@@ -224,11 +224,11 @@
         285,
         267
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 3630,
-      "rmse": 0.0352
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 28898,
+      "rmse": 0.0
     },
     {
       "id": "pied",
@@ -239,11 +239,11 @@
         308,
         233
       ],
-      "taille": 96,
+      "taille": 192,
       "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
-      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
-      "octets": 2558,
-      "rmse": 0.0152
+      "webp": "cwebp -lossless -z 9 -exact",
+      "octets": 19124,
+      "rmse": 0.0
     }
   ]
 }

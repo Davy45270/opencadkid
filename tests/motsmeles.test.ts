@@ -198,7 +198,8 @@ describe('generator (§ 12, GEN 001 … GEN 006, FR 001, FR 002)', () => {
             for (const p of g.placements) if (accented.includes(p.word)) {
                 seen++;
                 expect(occurrences(g.letters, g.size, p.word)).toHaveLength(1);
-                expect(occurrences(g.letters, g.size, p.word.normalize('NFD'))).toHaveLength(0);
+                // Œ (ŒUF, ŒIL) has no decomposed form: its NFD is the word itself.
+                if (p.word.normalize('NFD') !== p.word) expect(occurrences(g.letters, g.size, p.word.normalize('NFD'))).toHaveLength(0);
             }
         }
         expect(seen).toBeGreaterThan(0);

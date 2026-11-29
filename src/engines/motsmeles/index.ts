@@ -1,3 +1,4 @@
+import { pictureOf, pictureWords } from '../motscourts';
 import { makeRng, shuffle } from '../rng';
 
 const directions = {
@@ -120,15 +121,23 @@ const illustrations = [
     ['AMPOULE', 'BULB', 'ampoule'], ['PLAGE', 'BEACH', 'plage'], ['ÉTOILE', 'STAR', 'etoile'],
 ];
 
+const blocked = ['CON', 'CUL', 'PUTE', 'MERDE', 'CONNE', 'PÈTE', 'ZIZI', 'ASS', 'FUCK', 'SHIT', 'DICK'] as const;
 function entries(language: Language) {
     const images = new Map(illustrations.map(([fr, en, id]) => [language === 'fr' ? fr : en, `motsmeles-mot-${id}.webp`]));
-    return Object.entries(vocabulary[language]).flatMap(([theme, words]) =>
-        words.split(' ').map(word => ({ id: word.toLowerCase(), word, theme, image: images.get(word) ?? null })));
+    // The words drawn on the shared sheets bring their picture; those the vocabulary lacks join it, under « pictures »,
+    // unless a blocked word hides in them (CULOTTE, GLASS).
+    const shared = new Map(pictureWords.map(item => [item[language === 'fr' ? 1 : 2], pictureOf(item[0])]));
+    const listed = Object.entries(vocabulary[language]).flatMap(([theme, words]) =>
+        words.split(' ').map(word => ({ id: word.toLowerCase(), word, theme, image: images.get(word) ?? shared.get(word) ?? null })));
+    const known = new Set(listed.map(entry => entry.word));
+    const added = [...shared].filter(([word]) => !known.has(word) && !blocked.some(b => word.includes(b)))
+        .map(([word, image]) => ({ id: word.toLowerCase(), word, theme: 'pictures', image: image as string | null }));
+    return [...listed, ...added];
 }
 export const dictionary = entries('fr');
 const english = entries('en');
 export const dictionaryOf = (language: Language): typeof dictionary => language === 'fr' ? dictionary : english;
-export const BLOCKED = ['CON', 'CUL', 'PUTE', 'MERDE', 'CONNE', 'PÈTE', 'ZIZI', 'ASS', 'FUCK', 'SHIT', 'DICK'] as const;
+export const BLOCKED = blocked;
 
 export interface Placement { word: string; row: number; col: number; dir: Dir }
 export interface Grid {

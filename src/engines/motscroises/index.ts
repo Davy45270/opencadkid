@@ -1,3 +1,4 @@
+import { pictureOf, pictureWords } from '../motscourts';
 import { makeRng, shuffle } from '../rng';
 
 /** Crossword for children: pure engine. Grids, numbering, selection, typing, checking, hints and save. */
@@ -77,32 +78,25 @@ const words: readonly (readonly [string, string, string])[] = [
     ['loupe', 'LOUPE', 'MAGNIFIER'], ['potion', 'POTION', 'POTION'], ['livre', 'LIVRE', 'BOOK'], ['note', 'NOTE', 'NOTE'],
     ['ballon', 'BALLON', 'BALL'],
 ];
-// The short words of the first level, drawn on their own sheet and shared with the word search.
-const shortWords: readonly (readonly [string, string, string])[] = [
-    ['lit', 'LIT', 'BED'], ['bus', 'BUS', 'BUS'], ['nid', 'NID', 'NEST'], ['roi', 'ROI', 'KING'], ['ours', 'OURS', 'BEAR'],
-    ['lune', 'LUNE', 'MOON'], ['lion', 'LION', 'LION'], ['velo', 'VÉLO', 'BIKE'], ['bol', 'BOL', 'BOWL'], ['ane', 'ÂNE', 'DONKEY'],
-    ['cle', 'CLÉ', 'KEY'], ['oie', 'OIE', 'GOOSE'], ['rat', 'RAT', 'RAT'], ['loup', 'LOUP', 'WOLF'], ['sac', 'SAC', 'BAG'],
-    ['pied', 'PIED', 'FOOT'],
-];
 export interface Word { id: string; word: string; image: string }
 const entriesOf = (index: 1 | 2): Word[] => [
     ...words.map(item => ({ id: item[0], word: item[index], image: `motscroises-mot-${item[0]}.webp` })),
-    ...shortWords.map(item => ({ id: item[0], word: item[index], image: `motscourts-${item[0]}.webp` })),
+    ...pictureWords.map(item => ({ id: item[0], word: item[index], image: pictureOf(item[0]) })),
 ];
 export const dictionary: readonly Word[] = entriesOf(1);
 const english: readonly Word[] = entriesOf(2);
 export const dictionaryOf = (language: Language): readonly Word[] => language === 'fr' ? dictionary : english;
 /**
- * The words a level draws from: those that fit its grid. The short words of their own sheet stay on the levels that
- * offer their letters: on the alphabet keyboard an accent such as Â would add a fifth row of keys.
+ * The words a level draws from: those that fit its grid. The alphabet keyboard has A to Z and É: a word with another
+ * accent (ÂNE, ZÈBRE, ÎLE) stays on the levels that offer its letters, or the keyboard would grow a fifth row of keys.
  */
 export function wordsOfLevel(levelId: number, language: Language): readonly Word[] {
     const level = levelOf(levelId);
     return dictionaryOf(language).filter(item => graphemes(item.word).length <= level.maxSize &&
-        (level.help === 'letters' || !item.image.startsWith('motscourts-')));
+        (level.help === 'letters' || graphemes(item.word).every(letter => /^[A-ZÉ]$/u.test(letter))));
 }
 export const generatorVersion = '1';
-export const dictionaryVersion = '2';
+export const dictionaryVersion = '3';
 
 export interface Placement { word: string; row: number; col: number; direction: Direction }
 const step = (direction: Direction): [number, number] => direction === 'across' ? [0, 1] : [1, 0];

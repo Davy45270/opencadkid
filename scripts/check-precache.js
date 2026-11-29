@@ -48,10 +48,11 @@ const crosswordPictures = crossword.filter(name => name.startsWith('motscroises-
 assert.equal(crosswordPictures.length, 21, 'Expected 21 crossword word pictures');
 for (const name of crosswordPictures) assert(statSync(new URL(`assets/${name}`, root)).size <= 8 * 1024, `Crossword picture over 8 KiB: ${name}`);
 for (const name of crossword) assert(urls.includes(`assets/${name}`), `Crossword image not precached: ${name}`);
-// The sixteen short words of the first level, shared by the word games, precached once for both.
-assert.equal(shortWords.length, 16, 'Expected 16 short-word pictures');
-for (const name of shortWords) assert(statSync(new URL(`assets/${name}`, root)).size <= 8 * 1024, `Short-word picture over 8 KiB: ${name}`);
-for (const name of shortWords) assert(urls.includes(`assets/${name}`), `Short-word picture not precached: ${name}`);
+// The pictures of the shared sheets (16 short words, 117 words of the atlas), shared by the word games, precached once
+// for both, in lossless WebP: offline from the first visit.
+assert.equal(shortWords.length, 133, 'Expected 133 shared word pictures');
+for (const name of shortWords) assert(statSync(new URL(`assets/${name}`, root)).size <= 40 * 1024, `Shared word picture over 40 KiB: ${name}`);
+for (const name of shortWords) assert(urls.includes(`assets/${name}`), `Shared word picture not precached: ${name}`);
 assert.equal(assets.length, 7, `Expected six painted scenes and one start sign, found ${assets.length}`);
 assert.equal(assets.filter(name => /^panneau-[\w-]+\.webp$/.test(name)).length, 1, 'Missing the path start sign');
 assert(!urls.some(url => url.endsWith('.webp') && !/^assets\/(?:cherche|motsmeles|motscroises|motscourts)-/.test(url)), 'Paintings must not be precached');
