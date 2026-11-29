@@ -213,6 +213,12 @@ export function classify(path, root, graph = importGraph(root)) {
     const area = /^src\/(games|engines)\/([^/]+)\//.exec(path);
     if (area) {
         if (GAME_SPECS[area[2]]) return r('N1', `jeu ${area[2]}`, [area[2]]);
+        // A folder shared by several games (the short-word pictures): the games that import one of its files.
+        const folder = `src/${area[1]}/${area[2]}/`;
+        const inside = [...new Set([path, ...graph.keys(), ...[...graph.values()].flat()])].filter(f => f.startsWith(folder));
+        const importers = new Set(inside.flatMap(f => [...importersOf(graph, f)]));
+        const games = Object.keys(GAME_SPECS).filter(id => [...importers].some(f => f.startsWith(`src/games/${id}/`) || f.startsWith(`src/engines/${id}/`)));
+        if (games.length) return r('N2', `dossier partagé ${area[2]} : ${games.length} jeu(x) l’importent`, games);
         return r('N3', `jeu absent de la table : ${area[2]}`);
     }
     if (/^tests\/[^/]+\.test\.ts$/.test(path)) {
