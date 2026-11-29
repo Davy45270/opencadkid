@@ -218,7 +218,7 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
                 scroll: document.documentElement.scrollHeight - innerHeight,
                 unreachable: reached.filter(r => !r).length,
                 small: buttons.map(b => b.getBoundingClientRect()).filter(b => b.width < 44 || b.height < 44).length,
-                clipped: buttons.filter(b => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1).map(b => b.textContent.trim()),
+                clipped: buttons.filter(b => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1).map(b => `${b.textContent.trim()} (${b.scrollWidth}/${b.clientWidth} × ${b.scrollHeight}/${b.clientHeight})`),
                 // The list frame reaches the bottom and the sides of the screen: no empty band around it.
                 below: innerHeight - box.bottom,
                 width: box.width / innerWidth,
