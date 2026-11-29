@@ -166,7 +166,11 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
                         boxes.push(range.getBoundingClientRect());
                         const left = Math.min(...boxes.map(b => b.left)), right = Math.max(...boxes.map(b => b.right));
                         const top = Math.min(...boxes.map(b => b.top)), bottom = Math.max(...boxes.map(b => b.bottom));
-                        return { width: (right - left) / (inner.right - inner.left), height: (bottom - top) / (inner.bottom - inner.top) };
+                        const characters = [...guide.querySelectorAll('.go-character')].map(el => {
+                            const svg = el.querySelector('svg')!.getBoundingClientRect();
+                            return Math.min(svg.width, svg.height, svg.bottom - inner.top, inner.bottom - svg.top) / (inner.bottom - inner.top);
+                        });
+                        return { width: (right - left) / (inner.right - inner.left), height: (bottom - top) / (inner.bottom - inner.top), smallest: Math.min(...characters) };
                     })(),
                     // The buttons of the bottom row keep a margin from the screen edges and their words fit inside them.
                     edges: [...play.querySelectorAll('.go-actions button')].filter(el => {
@@ -187,6 +191,7 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
             expect(layout.edges).toEqual([]);
             expect(layout.card.width).toBeGreaterThanOrEqual(.8);
             expect(layout.card.height).toBeGreaterThanOrEqual(.75);
+            expect(layout.card.smallest).toBeGreaterThanOrEqual(.3);
         }
     });
 }
