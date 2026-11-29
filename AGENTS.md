@@ -127,7 +127,7 @@ Drawings are SVG strings in code; image files are the exception (painted scenes,
 
 ## Precache budget
 
-`scripts/check-precache.js` gzips every precached file of `dist/` and fails at 900 kB (891,890 bytes measured with the crossword's pictures). A fresh build measured
+`scripts/check-precache.js` gzips every precached file of `dist/` and fails at 1,000,000 bytes (owner's decision of 29 November 2026; 891,890 bytes measured with the crossword's pictures). A fresh build measured
 529 kB for 35 games; a game costs about 13 kB. Painted WebP scenes are never precached and stay under 60 kB each.
 Run `npm run build && npm run check:precache` when a change adds a game or an asset, and report the measured size.
 
