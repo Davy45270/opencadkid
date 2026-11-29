@@ -23,20 +23,38 @@ for (const url of urls) {
 // ceiling. Raised to 800 kB rather than splitting the code: splitting alone would not shrink the precache (every
 // game would still be precached for offline play), and each game adds about 13 kB, so this leaves room for about
 // twenty more. The check still fails beyond.
-assert(compressed < 800_000, `Precache exceeds 800 kB gzip: ${compressed} bytes`);
+// Raised to 900 kB for the crossword: with only its owl and logo precached the build measured 797,993 bytes, and
+// precaching its 23 other pictures (word pictures, hint, eraser), so that a child offline never meets a word without
+// its picture, measured 891,890 bytes. WebP pictures do not shrink by gzip.
+// Then set to 1,000,000 bytes by the owner's decision of 29 November 2026, to leave room for the next game (a Go
+// teacher) without raising it again; the build still measures 891,890 bytes.
+assert(compressed < 1_000_000, `Precache exceeds 1,000,000 bytes gzip: ${compressed} bytes`);
 // Paintings: six puzzle scenes and the path start sign, hashed WebP files, never precached, each within its 60 kB budget.
 const webp = readdirSync(new URL('assets/', root)).filter(name => name.endsWith('.webp'));
 const props = webp.filter(name => name.startsWith('cherche-'));
 const wordSearch = webp.filter(name => name.startsWith('motsmeles-'));
-const assets = webp.filter(name => !props.includes(name) && !wordSearch.includes(name));
+const crossword = webp.filter(name => name.startsWith('motscroises-'));
+const shortWords = webp.filter(name => name.startsWith('motscourts-'));
+const assets = webp.filter(name => !props.includes(name) && !wordSearch.includes(name) && !crossword.includes(name) && !shortWords.includes(name));
 assert.equal(wordSearch.filter(name => /^motsmeles-(?:chouette|logo)-/.test(name)).length, 2, 'Expected the word-search owl and logo');
 const wordPictures = wordSearch.filter(name => name.startsWith('motsmeles-mot-'));
 assert.equal(wordPictures.length, 21, 'Expected 21 word illustrations');
 for (const name of wordPictures) assert(statSync(new URL(`assets/${name}`, root)).size <= 8 * 1024, `Word illustration over 8 KiB: ${name}`);
 for (const name of wordSearch) assert(urls.includes(`assets/${name}`), `Word-search image not precached: ${name}`);
+// Crossword: every picture is precached (owl, logo, hint and eraser buttons, 21 word pictures), so that a child playing
+// offline never meets a word without its picture.
+assert.equal(crossword.filter(name => /^motscroises-(?:chouette|logo|indice|gomme)-/.test(name)).length, 4, 'Expected the crossword owl, logo, hint and eraser');
+const crosswordPictures = crossword.filter(name => name.startsWith('motscroises-mot-'));
+assert.equal(crosswordPictures.length, 21, 'Expected 21 crossword word pictures');
+for (const name of crosswordPictures) assert(statSync(new URL(`assets/${name}`, root)).size <= 8 * 1024, `Crossword picture over 8 KiB: ${name}`);
+for (const name of crossword) assert(urls.includes(`assets/${name}`), `Crossword image not precached: ${name}`);
+// The sixteen short words of the first level, shared by the word games, precached once for both.
+assert.equal(shortWords.length, 16, 'Expected 16 short-word pictures');
+for (const name of shortWords) assert(statSync(new URL(`assets/${name}`, root)).size <= 8 * 1024, `Short-word picture over 8 KiB: ${name}`);
+for (const name of shortWords) assert(urls.includes(`assets/${name}`), `Short-word picture not precached: ${name}`);
 assert.equal(assets.length, 7, `Expected six painted scenes and one start sign, found ${assets.length}`);
 assert.equal(assets.filter(name => /^panneau-[\w-]+\.webp$/.test(name)).length, 1, 'Missing the path start sign');
-assert(!urls.some(url => url.endsWith('.webp') && !/^assets\/(?:cherche|motsmeles)-/.test(url)), 'Paintings must not be precached');
+assert(!urls.some(url => url.endsWith('.webp') && !/^assets\/(?:cherche|motsmeles|motscroises|motscourts)-/.test(url)), 'Paintings must not be precached');
 for (const name of assets) assert(statSync(new URL(`assets/${name}`, root)).size <= 60_000, `Painting over 60 kB: ${name}`);
 // Hide-and-seek props: twenty small WebP files, all precached so a scene is never empty offline, each within 20 kB.
 assert.equal(props.length, 20, `Expected twenty hide-and-seek props, found ${props.length}`);

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New game, The owl’s crosswords (ages 5–7): a picture crossword in three levels (one word then two crossing words, then up to three, then up to five), with the offered letters then the alphabet, a shared letter at each crossing, a gentle check of each full word, a one-letter hint and a saved game to resume. Its 21 word pictures, the owl and the logo are cut from the game's asset sheet, and 16 short words for the first level (bed, bus, nest, king, bear, moon, lion, bike, bowl, donkey, key, goose, rat, wolf, bag, foot) from a sheet of their own, shared with the word games.
 - Word mystery now has seven levels for ages 5–11, illustrated word cards, a first-letter hint and more forgiving finger tracing. Filler letters follow French or English letter frequencies.
 
 - New game for readers, The magic dictation (6 and up), the first Kid game that needs reading: a finite vertical feed of word cards, one word per card, swiped up (or the « next word » button, or an arrow key) one after the other. The word is heard when its card arrives; touching the card says it again as often as wanted, holding it says it at 0.75×, and a button says it in a sentence. The voice is pre-generated at build time by a local speech engine and shipped as small OGG files, the same on every device and playable offline.

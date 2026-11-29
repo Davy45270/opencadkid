@@ -1,0 +1,249 @@
+{
+  "planche": "OpenCadeKids_Mots_Croises_mots_courts.png",
+  "sha256": "5d9a31e56752bb91fd50fe818874cde18a93973fa261bf1aba65a475a4b463c0",
+  "marge": 6,
+  "alpha": "alpha of the sheet kept; the glow (alpha under 50 %, more than 2 px from the drawing) removed; alpha under 4 % set to 0",
+  "mesure": "rmse = WebP against the same crop before encoding, both flattened on grey",
+  "elements": [
+    {
+      "id": "lit",
+      "fichier": "motscourts-lit.webp",
+      "boite": [
+        69,
+        11,
+        307,
+        246
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3194,
+      "rmse": 0.0239
+    },
+    {
+      "id": "bus",
+      "fichier": "motscourts-bus.webp",
+      "boite": [
+        436,
+        17,
+        323,
+        232
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3140,
+      "rmse": 0.0267
+    },
+    {
+      "id": "nid",
+      "fichier": "motscourts-nid.webp",
+      "boite": [
+        801,
+        32,
+        314,
+        215
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3130,
+      "rmse": 0.0247
+    },
+    {
+      "id": "roi",
+      "fichier": "motscourts-roi.webp",
+      "boite": [
+        1182,
+        1,
+        281,
+        258
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4186,
+      "rmse": 0.0257
+    },
+    {
+      "id": "ours",
+      "fichier": "motscourts-ours.webp",
+      "boite": [
+        28,
+        278,
+        336,
+        239
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 2764,
+      "rmse": 0.0221
+    },
+    {
+      "id": "lune",
+      "fichier": "motscourts-lune.webp",
+      "boite": [
+        409,
+        271,
+        289,
+        236
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3444,
+      "rmse": 0.0238
+    },
+    {
+      "id": "lion",
+      "fichier": "motscourts-lion.webp",
+      "boite": [
+        790,
+        260,
+        307,
+        260
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4410,
+      "rmse": 0.0284
+    },
+    {
+      "id": "velo",
+      "fichier": "motscourts-velo.webp",
+      "boite": [
+        1139,
+        276,
+        383,
+        242
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 4112,
+      "rmse": 0.0203
+    },
+    {
+      "id": "bol",
+      "fichier": "motscourts-bol.webp",
+      "boite": [
+        41,
+        556,
+        292,
+        205
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 2592,
+      "rmse": 0.0185
+    },
+    {
+      "id": "ane",
+      "fichier": "motscourts-ane.webp",
+      "boite": [
+        391,
+        502,
+        324,
+        274
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3112,
+      "rmse": 0.0135
+    },
+    {
+      "id": "cle",
+      "fichier": "motscourts-cle.webp",
+      "boite": [
+        795,
+        544,
+        292,
+        220
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3304,
+      "rmse": 0.0179
+    },
+    {
+      "id": "oie",
+      "fichier": "motscourts-oie.webp",
+      "boite": [
+        1178,
+        513,
+        281,
+        268
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3274,
+      "rmse": 0.0154
+    },
+    {
+      "id": "rat",
+      "fichier": "motscourts-rat.webp",
+      "boite": [
+        23,
+        793,
+        328,
+        223
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 2830,
+      "rmse": 0.0149
+    },
+    {
+      "id": "loup",
+      "fichier": "motscourts-loup.webp",
+      "boite": [
+        395,
+        754,
+        325,
+        267
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 2924,
+      "rmse": 0.0126
+    },
+    {
+      "id": "sac",
+      "fichier": "motscourts-sac.webp",
+      "boite": [
+        794,
+        754,
+        285,
+        267
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 3630,
+      "rmse": 0.0352
+    },
+    {
+      "id": "pied",
+      "fichier": "motscourts-pied.webp",
+      "boite": [
+        1156,
+        781,
+        308,
+        233
+      ],
+      "taille": 96,
+      "rognage": "connected parts (alpha >= 50 %) mostly inside the box, 2 px soft edge kept, glow removed, fit 120/128, centred",
+      "webp": "cwebp -q 72 -m 6 -sharp_yuv -alpha_q 100",
+      "octets": 2558,
+      "rmse": 0.0152
+    }
+  ]
+}

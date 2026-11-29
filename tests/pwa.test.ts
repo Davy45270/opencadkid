@@ -21,7 +21,7 @@ it('uses a relative complete precache; only same-origin painted puzzle scenes ar
     // The hide-and-seek props and the word-search owl and logo are the only WebP files in the precache (see
     // check-precache.js): without them a scene or the word search would be empty offline.
     // The word list of the dictation is precached; its audio is not (kept by the game once a feed has used it).
-    expect(config).toContain("globPatterns: ['**/*.{html,js,css,png,webmanifest}', 'assets/cherche-*.webp', 'assets/motsmeles-*.webp', 'dictee/catalogue.json']");
+    expect(config).toContain("globPatterns: ['**/*.{html,js,css,png,webmanifest}', 'assets/cherche-*.webp', 'assets/motsmeles-*.webp', 'assets/motscroises-*.webp', 'assets/motscourts-*.webp', 'dictee/catalogue.json']");
     // Exactly one runtime rule: relative hashed WebP assets, cache first, bounded. No other network caching.
     expect(config.match(/urlPattern:/g)).toHaveLength(1);
     expect(config).toContain("runtimeCaching: [{ urlPattern: /\\/assets\\/[\\w-]+\\.webp$/, handler: 'CacheFirst', options: { cacheName: 'opencadkid-scenes', expiration: { maxEntries: 12 } } }] }");
