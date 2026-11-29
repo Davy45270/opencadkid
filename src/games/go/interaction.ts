@@ -6,7 +6,7 @@ import { bindAction } from '../../shell/activation';
 import type { Locale } from '../../shell/i18n';
 import { stopSpeech } from '../../shell/speech';
 import type { StoragePort } from '../../shell/storage';
-import { capturesView, gameView, instructionOf, labels, levelView, pointLabel, pointMarks } from './view';
+import { capturesView, gameView, instructionOf, labels, levelView, pointLabel, pointMarks, reminderOf, roundEnd, tryOf } from './view';
 
 export const RECORDS_KEY = 'opencadkid.go.v1';
 export const GAME_KEY = 'opencadkid.go.partie.v1';
@@ -179,14 +179,14 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
             for (const event of events) {
                 if (event.kind === 'essai') {
                     shake(`${event.at.x},${event.at.y}`, 'essai');
-                    say(exercise.kind === 'place' ? t.tryPlace : exercise.kind === 'liberties' ? t.tryLiberty : t.tryCapture);
+                    say(tryOf(exercise, locale));
                 }
                 if (event.kind === 'interdit') { shake(`${event.at.x},${event.at.y}`, 'interdit'); say(t.refused[event.reason]); }
                 if (event.kind === 'deja') say(t.already);
                 if (event.kind === 'liberte') say(t.libertyCount(state.found.length));
                 if (event.kind === 'panda') say(t.yourTurn);
-                if (event.kind === 'reussi') { const text = exercise.kind === 'atari' ? t.won : t.bravo; endText.textContent = text; say(text); }
-                if (event.kind === 'perdu') { endText.textContent = t.pandaWon; say(t.pandaWon); }
+                if (event.kind === 'reussi') { const text = roundEnd(exercise, locale, true); endText.textContent = text; say(text); }
+                if (event.kind === 'perdu') { const text = roundEnd(exercise, locale, false); endText.textContent = text; say(text); }
             }
         }
         for (const [id, button] of points) {
@@ -196,8 +196,7 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         bindAction(hintButton, () => {
             const next = hint(session.state!);
             apply({ state: next, events: [] });
-            const r = labels[locale].reminder;
-            say(exercise.kind === 'capture' ? r.capture : r[exercise.kind]);
+            say(reminderOf(exercise, locale));
         }, () => `go:hint:${revision}`);
         bindAction(play.querySelector<HTMLElement>('[data-go-listen]')!, () => say(instructionOf(exercise, locale)), 'go:listen');
         const undoButton = play.querySelector<HTMLElement>('[data-go-undo]');

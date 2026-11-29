@@ -19,15 +19,30 @@ export const labels = {
             capture: 'Capture la pierre blanche : occupe sa dernière liberté.',
             group: 'Capture les pierres blanches : occupe leur dernière liberté.',
             atari: 'Tu joues les noires. Le premier qui capture une pierre gagne.',
+            atari3: 'Tu joues les noires. Le premier qui capture trois pierres gagne.',
+            goal: {
+                atari: 'Mets la pierre blanche en atari : laisse-lui une seule liberté.',
+                escape: 'Ta pierre noire n’a plus qu’une liberté. Sauve-la : donne-lui plus de libertés.',
+                connect: 'Relie les deux pierres noires pour en faire un seul groupe.',
+                cut: 'Coupe les deux pierres blanches : empêche-les de se relier.',
+            },
         },
         reminder: {
             place: 'L’étoile est sur un croisement.',
             liberties: 'Une liberté est en haut, en bas, à gauche ou à droite, jamais en diagonale.',
             capture: 'Une pierre sans liberté est capturée.',
             atari: 'Cherche une pierre blanche qui n’a plus qu’une liberté.',
+            goal: {
+                atari: 'Compte ses libertés, puis occupe-en une.',
+                escape: 'Pose ta pierre sur sa dernière liberté pour l’allonger.',
+                connect: 'Deux pierres sont reliées quand elles se touchent par un côté, pas en diagonale.',
+                cut: 'Occupe le croisement qui les relierait.',
+            },
         },
         tryPlace: 'Cherche l’étoile.', tryLiberty: 'Ce croisement ne touche pas la pierre.', already: 'Déjà trouvée !',
-        tryCapture: 'Presque ! Il leur reste une liberté.', libertyCount: (n: number) => `${n}`,
+        tryCapture: 'Presque ! Il leur reste une liberté.',
+        tryGoal: { atari: 'Elle a encore plus d’une liberté.', escape: 'Ta pierre n’a toujours qu’une liberté.', connect: 'Les deux pierres ne se touchent pas encore.', cut: 'Le blanc pourrait encore se relier.' },
+        won3: 'Bravo, tu as capturé trois pierres !', pandaWon3: 'Le panda a pris trois pierres. On rejoue ?', libertyCount: (n: number) => `${n}`,
         refused: { suicide: 'Ici, ta pierre n’aurait aucune liberté : c’est interdit.', occupied: 'Il y a déjà une pierre ici.', repetition: 'Ce coup referait la même position : joue ailleurs d’abord.', bounds: '', wrongTurn: 'Attends le panda.', finished: '' } satisfies Record<MoveError, string>,
         yourTurn: 'À toi !', bravo: 'Bravo !', won: 'Bravo, tu as capturé une pierre !', pandaWon: 'Le panda a pris une pierre. On rejoue ?',
         again: 'Rejouer', next: 'Exercice suivant', nextLevel: 'Leçon suivante', captures: 'Pierres capturées',
@@ -44,15 +59,30 @@ export const labels = {
             capture: 'Capture the white stone: take its last liberty.',
             group: 'Capture the white stones: take their last liberty.',
             atari: 'You play black. The first to capture a stone wins.',
+            atari3: 'You play black. The first to capture three stones wins.',
+            goal: {
+                atari: 'Put the white stone in atari: leave it a single liberty.',
+                escape: 'Your black stone has only one liberty left. Save it: give it more liberties.',
+                connect: 'Connect the two black stones into a single group.',
+                cut: 'Cut the two white stones: stop them from connecting.',
+            },
         },
         reminder: {
             place: 'The star sits on a crossing.',
             liberties: 'A liberty is above, below, left or right, never on a diagonal.',
             capture: 'A stone without liberty is captured.',
             atari: 'Look for a white stone with only one liberty left.',
+            goal: {
+                atari: 'Count its liberties, then take one.',
+                escape: 'Put your stone on its last liberty to extend it.',
+                connect: 'Two stones are connected when they touch by a side, not on a diagonal.',
+                cut: 'Take the crossing that would connect them.',
+            },
         },
         tryPlace: 'Look for the star.', tryLiberty: 'This crossing does not touch the stone.', already: 'Already found!',
-        tryCapture: 'Nearly! They still have a liberty.', libertyCount: (n: number) => `${n}`,
+        tryCapture: 'Nearly! They still have a liberty.',
+        tryGoal: { atari: 'It still has more than one liberty.', escape: 'Your stone still has only one liberty.', connect: 'The two stones do not touch yet.', cut: 'White could still connect.' },
+        won3: 'Well done, you captured three stones!', pandaWon3: 'The panda took three stones. Play again?', libertyCount: (n: number) => `${n}`,
         refused: { suicide: 'Here your stone would have no liberty: it is not allowed.', occupied: 'There is a stone here already.', repetition: 'This move would bring back the same position: play elsewhere first.', bounds: '', wrongTurn: 'Wait for the panda.', finished: '' } satisfies Record<MoveError, string>,
         yourTurn: 'Your turn!', bravo: 'Well done!', won: 'Well done, you captured a stone!', pandaWon: 'The panda took a stone. Play again?',
         again: 'Play again', next: 'Next exercise', nextLevel: 'Next lesson', captures: 'Captured stones',
@@ -61,7 +91,25 @@ export const labels = {
 
 export function instructionOf(exercise: Exercise, locale: Locale): string {
     const t = labels[locale].instruction;
-    return exercise.kind === 'capture' ? (exercise.targets.length > 1 ? t.group : t.capture) : t[exercise.kind];
+    if (exercise.kind === 'capture') return exercise.targets.length > 1 ? t.group : t.capture;
+    if (exercise.kind === 'goal') return t.goal[exercise.goal];
+    if (exercise.kind === 'atari') return exercise.goal > 1 ? t.atari3 : t.atari;
+    return t[exercise.kind];
+}
+/** The spoken reminder of the first hint. */
+export function reminderOf(exercise: Exercise, locale: Locale): string {
+    const r = labels[locale].reminder;
+    return exercise.kind === 'goal' ? r.goal[exercise.goal] : r[exercise.kind];
+}
+/** What is said after a gentle try. */
+export function tryOf(exercise: Exercise, locale: Locale): string {
+    const t = labels[locale];
+    return exercise.kind === 'place' ? t.tryPlace : exercise.kind === 'liberties' ? t.tryLiberty : exercise.kind === 'goal' ? t.tryGoal[exercise.goal] : t.tryCapture;
+}
+/** The end of a round of capture Go, won or lost. */
+export function roundEnd(exercise: Exercise, locale: Locale, won: boolean): string {
+    const t = labels[locale], three = exercise.kind === 'atari' && exercise.goal > 1;
+    return won ? (exercise.kind === 'atari' ? (three ? t.won3 : t.won) : t.bravo) : (three ? t.pandaWon3 : t.pandaWon);
 }
 
 const backButton = (label: string): string => `<button id="back" class="round" aria-label="${label}">${icon('arrow')}</button>`;
@@ -71,8 +119,8 @@ export function levelView(records: Records, locale: Locale, resume: LessonState 
     return `<section class="go-levels">
         <header>${backButton(t.back)}<h1>${t.title}</h1></header>
         <div class="go-level-guide">${characterSvg('dragon', 'joie', 'repos', 'reduce')}<p>${t.levels}</p></div>
-        <div class="go-level-list">${resume ? `<button class="go-resume" data-go-resume><strong>${t.resume}</strong><span>${levelOf(resume.level).name[locale]}</span></button>` : ''}${levels.map(level => `<button data-go-level="${level.id}">
-            <strong>${level.name[locale]}</strong><span>${exercisesOf(level)[0]!.size} × ${exercisesOf(level)[0]!.size}</span>
+        <div class="go-level-list">${resume ? `<button class="go-resume" data-go-resume><strong>${t.resume}</strong><span>${levelOf(resume.level).name[locale]}</span></button>` : ''}${levels.map((level, index) => `<button data-go-level="${level.id}">
+            <b class="go-level-number" aria-hidden="true">${index + 1}</b><span class="go-level-text"><strong>${level.name[locale]}</strong><span class="go-level-size">${exercisesOf(level)[0]!.size} × ${exercisesOf(level)[0]!.size}</span></span>
             ${records[level.id] ? `<span class="go-star" aria-label="${t.completed}">★</span>` : ''}
         </button>`).join('')}</div>
     </section>`;
@@ -100,6 +148,7 @@ export function pointMarks(state: LessonState): Map<string, string[]> {
     const exercise = exerciseOf(state), hints = hintTargets(state);
     if (exercise.kind === 'place' && state.status === 'playing') add(exercise.target, 'star');
     if (exercise.kind === 'liberties' && state.status === 'playing') add(exercise.focus, 'focus');
+    if (exercise.kind === 'goal' && state.status === 'playing') for (const q of exercise.focus) add(q, 'focus');
     for (const q of state.found) add(q, 'found');
     for (const q of hints.stones) add(q, 'hint-stone');
     for (const q of hints.points) add(q, 'hint-point');

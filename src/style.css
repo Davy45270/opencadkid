@@ -1647,17 +1647,27 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
 .go-end-actions [hidden]{display:none}
 .go-won .go-guide{visibility:hidden}
 .go-levels{
-    display:grid;grid-template:"header" auto "guide" minmax(0,1fr) "levels" auto / minmax(0,1fr);gap:10px;height:100dvh;
+    display:grid;grid-template:"header" auto "guide" minmax(130px,.7fr) "levels" minmax(0,2fr) / minmax(0,1fr);gap:10px;height:100dvh;
     padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
 }
 .go-levels header{grid-area:header;display:flex;align-items:center;gap:8px}
-.go-level-guide{grid-area:guide;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:6px;min-height:0}
+/* Pestouille takes the whole height of the head, the invitation stands beside him. */
+.go-level-guide{grid-area:guide;display:grid;grid-template:minmax(0,1fr) / auto auto;justify-content:center;align-items:center;gap:12px;min-height:0}
 .go-level-guide svg{width:auto;height:100%;max-width:100%;aspect-ratio:1;min-height:0}
 .go-level-guide p{margin:0;padding:8px 16px;border:2px solid #e2c991;border-radius:18px;background:white;font-size:1.125rem}
-.go-level-list{grid-area:levels;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(64px,1fr);gap:8px}
-.go-level-list button{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:64px;padding:4px;border-color:#d8b77a;background:white;box-shadow:none}
-.go-level-list strong{font-size:clamp(20px,4vw,30px);line-height:1.15}
-.go-level-list span{font-size:1rem}
+/* Twenty lessons: one wide column on a phone, so every name holds on its line whatever the font, two on a wider screen;
+   the rows stretch to the frame and scroll inside it when the screen is short. */
+/* One column on a phone in plain block flow: a grid there sized the rows before the names wrapped (CI #98). */
+.go-level-list{grid-area:levels;display:block;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+/* Plain flow inside each row: its height always follows the wrapped name, whatever the font. */
+.go-level-list button{position:relative;display:flex;width:100%;align-items:center;gap:10px;min-height:64px;padding:6px 8px;border-color:#d8b77a;background:white;box-shadow:none;text-align:left}
+.go-level-list .go-resume{grid-column:1 / -1;flex-direction:column;justify-content:center;gap:2px;text-align:center}
+.go-level-list .go-level-number{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#2b2b2b;color:white;font-size:1.1rem}
+.go-level-text{flex:1;min-width:0}
+.go-level-list strong{display:block;min-width:0;font-size:max(18px,min(5.4vw,24px));line-height:1.3;overflow-wrap:break-word;hyphens:auto}
+.go-level-size,.go-resume span{display:block;font-size:15px}
+.go-level-list button+button{margin-top:8px}
+@media (min-width:480px){.go-level-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;align-content:stretch;gap:8px}.go-level-list button+button{margin-top:0}}
 .go-level-list .go-star{position:absolute;top:2px;right:8px;color:#8a672c}
 .go-level-list .go-resume{background:#ffd84d;border-color:#8a5a00}
 @media (orientation:portrait){
@@ -1679,7 +1689,9 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
     .go-character,.go-play[data-kind="atari"] .go-character{flex:1 1 0;align-self:stretch;width:auto;height:auto;max-width:none;aspect-ratio:auto;min-height:0}
     .go-message{flex:0 0 auto;max-height:45%;justify-content:center;text-align:center}
     .go-play[data-kind="atari"] .go-message{max-height:34%}
-    .go-levels{grid-template:"header header" auto "guide levels" minmax(0,1fr) / minmax(0,1fr) minmax(0,2fr)}
+    .go-levels{grid-template:"header header" auto "guide levels" minmax(0,1fr) / minmax(0,1fr) minmax(0,2.4fr)}
+    .go-level-guide{grid-template:minmax(0,1fr) auto / minmax(0,1fr);justify-items:center}
+    .go-level-list{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @keyframes go-pulse{50%{transform:scale(1.15);opacity:.7}}
 @keyframes go-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}

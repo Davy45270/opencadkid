@@ -340,11 +340,80 @@ describe('the panda, first opponent', () => {
 });
 
 describe('the lessons', () => {
-    it('the first levels: the board, liberties, one stone, a group, then Atari Go against the panda', () => {
-        expect(levels.map(l => l.kind)).toEqual(['place', 'liberties', 'capture', 'capture', 'atari']);
-        for (const level of levels) expect(exercisesOf(level).length).toBeGreaterThanOrEqual(1);
-        expect(exercisesOf(levelOf(1))[0]!.size).toBe(3);
-        for (const level of levels.slice(1)) for (const e of exercisesOf(level)) expect(e.size).toBe(5);
+    it('twenty lessons in the order of the course: the board, liberties, atari, captures, connections, capture Go, a review', () => {
+        expect(levels.length).toBe(20);
+        expect(new Set(levels.map(l => l.id)).size).toBe(20);
+        expect([...levels.map(l => l.id)].sort((a, b) => a - b)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+        // The five lessons of the first batch keep their identifiers, so finished lessons stay finished.
+        expect(levels.map(l => l.kind)).toEqual([
+            'place', 'place', 'place', 'liberties', 'liberties', 'liberties', 'liberties',
+            'goal', 'goal', 'goal', 'capture', 'capture', 'capture', 'capture', 'capture', 'goal', 'goal', 'atari', 'atari', 'review',
+        ]);
+        expect(levels[0]!.id).toBe(1);
+        for (const level of levels) expect(exercisesOf(level).length).toBeGreaterThanOrEqual(level.kind === 'atari' ? 1 : 3);
+        for (const level of levels) for (const e of exercisesOf(level)) expect([3, 5]).toContain(e.size);
+        expect(new Set(levels.map(l => l.name.fr)).size).toBe(20);
+        const atari = levels.filter(l => l.kind === 'atari').map(l => exercisesOf(l)[0]!);
+        expect(atari.map(e => e.kind === 'atari' && e.goal)).toEqual([1, 3]);
+        expect(new Set(exercisesOf(levels.at(-1)!).map(e => e.kind)).size).toBeGreaterThanOrEqual(3);
+    });
+    it('PED002 every exercise is checked by the engine: listed solutions are exactly the moves that reach its goal', () => {
+        for (const level of levels) for (const [step, exercise] of exercisesOf(level).entries()) {
+            const lesson = start(level.id, step, 1);
+            const setupStones = exercise.kind === 'atari' ? [] : [...exercise.black, ...exercise.white];
+            expect(new Set(sortKey(setupStones)).size).toBe(setupStones.length);
+            for (const q of setupStones) expect(q.x >= 0 && q.y >= 0 && q.x < exercise.size && q.y < exercise.size).toBe(true);
+            expect(noGroupWithoutLiberty(lesson.game)).toBe(true);
+            if (exercise.kind === 'place') expect(applyMove(lesson.game, { type: 'place', player: 'black', position: exercise.target }).ok).toBe(true);
+            if (exercise.kind === 'liberties') expect(getGroup(lesson.game, exercise.focus)?.color).toBe('black');
+            if (exercise.kind !== 'capture' && exercise.kind !== 'goal') continue;
+            const reached = getLegalMoves(lesson.game).filter(q => touch(lesson, q).events.some(e => e.kind === 'reussi'));
+            expect(sortKey(reached), `lesson ${level.id}, exercise ${step + 1}`).toEqual(sortKey(exercise.solutions));
+            expect(reached.length).toBeGreaterThanOrEqual(1);
+        }
+    });
+    it('atari, escape, connect and cut: a miss is a gentle try that leaves the board, the answer succeeds', () => {
+        const goals = new Set<string>();
+        for (const level of levels) for (const [step, exercise] of exercisesOf(level).entries()) {
+            if (exercise.kind !== 'goal') continue;
+            goals.add(exercise.goal);
+            const lesson = start(level.id, step, 1);
+            const miss = getLegalMoves(lesson.game).find(q => !exercise.solutions.some(s => s.x === q.x && s.y === q.y))!;
+            const wrong = touch(lesson, miss);
+            expect(wrong.events.map(e => e.kind)).toEqual(['essai']);
+            expect(wrong.state.game).toEqual(lesson.game);
+            const right = touch(wrong.state, exercise.solutions[0]!);
+            expect(right.state.status).toBe('success');
+            const after = right.state.game, focus = exercise.focus.map(q => getGroup(after, q));
+            if (exercise.goal === 'atari') for (const g of focus) expect(g?.liberties.length).toBe(1);
+            if (exercise.goal === 'escape') expect(focus[0]!.liberties.length).toBeGreaterThanOrEqual(2);
+            if (exercise.goal === 'connect') expect(sortKey(focus[0]!.stones)).toEqual(sortKey(focus[1]!.stones));
+            if (exercise.goal === 'cut') {
+                // Whatever white answers, its two stones stay apart and the cutting stone stays on the board.
+                for (const reply of getLegalMoves(after)) {
+                    const r = applyMove(after, { type: 'place', player: 'white', position: reply });
+                    if (!r.ok) continue;
+                    expect(sortKey(getGroup(r.state, exercise.focus[0]!)!.stones)).not.toContain(`${exercise.focus[1]!.x},${exercise.focus[1]!.y}`);
+                    expect(r.state.board[exercise.solutions[0]!.y]![exercise.solutions[0]!.x]).toBe('black');
+                }
+            }
+        }
+        expect([...goals].sort()).toEqual(['atari', 'connect', 'cut', 'escape']);
+    });
+    it('the diagonals do not connect: a stone with friends on its diagonals keeps four liberties of its own', () => {
+        const level = levels.find(l => l.name.en === 'Diagonals do not connect')!;
+        const exercise = exercisesOf(level)[0]!;
+        if (exercise.kind !== 'liberties') throw new Error('a liberties exercise');
+        expect(getGroup(start(level.id, 0, 1).game, exercise.focus)!.stones).toHaveLength(1);
+        expect(getGroup(start(level.id, 0, 1).game, exercise.focus)!.liberties).toHaveLength(4);
+    });
+    it('capture Go in three stones: the first capture does not end the round', () => {
+        const level = levels.filter(l => l.kind === 'atari')[1]!;
+        const lesson = start(level.id, 0, 5);
+        expect(lesson.game.rules.captureGoal).toBe(3);
+        const s = setup(5, [[1, 2], [2, 1], [3, 2]], [[2, 2]]);
+        const r = applyMove({ ...s, rules: { ...s.rules, captureGoal: 3 } }, { type: 'place', player: 'black', position: p(2, 3) });
+        expect(r.ok && r.state.status).toBe('playing');
     });
     it('every exercise is valid: positions legal, every target captured by each listed solution, a solution exists', () => {
         for (const level of levels) for (const [step, exercise] of exercisesOf(level).entries()) {

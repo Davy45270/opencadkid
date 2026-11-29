@@ -12,7 +12,7 @@ Des petits jeux éducatifs et doux pour les enfants de **4 à 8 ans**, à jouer 
 
 Dans Mystère des mots, une chouette accompagne l’enfant à travers sept niveaux, de la grille 4×4 à la grille 15×15. On peut écouter les mots, puis les sélectionner au doigt, en deux appuis ou au clavier. Vingt et un mots sont illustrés et un indice montre la première lettre d’un mot encore à trouver.
 
-Dans Petit Maître Go, Pestouille apprend les premiers pas du go sur un petit goban : poser une pierre sur un croisement, trouver ses libertés, capturer une pierre puis un groupe, puis jouer à l’Atari Go contre un panda gentil.
+Dans Petit Maître Go, Pestouille apprend les premiers pas du go en vingt leçons sur un petit goban : poser une pierre sur un croisement, trouver ses libertés, mettre en atari et se sauver, capturer, relier et couper, puis jouer à l’Atari Go en une et trois pierres contre un panda gentil.
 
 Dans Les mots croisés de la chouette, une image donne chaque mot d’une petite grille : l’enfant écrit son nom avec les lettres proposées, puis avec tout l’alphabet, sur trois niveaux. Une lettre au croisement sert aux deux mots, et l’indice place une lettre.
 

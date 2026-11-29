@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { LessonState } from '../../src/engines/go';
+import { levels, type LessonState } from '../../src/engines/go';
 import { test, expect } from './helpers';
 
 const card = (page: Page) => page.locator('[data-game="go"]');
@@ -108,8 +108,9 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
         test.skip(info.project.name !== (width > height ? 'desktop' : 'mobile'), 'Use the matching viewport project.');
         await page.setViewportSize({ width, height });
         await openLevel(page, 1);
-        for (const level of [1, 2, 3, 4, 5]) {
-            if (level > 1) {
+        // Every lesson of the course, in its order, opened from the lesson list.
+        for (const level of levels.map(l => l.id)) {
+            if (level !== 1) {
                 await page.getByRole('button', { name: 'Retour' }).click();
                 await levelButton(page, level).click();
             }
@@ -194,7 +195,73 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
             expect(layout.card.height, `lesson ${level}`).toBeGreaterThanOrEqual(.75);
             expect(layout.card.smallest, `lesson ${level}`).toBeGreaterThanOrEqual(.3);
             // Pestouille alone in its card is drawn at least as large at 405 × 720 as at 390 × 844 (146 px measured there, 75 px here on 29/11).
-            if (level < 5 && (height === 844 || height === 720)) expect(layout.card.pixels, `lesson ${level}`).toBeGreaterThanOrEqual(140);
+            if (levels.find(l => l.id === level)!.kind !== 'atari' && (height === 844 || height === 720)) expect(layout.card.pixels, `lesson ${level}`).toBeGreaterThanOrEqual(140);
         }
     });
 }
+
+for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] as const) {
+    test(`the twenty Go lessons are on the list at ${width} × ${height}, each reachable, readable and large enough to touch`, async ({ page }, info) => {
+        test.skip(info.project.name !== (width > height ? 'desktop' : 'mobile'), 'Use the matching viewport project.');
+        await page.setViewportSize({ width, height });
+        await openLevel(page, 1);
+        await page.getByRole('button', { name: 'Retour' }).click();
+        await expect(page.locator('[data-go-level]')).toHaveCount(20);
+        await page.screenshot({ path: info.outputPath(`go-${width}x${height}-liste.png`) });
+        const list = await page.locator('.go-levels').evaluate(screen => {
+            const buttons = [...screen.querySelectorAll<HTMLElement>('[data-go-level]')];
+            const holder = screen.querySelector<HTMLElement>('.go-level-list')!, box = holder.getBoundingClientRect();
+            const reached = buttons.map(b => { b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return r.top >= box.top - 1 && r.bottom <= box.bottom + 1; });
+            holder.scrollTop = 0;
+            return {
+                // The screen itself never scrolls; a long list scrolls inside its own frame.
+                scroll: document.documentElement.scrollHeight - innerHeight,
+                unreachable: reached.filter(r => !r).length,
+                small: buttons.map(b => b.getBoundingClientRect()).filter(b => b.width < 44 || b.height < 44).length,
+                clipped: buttons.filter(b => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1).map(b => `${b.textContent.trim()} (${b.scrollWidth}/${b.clientWidth} × ${b.scrollHeight}/${b.clientHeight})`),
+                // The list frame reaches the bottom and the sides of the screen: no empty band around it.
+                below: innerHeight - box.bottom,
+                width: box.width / innerWidth,
+                // Read by children of 5 to 7: the computed sizes of the lesson name and of the board size, the row height.
+                name: Math.min(...buttons.map(b => parseFloat(getComputedStyle(b.querySelector('strong')!).fontSize))),
+                size: Math.min(...buttons.map(b => parseFloat(getComputedStyle(b.querySelector('.go-level-size')!).fontSize))),
+                row: Math.min(...buttons.map(b => b.getBoundingClientRect().height)),
+                guide: (() => { const g = screen.querySelector('.go-level-guide svg')!.getBoundingClientRect(); return Math.min(g.width, g.height); })(),
+            };
+        });
+        expect(list.scroll).toBeLessThanOrEqual(0);
+        expect(list.unreachable).toBe(0);
+        expect(list.small).toBe(0);
+        expect(list.clipped).toEqual([]);
+        expect(list.below).toBeLessThanOrEqual(32);
+        if (width < height) {
+            expect(list.width).toBeGreaterThanOrEqual(.9);
+            expect(list.name).toBeGreaterThanOrEqual(18);
+            expect(list.size).toBeGreaterThanOrEqual(13);
+            expect(list.row).toBeGreaterThanOrEqual(56);
+            expect(list.guide).toBeGreaterThanOrEqual(110);
+        }
+    });
+}
+
+test('a goal lesson by touch: put the white stone in atari, a miss is a gentle try', async ({ page }) => {
+    await openLevel(page, 11);
+    await expect(page.locator('#go-message')).toContainText('atari');
+    await point(page, 0, 0).click();
+    await expect(page.locator('[data-go-end]')).toBeHidden();
+    await expect(stoneAt(page, 0, 0)).not.toHaveAttribute('data-stone');
+    await point(page, 3, 2).click();
+    await expect(page.locator('[data-go-end]')).toBeVisible();
+});
+
+test('cutting: Pestouille cuts the two white stones apart on the crossing between them', async ({ page }) => {
+    await openLevel(page, 17);
+    await expect(page.locator('#go-message')).toContainText('Coupe');
+    await point(page, 2, 2).click();
+    await expect(page.locator('[data-go-end]')).toBeVisible();
+});
+
+test('capture Go in three stones says so', async ({ page }) => {
+    await openLevel(page, 19);
+    await expect(page.locator('#go-message')).toContainText('trois pierres');
+});
