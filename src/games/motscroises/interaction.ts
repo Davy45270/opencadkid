@@ -78,13 +78,21 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         const cells = new Map([...grid.querySelectorAll<HTMLButtonElement>('[data-motscroises-cell]')].map(cell => [cell.dataset.motscroisesCell!, cell]));
         let revision = 0, shownEntry: string | null = null, shownKeys = '';
 
+        let extra = 0;
         function fit(): void {
-            // Square cells as large as the board allows: the grid fills the board in width or in height.
+            // Square cells as large as the board allows: the grid fills the board in width or in height. In portrait,
+            // the height a short grid leaves free goes to the picture, the clue of a child who does not read yet.
             const { width, height } = board.getBoundingClientRect();
             const { rows, cols } = session.state?.puzzle ?? initial.puzzle;
-            const gap = 4;
-            const size = Math.floor(Math.min((width - gap * (cols - 1)) / cols, (height - gap * (rows - 1)) / rows));
+            const gap = 4, portrait = innerHeight > innerWidth;
+            const room = height + (portrait ? extra : 0);
+            const size = Math.floor(Math.min((width - gap * (cols - 1)) / cols, (room - gap * (rows - 1)) / rows));
             grid.style.setProperty('--cell', `${Math.max(24, size)}px`);
+            const next = portrait ? Math.min(Math.max(0, room - (size * rows + gap * (rows - 1)) - 8), Math.round(innerHeight * .18)) : 0;
+            if (Math.abs(next - extra) > 2) {
+                extra = next;
+                play.style.setProperty('--mc-extra', `${extra}px`);
+            }
         }
         function paint(state: State): void {
             const active = new Set(activeCells(state)), errors = new Set(state.errorCells.map(key));

@@ -1475,7 +1475,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
     display:flex;flex:1;align-items:center;justify-content:center;gap:10px;min-width:0;
     padding:4px 10px;border:3px solid #7c5cd6;border-radius:20px;background:white;
 }
-.motscroises-picture{width:var(--mc-picture,clamp(56px,15dvh,150px));height:var(--mc-picture,clamp(56px,15dvh,150px));object-fit:contain;flex:none}
+.motscroises-picture{--mc-size:min(calc(var(--mc-picture,clamp(56px,15dvh,150px)) + var(--mc-extra,0px)),calc(100vw - 190px));width:var(--mc-size);height:var(--mc-size);object-fit:contain;flex:none}
 .motscroises-arrow{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:#e7dcff;color:#4b2fa8}
 .motscroises-arrow svg{width:28px;height:28px}
 .motscroises-arrow[data-direction="down"] svg{transform:rotate(90deg)}
