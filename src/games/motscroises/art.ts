@@ -9,6 +9,8 @@ export const owl = (alt: string): string => `<img class="motscroises-owl" src="$
 export const hintPicture = `<img class="motscroises-button-picture" src="${hintUrl}" alt="" width="40" height="40">`;
 export const erasePicture = `<img class="motscroises-button-picture" src="${eraseUrl}" alt="" width="40" height="40">`;
 
+import { shortWordImages } from '../motscourts/art';
+
 // Literal URLs, one per picture: Vite resolves them, and Node (Playwright listing the specs) can still load this module.
 const wordImages: Readonly<Record<string, string>> = {
     'motscroises-mot-arbre.webp': new URL('./motscroises-mot-arbre.webp', import.meta.url).href,
@@ -33,4 +35,4 @@ const wordImages: Readonly<Record<string, string>> = {
     'motscroises-mot-vague.webp': new URL('./motscroises-mot-vague.webp', import.meta.url).href,
     'motscroises-mot-volcan.webp': new URL('./motscroises-mot-volcan.webp', import.meta.url).href,
 };
-export const wordPictureUrl = (image: string | null): string | null => (image && wordImages[image]) ?? null;
+export const wordPictureUrl = (image: string | null): string | null => (image && (wordImages[image] ?? shortWordImages[image])) ?? null;

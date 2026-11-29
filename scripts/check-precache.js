@@ -34,7 +34,8 @@ const webp = readdirSync(new URL('assets/', root)).filter(name => name.endsWith(
 const props = webp.filter(name => name.startsWith('cherche-'));
 const wordSearch = webp.filter(name => name.startsWith('motsmeles-'));
 const crossword = webp.filter(name => name.startsWith('motscroises-'));
-const assets = webp.filter(name => !props.includes(name) && !wordSearch.includes(name) && !crossword.includes(name));
+const shortWords = webp.filter(name => name.startsWith('motscourts-'));
+const assets = webp.filter(name => !props.includes(name) && !wordSearch.includes(name) && !crossword.includes(name) && !shortWords.includes(name));
 assert.equal(wordSearch.filter(name => /^motsmeles-(?:chouette|logo)-/.test(name)).length, 2, 'Expected the word-search owl and logo');
 const wordPictures = wordSearch.filter(name => name.startsWith('motsmeles-mot-'));
 assert.equal(wordPictures.length, 21, 'Expected 21 word illustrations');
@@ -47,9 +48,13 @@ const crosswordPictures = crossword.filter(name => name.startsWith('motscroises-
 assert.equal(crosswordPictures.length, 21, 'Expected 21 crossword word pictures');
 for (const name of crosswordPictures) assert(statSync(new URL(`assets/${name}`, root)).size <= 8 * 1024, `Crossword picture over 8 KiB: ${name}`);
 for (const name of crossword) assert(urls.includes(`assets/${name}`), `Crossword image not precached: ${name}`);
+// The sixteen short words of the first level, shared by the word games, precached once for both.
+assert.equal(shortWords.length, 16, 'Expected 16 short-word pictures');
+for (const name of shortWords) assert(statSync(new URL(`assets/${name}`, root)).size <= 8 * 1024, `Short-word picture over 8 KiB: ${name}`);
+for (const name of shortWords) assert(urls.includes(`assets/${name}`), `Short-word picture not precached: ${name}`);
 assert.equal(assets.length, 7, `Expected six painted scenes and one start sign, found ${assets.length}`);
 assert.equal(assets.filter(name => /^panneau-[\w-]+\.webp$/.test(name)).length, 1, 'Missing the path start sign');
-assert(!urls.some(url => url.endsWith('.webp') && !/^assets\/(?:cherche|motsmeles|motscroises)-/.test(url)), 'Paintings must not be precached');
+assert(!urls.some(url => url.endsWith('.webp') && !/^assets\/(?:cherche|motsmeles|motscroises|motscourts)-/.test(url)), 'Paintings must not be precached');
 for (const name of assets) assert(statSync(new URL(`assets/${name}`, root)).size <= 60_000, `Painting over 60 kB: ${name}`);
 // Hide-and-seek props: twenty small WebP files, all precached so a scene is never empty offline, each within 20 kB.
 assert.equal(props.length, 20, `Expected twenty hide-and-seek props, found ${props.length}`);
