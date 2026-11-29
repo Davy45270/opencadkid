@@ -171,7 +171,7 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
                     // The buttons of the bottom row keep a margin from the screen edges and their words fit inside them.
                     edges: [...play.querySelectorAll('.go-actions button')].filter(el => {
                         const b = el.getBoundingClientRect();
-                        return b.left < 4 || b.right > innerWidth - 4 || el.scrollWidth > el.clientWidth + 1;
+                        return b.left < 8 || b.right > innerWidth - 8 || el.scrollWidth > el.clientWidth + 1;
                     }).map(el => el.className),
                 };
             });
