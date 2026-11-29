@@ -1605,10 +1605,11 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
 .go-header .round svg,.go-levels .round svg{transform:rotate(180deg)}
 .go-hint{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto;min-height:48px;padding:4px 12px;border-color:#d8b77a;background:white;box-shadow:none;font-size:1rem}
 .go-hint svg{width:28px;height:28px}
-.go-guide{grid-area:guide;display:flex;align-items:center;gap:8px;min-height:0;padding:6px 10px;border:2px solid #e2c991;border-radius:22px;background:#fffaf0}
-.go-character{flex:0 1 auto;height:100%;max-width:40%;aspect-ratio:1;min-height:0}
-.go-play[data-kind="atari"] .go-character{max-width:28%}
-.go-message{flex:1;min-width:40%;margin:0;font-size:clamp(1rem,2.6dvh,1.6rem);line-height:1.25}
+.go-guide{grid-area:guide;display:flex;align-items:stretch;gap:8px;min-height:0;overflow:hidden;padding:6px 10px;border:2px solid #e2c991;border-radius:22px;background:#fffaf0}
+.go-character{flex:0 0 auto;align-self:center;height:100%;max-width:46%;aspect-ratio:1;min-height:0}
+.go-play[data-kind="atari"] .go-character{max-width:30%}
+/* The instruction takes the largest size its box allows, set by the fit (--go-text). */
+.go-message{flex:1 1 0;min-width:0;display:flex;align-items:center;margin:0;overflow:hidden;font-size:var(--go-text,1.1rem);line-height:1.2}
 .go-board{grid-area:board;position:relative;justify-self:center;width:var(--go-board);height:var(--go-board);border-radius:14px;background:linear-gradient(135deg,#f1cf8e,#dcae63);box-shadow:inset 0 0 0 3px #b98a43}
 .go-lines{position:absolute;inset:0}
 .go-points{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr))}
@@ -1629,7 +1630,8 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
 .go-actions>*{flex:1 1 0;min-width:0}
 .go-action{display:flex;align-items:center;justify-content:center;gap:8px;min-width:56px;min-height:56px;padding:8px;border-color:#d8b77a;background:white;box-shadow:none}
 .go-action svg{width:32px;height:32px}
-.go-pass{font-size:1.1rem;padding:8px 16px}
+.go-actions>.go-pass{flex:0 0 auto;font-size:1.1rem;padding:8px 14px}
+.go-actions{padding:0 4px}
 .go-actions>.go-captures{flex:2 1 auto;display:flex;align-items:center;justify-content:center}
 .go-action span{font-size:1.1rem}
 .go-count{display:flex;align-items:center;gap:4px;font-size:1.3rem}
@@ -1663,10 +1665,9 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
     .go-board{align-self:center}
     .go-end{grid-row:2 / 4;grid-column:2;flex-direction:column}
     .go-end>svg{height:auto;width:min(40%,200px)}
-    .go-guide{flex-flow:row wrap;justify-content:center;align-content:center}
-    .go-character,.go-play[data-kind="atari"] .go-character{height:auto;max-width:none;width:min(55%,340px)}
-    .go-play[data-kind="atari"] .go-character{width:min(42%,260px)}
-    .go-message{flex:1 1 100%;text-align:center;font-size:clamp(1.2rem,3.4dvh,2rem)}
+    .go-guide{flex-direction:column;align-items:stretch}
+    .go-character,.go-play[data-kind="atari"] .go-character{flex:1 1 0;align-self:stretch;width:auto;height:auto;max-width:none;aspect-ratio:auto;min-height:0}
+    .go-message{flex:0 0 auto;max-height:45%;justify-content:center;text-align:center}
     .go-levels{grid-template:"header header" auto "guide levels" minmax(0,1fr) / minmax(0,1fr) minmax(0,2fr)}
 }
 @keyframes go-pulse{50%{transform:scale(1.15);opacity:.7}}

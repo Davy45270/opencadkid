@@ -86,6 +86,19 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
                 ? Math.min(height, width - 300 - gap)
                 : Math.min(width, height - header - actions - 3 * gap - 72);
             play.style.setProperty('--go-board', `${Math.max(44 * initial.game.boardSize, Math.floor(side))}px`);
+            fitText();
+        }
+        /** The instruction grows to the largest size that its box (and the guide card) still holds, so the card is filled. */
+        function fitText(): void {
+            const guide = play.querySelector<HTMLElement>('.go-guide')!;
+            const fits = (): boolean => message.scrollHeight <= message.clientHeight + 1 && message.scrollWidth <= message.clientWidth + 1 && guide.scrollHeight <= guide.clientHeight + 1;
+            let low = 14, high = 56;
+            while (high - low > 1) {
+                const middle = (low + high) >> 1;
+                play.style.setProperty('--go-text', `${middle}px`);
+                if (fits()) low = middle; else high = middle;
+            }
+            play.style.setProperty('--go-text', `${low}px`);
         }
         function paint(state: LessonState): void {
             const marks = pointMarks(state);
@@ -105,7 +118,7 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
             play.querySelector<HTMLButtonElement>('[data-go-undo]')?.toggleAttribute('disabled', done || state.game.history.length === 0);
             play.querySelector<HTMLButtonElement>('[data-go-pass]')?.toggleAttribute('disabled', done || state.game.currentPlayer !== 'black');
         }
-        function say(text: string): void { message.textContent = text; if (text) speak([text]); }
+        function say(text: string): void { message.textContent = text; fitText(); if (text) speak([text]); }
         /** A wrong try shows the stone a moment, then takes it back: nothing is lost. */
         function shake(id: string, kind: 'essai' | 'interdit'): void {
             const button = points.get(id);
