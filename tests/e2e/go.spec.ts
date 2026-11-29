@@ -207,6 +207,7 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
         await openLevel(page, 1);
         await page.getByRole('button', { name: 'Retour' }).click();
         await expect(page.locator('[data-go-level]')).toHaveCount(20);
+        await page.screenshot({ path: info.outputPath(`go-${width}x${height}-liste.png`) });
         const list = await page.locator('.go-levels').evaluate(screen => {
             const buttons = [...screen.querySelectorAll<HTMLElement>('[data-go-level]')];
             const holder = screen.querySelector<HTMLElement>('.go-level-list')!, box = holder.getBoundingClientRect();
