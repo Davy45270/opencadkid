@@ -152,6 +152,27 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
                         const { width, height } = el.getBoundingClientRect();
                         return width < 44 || height < 44;
                     }).map(el => el.className),
+                    // Inside the guide card: the characters (drawn as large as their box allows, square) and the lines of
+                    // the instruction together span most of the card, so the card has no empty band of its own.
+                    card: (() => {
+                        const guide = play.querySelector('.go-guide')!, style = getComputedStyle(guide), outer = guide.getBoundingClientRect();
+                        const inner = { left: outer.left + parseFloat(style.paddingLeft), right: outer.right - parseFloat(style.paddingRight), top: outer.top + parseFloat(style.paddingTop), bottom: outer.bottom - parseFloat(style.paddingBottom) };
+                        const boxes = [...guide.querySelectorAll('.go-character')].map(el => {
+                            const b = el.getBoundingClientRect(), side = Math.min(b.width, b.height);
+                            return { left: b.left + (b.width - side) / 2, right: b.right - (b.width - side) / 2, top: b.top + (b.height - side) / 2, bottom: b.bottom - (b.height - side) / 2 };
+                        });
+                        const range = document.createRange();
+                        range.selectNodeContents(guide.querySelector('.go-message')!);
+                        boxes.push(range.getBoundingClientRect());
+                        const left = Math.min(...boxes.map(b => b.left)), right = Math.max(...boxes.map(b => b.right));
+                        const top = Math.min(...boxes.map(b => b.top)), bottom = Math.max(...boxes.map(b => b.bottom));
+                        return { width: (right - left) / (inner.right - inner.left), height: (bottom - top) / (inner.bottom - inner.top) };
+                    })(),
+                    // The buttons of the bottom row keep a margin from the screen edges and their words fit inside them.
+                    edges: [...play.querySelectorAll('.go-actions button')].filter(el => {
+                        const b = el.getBoundingClientRect();
+                        return b.left < 4 || b.right > innerWidth - 4 || el.scrollWidth > el.clientWidth + 1;
+                    }).map(el => el.className),
                 };
             });
             await page.screenshot({ path: info.outputPath(`go-${width}x${height}-lecon${level}.png`) });
@@ -163,6 +184,9 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
             else expect(layout.boardHeight).toBeGreaterThanOrEqual(.9);
             // No empty band at least a quarter of the width wide and 8 % of the height tall.
             expect(layout.band).toBe(0);
+            expect(layout.edges).toEqual([]);
+            expect(layout.card.width).toBeGreaterThanOrEqual(.8);
+            expect(layout.card.height).toBeGreaterThanOrEqual(.75);
         }
     });
 }
