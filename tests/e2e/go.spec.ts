@@ -170,7 +170,8 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
                             const svg = el.querySelector('svg')!.getBoundingClientRect();
                             return Math.min(svg.width, svg.height, svg.bottom - inner.top, inner.bottom - svg.top) / (inner.bottom - inner.top);
                         });
-                        return { width: (right - left) / (inner.right - inner.left), height: (bottom - top) / (inner.bottom - inner.top), smallest: Math.min(...characters) };
+                        const pixels = Math.min(...[...guide.querySelectorAll('.go-character svg')].map(el => Math.min(el.getBoundingClientRect().width, el.getBoundingClientRect().height)));
+                        return { width: (right - left) / (inner.right - inner.left), height: (bottom - top) / (inner.bottom - inner.top), smallest: Math.min(...characters), pixels };
                     })(),
                     // The buttons of the bottom row keep a margin from the screen edges and their words fit inside them.
                     edges: [...play.querySelectorAll('.go-actions button')].filter(el => {
@@ -192,6 +193,8 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
             expect(layout.card.width, `lesson ${level}`).toBeGreaterThanOrEqual(.8);
             expect(layout.card.height, `lesson ${level}`).toBeGreaterThanOrEqual(.75);
             expect(layout.card.smallest, `lesson ${level}`).toBeGreaterThanOrEqual(.3);
+            // Pestouille alone in its card is drawn at least as large at 405 × 720 as at 390 × 844 (146 px measured there, 75 px here on 29/11).
+            if (level < 5 && (height === 844 || height === 720)) expect(layout.card.pixels, `lesson ${level}`).toBeGreaterThanOrEqual(140);
         }
     });
 }
