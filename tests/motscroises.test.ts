@@ -216,8 +216,9 @@ describe('generator (spec § 8 and § 18 GEN-01 … GEN-07)', () => {
         expect(grids.length).toBe(2);
         expect(grids.flatMap(p => p.entries.map(e => wordOf(p, e))).sort()).toEqual(['CHAT', 'LIVRE']);
         for (const p of grids) expect(validatePuzzle(p)).toEqual([]);
-        const crossing = puzzlesForList(['CHAT', 'CHIEN', 'LIVRE'], 6, 3);
-        expect(crossing.flatMap(p => p.entries.map(e => wordOf(p, e))).sort()).toEqual(['CHAT', 'CHIEN', 'LIVRE']);
+        // LOUP shares no letter with CHAT nor CHIEN, which cross each other.
+        const crossing = puzzlesForList(['CHAT', 'CHIEN', 'LOUP'], 6, 3);
+        expect(crossing.flatMap(p => p.entries.map(e => wordOf(p, e))).sort()).toEqual(['CHAT', 'CHIEN', 'LOUP']);
         expect(crossing.length).toBe(2);
     });
     it('GEN-06: a grid out of bounds or not connected is rejected', () => {
