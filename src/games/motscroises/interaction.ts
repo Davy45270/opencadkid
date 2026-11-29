@@ -84,7 +84,7 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
             // the height a short grid leaves free goes to the picture, the clue of a child who does not read yet.
             const { width, height } = board.getBoundingClientRect();
             const { rows, cols } = session.state?.puzzle ?? initial.puzzle;
-            const gap = 4, portrait = innerHeight > innerWidth;
+            const gap = 4, portrait = innerHeight > innerWidth && innerHeight > 660; // below 660 px the clue sits beside the header
             const room = height + (portrait ? extra : 0);
             const size = Math.floor(Math.min((width - gap * (cols - 1)) / cols, (room - gap * (rows - 1)) / rows));
             grid.style.setProperty('--cell', `${Math.max(24, size)}px`);
