@@ -23,7 +23,10 @@ for (const url of urls) {
 // ceiling. Raised to 800 kB rather than splitting the code: splitting alone would not shrink the precache (every
 // game would still be precached for offline play), and each game adds about 13 kB, so this leaves room for about
 // twenty more. The check still fails beyond.
-assert(compressed < 800_000, `Precache exceeds 800 kB gzip: ${compressed} bytes`);
+// Raised to 900 kB for the crossword: with only its owl and logo precached the build measured 797,993 bytes, and
+// precaching its 23 other pictures (word pictures, hint, eraser), so that a child offline never meets a word without
+// its picture, measured 891,890 bytes: the measure rounded up to the next 10 kB. WebP pictures do not shrink by gzip.
+assert(compressed < 900_000, `Precache exceeds 900 kB gzip: ${compressed} bytes`);
 // Paintings: six puzzle scenes and the path start sign, hashed WebP files, never precached, each within its 60 kB budget.
 const webp = readdirSync(new URL('assets/', root)).filter(name => name.endsWith('.webp'));
 const props = webp.filter(name => name.startsWith('cherche-'));
