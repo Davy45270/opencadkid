@@ -40,7 +40,7 @@ function independentProblems(p: Puzzle, levelId: number, step: number, language:
     if (p.solution.length !== p.rows || p.solution.some(r => r.length !== p.cols)) out.push('solution shape');
     const count = l.steps ? l.steps[step]! : p.entries.length;
     if (p.entries.length !== count || p.entries.length < (l.steps ? 1 : l.minWords) || p.entries.length > l.maxWords) out.push(`word count ${p.entries.length}`);
-    for (const row of p.solution) for (const x of row) if (x !== null && ([...x].length !== 1 || x !== x.normalize('NFC') || x !== x.toUpperCase() || !/^\p{L}$/u.test(x))) out.push(`letter ${x}`);
+    for (const row of p.solution) for (const x of row) if (x !== null && (Array.from(x).length !== 1 || x !== x.normalize('NFC') || x !== x.toUpperCase() || !/^\p{L}$/u.test(x))) out.push(`letter ${x}`);
     // Every run of two letters or more is a declared entry, and every entry is exactly one run: no lateral contact,
     // no accidental extension, no parallel overlap.
     const declared = new Set(p.entries.map(key)), found = new Set(runs(p).map(key));
@@ -295,9 +295,9 @@ describe('playing (spec § 5, § 9 and § 18 UX-01 … PED-02)', () => {
         expect(second.activeEntryId).not.toBe(first.activeEntryId);
         expect(selectCell(second, x).activeEntryId).toBe(first.activeEntryId);
         // A touch on an inactive cell changes nothing.
-        let empty: Coord | null = null;
-        s.puzzle.solution.forEach((row, r) => row.forEach((v, c) => { if (v === null && !empty) empty = { row: r, col: c }; }));
-        if (empty) expect(selectCell(s, empty)).toBe(s);
+        const empties = s.puzzle.solution.flatMap((row, r) => row.flatMap((v, c) => v === null ? [{ row: r, col: c }] : []));
+        expect(empties.length).toBeGreaterThan(0);
+        expect(selectCell(s, empties[0]!)).toBe(s);
     });
     it('UX-02: typing advances in the active word, a crossing letter is shared, erasing comes back', () => {
         let s = start(3, 21);
