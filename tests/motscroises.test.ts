@@ -325,6 +325,21 @@ describe('playing (spec § 5, § 9 and § 18 UX 01 … PED 02)', () => {
         s = selectEntry(s, other.id);
         expect(s.cells[shared.row]![shared.col]!.value).toBe('Q');
     });
+    it('typing after a touch on a given letter fills the first empty cell of the word, even when the given letter ends it', () => {
+        for (let seed = 0; seed < 200; seed++) {
+            const s = start(1, seed, 'fr', 1);
+            const given = s.puzzle.entries.flatMap(getEntryCells).find(c => s.cells[c.row]![c.col]!.given)!;
+            for (const touched of [selectCell(s, given), selectCell(selectCell(s, given), given)]) {
+                const entry = s.puzzle.entries.find(e => e.id === touched.activeEntryId)!;
+                const firstEmpty = getEntryCells(entry).find(c => !touched.cells[c.row]![c.col]!.locked)!;
+                const typed = applyLetter(touched, solved(s, firstEmpty));
+                expect(typed.events[0], `seed ${seed}`).toEqual({ kind: 'lettre', cell: firstEmpty });
+            }
+        }
+    });
+    it('level 1 shows its lone word across, as it is read', () => {
+        for (let seed = 0; seed < 200; seed++) expect(generatePuzzle(1, seed, 'fr', 0).entries[0]!.direction).toBe('across');
+    });
     it('a full word is checked by itself: found, then locked (UX 03), and the next word is selected', () => {
         let s = start(3, 5);
         const e = s.puzzle.entries[0]!;

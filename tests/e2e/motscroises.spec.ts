@@ -109,7 +109,8 @@ test('the physical keyboard types, erases and moves to the next word; a reload r
     const entry = before.puzzle.entries.find(e => e.id === before.activeEntryId)!;
     const [a, b] = getEntryCells(entry);
     await page.keyboard.press('q');
-    await page.keyboard.press('é');
+    // A French keyboard sends « é » from one key; Playwright has no such key, so the event is sent as the browser would.
+    await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'é', bubbles: true })));
     await expect(cell(page, a!.row, a!.col)).toHaveText('Q');
     await expect(cell(page, b!.row, b!.col)).toHaveText('É');
     await page.keyboard.press('Backspace');
