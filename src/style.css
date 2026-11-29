@@ -1654,13 +1654,15 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
 .go-level-guide{grid-area:guide;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:6px;min-height:0}
 .go-level-guide svg{width:auto;height:100%;max-width:100%;aspect-ratio:1;min-height:0}
 .go-level-guide p{margin:0;padding:8px 16px;border:2px solid #e2c991;border-radius:18px;background:white;font-size:1.125rem}
-/* Twenty lessons: two columns on a phone, rows that stretch to the frame and scroll inside it when the screen is short. */
-.go-level-list{grid-area:levels;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;align-content:stretch;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+/* Twenty lessons: one wide column on a phone, so every name holds on its line whatever the font, two on a wider screen;
+   the rows stretch to the frame and scroll inside it when the screen is short. */
+.go-level-list{grid-area:levels;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;align-content:stretch;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px}
 .go-level-list button{position:relative;display:grid;grid-template:"number name" auto "number size" auto / auto minmax(0,1fr);align-items:center;column-gap:6px;min-height:64px;padding:6px 8px;border-color:#d8b77a;background:white;box-shadow:none;text-align:left}
 .go-level-list .go-resume{grid-column:1 / -1;grid-template:"name" auto "size" auto / minmax(0,1fr);text-align:center}
 .go-level-list .go-level-number{grid-area:number;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#2b2b2b;color:white;font-size:1.1rem}
-.go-level-list strong{grid-area:name;min-width:0;font-size:clamp(14px,3.6vw,22px);line-height:1.15;overflow-wrap:break-word;hyphens:auto}
+.go-level-list strong{grid-area:name;min-width:0;font-size:clamp(16px,4.4vw,22px);line-height:1.15;overflow-wrap:break-word;hyphens:auto}
 .go-level-list span{grid-area:size;font-size:.875rem}
+@media (min-width:480px){.go-level-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .go-level-list .go-star{position:absolute;top:2px;right:8px;color:#8a672c}
 .go-level-list .go-resume{background:#ffd84d;border-color:#8a5a00}
 @media (orientation:portrait){
