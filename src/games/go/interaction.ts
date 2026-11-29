@@ -96,8 +96,17 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
             play.style.setProperty('--go-board', `${Math.max(44 * initial.game.boardSize, Math.floor(side))}px`);
             // A guide card taller than 150 px has room for the characters above the instruction.
             const guideHeight = play.querySelector('.go-guide')!.getBoundingClientRect().height;
-            play.toggleAttribute('data-tall-guide', !landscape && guideHeight > 150);
-            fitText();
+            if (landscape || guideHeight <= 150) { play.removeAttribute('data-tall-guide'); fitText(); }
+            else {
+                // Both dispositions are tried, characters beside or above the instruction: the larger Pestouille wins.
+                const drawn = (tall: boolean): number => {
+                    play.toggleAttribute('data-tall-guide', tall);
+                    fitText();
+                    return Math.min(...[...play.querySelectorAll('.go-character svg')].map(el => { const b = el.getBoundingClientRect(); return Math.min(b.width, b.height); }));
+                };
+                const beside = drawn(false);
+                if (drawn(true) < beside) drawn(false);
+            }
         }
         /** The instruction grows to the largest size that its box (and the guide card) still holds, so the card is filled. */
         function fitText(): void {
