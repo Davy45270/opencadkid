@@ -134,7 +134,7 @@ export function gameView(state: LessonState, locale: Locale): string {
         </div>
         <div class="go-board" role="group" aria-label="${t.board}" style="--n:${n}">${boardLines(n)}<div class="go-points">${points}</div></div>
         <div class="go-actions">
-            <button type="button" class="go-action" data-go-listen aria-label="${t.listen}">${icon('ear')}</button>
+            <button type="button" class="go-action" data-go-listen aria-label="${t.listen}">${icon('ear')}${atari ? '' : `<span>${t.listen}</span>`}</button>
             ${atari ? `<span class="go-captures" data-go-captures>${capturesView(state, locale)}</span>
             <button type="button" class="go-action" data-go-undo aria-label="${t.undo}">${icon('replay')}</button>
             <button type="button" class="go-action go-pass" data-go-pass>${t.pass}</button>` : ''}

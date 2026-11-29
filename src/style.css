@@ -1606,8 +1606,8 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
 .go-hint{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto;min-height:48px;padding:4px 12px;border-color:#d8b77a;background:white;box-shadow:none;font-size:1rem}
 .go-hint svg{width:28px;height:28px}
 .go-guide{grid-area:guide;display:flex;align-items:center;gap:8px;min-height:0;padding:6px 10px;border:2px solid #e2c991;border-radius:22px;background:#fffaf0}
-.go-character{flex:none;height:100%;max-height:220px;aspect-ratio:1;min-height:0}
-.go-message{flex:1;margin:0;font-size:clamp(1rem,2.6dvh,1.6rem);line-height:1.25}
+.go-character{flex:0 1 auto;height:100%;max-height:220px;max-width:30%;aspect-ratio:1;min-height:0}
+.go-message{flex:1;min-width:40%;margin:0;font-size:clamp(1rem,2.6dvh,1.6rem);line-height:1.25}
 .go-board{grid-area:board;position:relative;justify-self:center;width:var(--go-board);height:var(--go-board);border-radius:14px;background:linear-gradient(135deg,#f1cf8e,#dcae63);box-shadow:inset 0 0 0 3px #b98a43}
 .go-lines{position:absolute;inset:0}
 .go-points{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr))}
@@ -1625,10 +1625,12 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
 .go-point[data-try] .go-mark{background:radial-gradient(circle at 35% 30%,#6a6a6a,#111 55%);opacity:.55;animation:go-shake .35s ease 2}
 .go-point[data-try="interdit"] .go-mark::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:#d32f2f;font-size:calc(var(--go-board) / var(--n) * .55);font-weight:800}
 .go-actions{grid-area:actions;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px}
-.go-action{display:flex;align-items:center;justify-content:center;min-width:56px;min-height:56px;padding:8px;border-color:#d8b77a;background:white;box-shadow:none}
+.go-actions>*{flex:1 1 0;min-width:0}
+.go-action{display:flex;align-items:center;justify-content:center;gap:8px;min-width:56px;min-height:56px;padding:8px;border-color:#d8b77a;background:white;box-shadow:none}
 .go-action svg{width:32px;height:32px}
 .go-pass{font-size:1.1rem;padding:8px 16px}
-.go-captures{display:flex;align-items:center}
+.go-captures{display:flex;align-items:center;justify-content:center}
+.go-action span{font-size:1.1rem}
 .go-count{display:flex;align-items:center;gap:6px;font-size:1.4rem}
 .go-count .go-stone{display:inline-block;width:28px;height:28px;border-radius:50%}
 .go-opponent{transform:scaleX(-1);order:3}
@@ -1659,8 +1661,9 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
     .go-board{align-self:center}
     .go-end{grid-row:2 / 4;grid-column:2;flex-direction:column}
     .go-end>svg{height:auto;width:min(40%,200px)}
-    .go-guide{flex-direction:column;justify-content:center}
-    .go-character{height:auto;width:min(45%,220px)}
+    .go-guide{flex-flow:row wrap;justify-content:center;align-content:center}
+    .go-character{height:auto;max-height:none;max-width:none;width:min(45%,300px)}
+    .go-message{flex:1 1 100%;text-align:center;font-size:clamp(1.2rem,3.4dvh,2rem)}
     .go-levels{grid-template:"header header" auto "guide levels" minmax(0,1fr) / minmax(0,1fr) minmax(0,2fr)}
 }
 @keyframes go-pulse{50%{transform:scale(1.15);opacity:.7}}
