@@ -126,14 +126,15 @@ const firstSize = 4;
 const blocked = ['CON', 'CUL', 'PUTE', 'MERDE', 'CONNE', 'PÈTE', 'ZIZI', 'ASS', 'FUCK', 'SHIT', 'DICK'] as const;
 function entries(language: Language) {
     const images = new Map(illustrations.map(([fr, en, id]) => [language === 'fr' ? fr : en, `motsmeles-mot-${id}.webp`]));
-    // The words drawn on the shared sheets bring their picture; the short ones the vocabulary lacks (four letters at
-    // most) join the first level, under « pictures », unless a blocked word hides in them.
+    // The words drawn on the shared sheets bring their picture to the first level (firstLevelImage: the cards of the
+    // larger grids keep their layout); the short ones the vocabulary lacks (four letters at most) join that level,
+    // under « pictures », unless a blocked word hides in them.
     const shared = new Map(pictureWords.map(item => [item[language === 'fr' ? 1 : 2], pictureOf(item[0])]));
     const listed = Object.entries(vocabulary[language]).flatMap(([theme, words]) =>
-        words.split(' ').map(word => ({ id: word.toLowerCase(), word, theme, image: images.get(word) ?? shared.get(word) ?? null })));
+        words.split(' ').map(word => ({ id: word.toLowerCase(), word, theme, image: images.get(word) ?? null, firstLevelImage: shared.get(word) ?? null })));
     const known = new Set(listed.map(entry => entry.word));
     const added = [...shared].filter(([word]) => !known.has(word) && Array.from(word).length <= firstSize && !blocked.some(b => word.includes(b)))
-        .map(([word, image]) => ({ id: word.toLowerCase(), word, theme: 'pictures', image: image as string | null }));
+        .map(([word, image]) => ({ id: word.toLowerCase(), word, theme: 'pictures', image: image as string | null, firstLevelImage: null as string | null }));
     return [...listed, ...added];
 }
 export const dictionary = entries('fr');

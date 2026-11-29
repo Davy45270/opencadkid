@@ -44,7 +44,8 @@ export function levelView(records: Records, locale: Locale): string {
 
 export function gameView(state: State, locale: Locale): string {
     const t = labels[locale], { grid } = state;
-    const images = new Map(dictionaryOf(locale).map(({ word, image }) => [word, image]));
+    // The pictures of the shared sheets show on the first level (4 × 4) only.
+    const images = new Map(dictionaryOf(locale).map(({ word, image, firstLevelImage }) => [word, image ?? (grid.size === 4 ? firstLevelImage : null)]));
     const large = grid.size > 6;
     const actions = `<div class="motsmeles-actions"${state.finished ? '' : ' hidden'}>
         <button type="button" data-motsmeles-again>${t.again}</button>
