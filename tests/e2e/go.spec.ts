@@ -189,9 +189,9 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
             // No empty band at least a quarter of the width wide and 8 % of the height tall.
             expect(layout.band).toBe(0);
             expect(layout.edges).toEqual([]);
-            expect(layout.card.width).toBeGreaterThanOrEqual(.8);
-            expect(layout.card.height).toBeGreaterThanOrEqual(.75);
-            expect(layout.card.smallest).toBeGreaterThanOrEqual(.3);
+            expect(layout.card.width, `lesson ${level}`).toBeGreaterThanOrEqual(.8);
+            expect(layout.card.height, `lesson ${level}`).toBeGreaterThanOrEqual(.75);
+            expect(layout.card.smallest, `lesson ${level}`).toBeGreaterThanOrEqual(.3);
         }
     });
 }

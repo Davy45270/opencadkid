@@ -86,7 +86,7 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
                 ? Math.min(height, width - 300 - gap)
                 : Math.min(width, height - header - actions - 3 * gap - 72);
             play.style.setProperty('--go-board', `${Math.max(44 * initial.game.boardSize, Math.floor(side))}px`);
-            // A guide card taller than 150 px has room for the two characters above the instruction (capture Go).
+            // A guide card taller than 150 px has room for the characters above the instruction.
             const guideHeight = play.querySelector('.go-guide')!.getBoundingClientRect().height;
             play.toggleAttribute('data-tall-guide', !landscape && guideHeight > 150);
             fitText();
@@ -205,6 +205,8 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         const observer = new ResizeObserver(fit);
         observer.observe(play);
         fit();
+        // A font that arrives after the first fit changes the line breaks: the instruction is sized again.
+        void document.fonts.ready.then(() => { if (play.isConnected) fitText(); });
         paint(initial);
         if (initial.status === 'playing' && exercise.kind === 'atari' && initial.game.currentPlayer === 'white') timer = setTimeout(() => apply(respond(session.state!)), PANDA_DELAY);
         disposeBoard = () => {

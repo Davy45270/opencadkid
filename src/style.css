@@ -1661,13 +1661,14 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
 .go-level-list .go-star{position:absolute;top:2px;right:8px;color:#8a672c}
 .go-level-list .go-resume{background:#ffd84d;border-color:#8a5a00}
 @media (orientation:portrait){
-    /* A tall guide card in capture Go: Pestouille and the panda side by side above the instruction, both large. */
+    /* A tall guide card: Pestouille (and the panda in capture Go) above the instruction, large whatever the font. */
     /* Grid: the instruction takes the height it needs (half the card at most, set by the fit), the characters the rest. */
-    .go-play[data-kind="atari"][data-tall-guide] .go-guide{display:grid;grid-template:minmax(0,1fr) auto / minmax(0,1fr) minmax(0,1fr);gap:4px}
-    .go-play[data-kind="atari"][data-tall-guide] .go-character{grid-area:1 / 1;width:100%;height:100%;max-width:none;aspect-ratio:auto;align-self:stretch;display:flex;justify-content:center}
+    .go-play[data-tall-guide] .go-guide{display:grid;grid-template:minmax(0,1fr) auto / minmax(0,1fr);gap:4px}
+    .go-play[data-kind="atari"][data-tall-guide] .go-guide{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .go-play[data-tall-guide] .go-character{grid-area:1 / 1;width:100%;height:100%;max-width:none;aspect-ratio:auto;align-self:stretch;display:flex;justify-content:center}
     .go-play[data-kind="atari"][data-tall-guide] .go-opponent{grid-area:1 / 2}
-    .go-play[data-kind="atari"][data-tall-guide] .go-character>svg{height:100%;width:auto;max-width:100%}
-    .go-play[data-kind="atari"][data-tall-guide] .go-message{grid-area:2 / 1 / 3 / 3;justify-content:center;text-align:center}
+    .go-play[data-tall-guide] .go-character>svg{height:100%;width:auto;max-width:100%}
+    .go-play[data-tall-guide] .go-message{grid-area:2 / 1 / 3 / -1;justify-content:center;text-align:center}
 }
 @media (orientation:landscape){
     .go-play{grid-template:"board header" auto "board guide" minmax(0,1fr) "board actions" auto / var(--go-board) minmax(280px,1fr)}
