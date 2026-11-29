@@ -249,8 +249,12 @@ export type Exercise =
     | { kind: 'place'; size: BoardSize; target: Position; black: Position[]; white: Position[] }
     | { kind: 'liberties'; size: BoardSize; focus: Position; black: Position[]; white: Position[] }
     | { kind: 'capture'; size: BoardSize; player: Color; black: Position[]; white: Position[]; targets: Position[]; solutions: Position[] }
-    | { kind: 'atari'; size: BoardSize; goal: number };
-export interface Level { id: number; kind: Exercise['kind']; name: { fr: string; en: string }; exercises: Exercise[] }
+    | { kind: 'atari'; size: BoardSize; goal: number }
+    /** Black plays one move that puts the focus stones in atari, saves the focus stone, joins the two focus stones,
+     * or cuts the two white focus stones apart for good. The solutions are checked against the goal by a test. */
+    | { kind: 'goal'; goal: Goal; size: BoardSize; black: Position[]; white: Position[]; focus: Position[]; solutions: Position[] };
+export type Goal = 'atari' | 'escape' | 'connect' | 'cut';
+export interface Level { id: number; kind: Exercise['kind'] | 'review'; name: { fr: string; en: string }; exercises: Exercise[] }
 
 const at = (list: [number, number][]): Position[] => list.map(([x, y]) => ({ x, y }));
 export const levels: readonly Level[] = [
@@ -263,11 +267,70 @@ export const levels: readonly Level[] = [
         ],
     },
     {
+        id: 6, kind: 'place', name: { fr: 'Les bords et les coins', en: 'Edges and corners' }, exercises: [
+            { kind: 'place', size: 5, target: { x: 0, y: 2 }, black: [], white: [] },
+            { kind: 'place', size: 5, target: { x: 4, y: 0 }, black: [], white: [] },
+            { kind: 'place', size: 5, target: { x: 2, y: 4 }, black: [], white: [] },
+            { kind: 'place', size: 5, target: { x: 0, y: 4 }, black: [], white: [] },
+        ],
+    },
+    {
+        id: 7, kind: 'place', name: { fr: 'Jouer entre les pierres', en: 'Play among the stones' }, exercises: [
+            { kind: 'place', size: 5, target: { x: 2, y: 2 }, black: at([[1, 1]]), white: at([[3, 3]]) },
+            { kind: 'place', size: 5, target: { x: 2, y: 2 }, black: at([[2, 1], [1, 2]]), white: at([[3, 2]]) },
+            { kind: 'place', size: 5, target: { x: 4, y: 4 }, black: at([[3, 4]]), white: at([[4, 3]]) },
+        ],
+    },
+    {
         id: 2, kind: 'liberties', name: { fr: 'Les libertés', en: 'Liberties' }, exercises: [
             { kind: 'liberties', size: 5, focus: { x: 2, y: 2 }, black: at([[2, 2]]), white: [] },
             { kind: 'liberties', size: 5, focus: { x: 2, y: 0 }, black: at([[2, 0]]), white: [] },
             { kind: 'liberties', size: 5, focus: { x: 0, y: 0 }, black: at([[0, 0]]), white: [] },
             { kind: 'liberties', size: 5, focus: { x: 1, y: 2 }, black: at([[1, 2], [2, 2]]), white: [] },
+        ],
+    },
+    {
+        id: 8, kind: 'liberties', name: { fr: 'Libertés au bord et au coin', en: 'Liberties on the edge and in the corner' }, exercises: [
+            { kind: 'liberties', size: 5, focus: { x: 0, y: 2 }, black: at([[0, 2]]), white: [] },
+            { kind: 'liberties', size: 5, focus: { x: 4, y: 4 }, black: at([[4, 4]]), white: [] },
+            { kind: 'liberties', size: 5, focus: { x: 2, y: 2 }, black: at([[2, 2]]), white: at([[2, 1]]) },
+            { kind: 'liberties', size: 5, focus: { x: 0, y: 0 }, black: at([[0, 0]]), white: at([[1, 0]]) },
+        ],
+    },
+    {
+        id: 9, kind: 'liberties', name: { fr: 'Les libertés d’un groupe', en: 'The liberties of a group' }, exercises: [
+            { kind: 'liberties', size: 5, focus: { x: 1, y: 1 }, black: at([[1, 1], [2, 1]]), white: [] },
+            { kind: 'liberties', size: 5, focus: { x: 0, y: 0 }, black: at([[0, 0], [0, 1], [0, 2]]), white: [] },
+            { kind: 'liberties', size: 5, focus: { x: 2, y: 2 }, black: at([[2, 2], [2, 3], [3, 3]]), white: at([[1, 2]]) },
+        ],
+    },
+    {
+        id: 10, kind: 'liberties', name: { fr: 'Les diagonales ne relient pas', en: 'Diagonals do not connect' }, exercises: [
+            { kind: 'liberties', size: 5, focus: { x: 2, y: 2 }, black: at([[2, 2], [1, 1], [3, 3]]), white: [] },
+            { kind: 'liberties', size: 5, focus: { x: 1, y: 1 }, black: at([[1, 1], [2, 2]]), white: [] },
+            { kind: 'liberties', size: 5, focus: { x: 0, y: 0 }, black: at([[0, 0], [1, 1]]), white: at([[0, 1]]) },
+        ],
+    },
+    {
+        id: 11, kind: 'goal', name: { fr: 'Mettre en atari', en: 'Put in atari' }, exercises: [
+            { kind: 'goal', goal: 'atari', size: 5, black: at([[1, 2], [2, 1]]), white: at([[2, 2]]), focus: at([[2, 2]]), solutions: at([[3, 2], [2, 3]]) },
+            { kind: 'goal', goal: 'atari', size: 5, black: at([[1, 0]]), white: at([[2, 0]]), focus: at([[2, 0]]), solutions: at([[3, 0], [2, 1]]) },
+            { kind: 'goal', goal: 'atari', size: 5, black: [], white: at([[0, 0]]), focus: at([[0, 0]]), solutions: at([[1, 0], [0, 1]]) },
+            { kind: 'goal', goal: 'atari', size: 5, black: at([[1, 2], [2, 1], [3, 1], [4, 2]]), white: at([[2, 2], [3, 2]]), focus: at([[2, 2]]), solutions: at([[2, 3], [3, 3]]) },
+        ],
+    },
+    {
+        id: 12, kind: 'goal', name: { fr: 'Sauver sa pierre', en: 'Save your stone' }, exercises: [
+            { kind: 'goal', goal: 'escape', size: 5, black: at([[2, 2]]), white: at([[1, 2], [2, 1], [3, 2]]), focus: at([[2, 2]]), solutions: at([[2, 3]]) },
+            { kind: 'goal', goal: 'escape', size: 5, black: at([[2, 0]]), white: at([[1, 0], [3, 0]]), focus: at([[2, 0]]), solutions: at([[2, 1]]) },
+            { kind: 'goal', goal: 'escape', size: 5, black: at([[4, 2]]), white: at([[4, 1], [3, 2]]), focus: at([[4, 2]]), solutions: at([[4, 3]]) },
+        ],
+    },
+    {
+        id: 18, kind: 'goal', name: { fr: 'Se relier pour se sauver', en: 'Connect to escape' }, exercises: [
+            { kind: 'goal', goal: 'escape', size: 5, black: at([[2, 2], [2, 4]]), white: at([[1, 2], [2, 1], [3, 2]]), focus: at([[2, 2]]), solutions: at([[2, 3]]) },
+            { kind: 'goal', goal: 'escape', size: 5, black: at([[2, 0], [2, 2]]), white: at([[1, 0], [3, 0]]), focus: at([[2, 0]]), solutions: at([[2, 1]]) },
+            { kind: 'goal', goal: 'escape', size: 5, black: at([[0, 2], [1, 3]]), white: at([[0, 1], [1, 2]]), focus: at([[0, 2]]), solutions: at([[0, 3]]) },
         ],
     },
     {
@@ -288,7 +351,51 @@ export const levels: readonly Level[] = [
             { kind: 'capture', size: 5, player: 'black', black: at([[0, 4], [4, 4], [1, 3], [2, 3]]), white: at([[1, 4], [2, 4], [3, 4]]), targets: at([[1, 4], [2, 4], [3, 4]]), solutions: at([[3, 3]]) },
         ],
     },
+    {
+        id: 13, kind: 'capture', name: { fr: 'Capturer au bord', en: 'Capture on the edge' }, exercises: [
+            { kind: 'capture', size: 5, player: 'black', black: at([[1, 4], [3, 4]]), white: at([[2, 4]]), targets: at([[2, 4]]), solutions: at([[2, 3]]) },
+            { kind: 'capture', size: 5, player: 'black', black: at([[4, 1], [3, 2]]), white: at([[4, 2]]), targets: at([[4, 2]]), solutions: at([[4, 3]]) },
+            { kind: 'capture', size: 5, player: 'black', black: at([[0, 0], [3, 0], [1, 1]]), white: at([[1, 0], [2, 0]]), targets: at([[1, 0], [2, 0]]), solutions: at([[2, 1]]) },
+        ],
+    },
+    {
+        id: 14, kind: 'capture', name: { fr: 'Capturer dans le coin', en: 'Capture in the corner' }, exercises: [
+            { kind: 'capture', size: 5, player: 'black', black: at([[3, 4]]), white: at([[4, 4]]), targets: at([[4, 4]]), solutions: at([[4, 3]]) },
+            { kind: 'capture', size: 5, player: 'black', black: at([[0, 3]]), white: at([[0, 4]]), targets: at([[0, 4]]), solutions: at([[1, 4]]) },
+            { kind: 'capture', size: 5, player: 'black', black: at([[3, 0], [3, 1]]), white: at([[4, 0], [4, 1]]), targets: at([[4, 0], [4, 1]]), solutions: at([[4, 2]]) },
+        ],
+    },
+    {
+        id: 15, kind: 'capture', name: { fr: 'Deux pierres d’un coup', en: 'Two stones at once' }, exercises: [
+            { kind: 'capture', size: 5, player: 'black', black: at([[0, 2], [1, 1], [1, 3], [3, 1], [3, 3], [4, 2]]), white: at([[1, 2], [3, 2]]), targets: at([[1, 2], [3, 2]]), solutions: at([[2, 2]]) },
+            { kind: 'capture', size: 5, player: 'black', black: at([[0, 0], [1, 1], [3, 1], [4, 0]]), white: at([[1, 0], [3, 0]]), targets: at([[1, 0], [3, 0]]), solutions: at([[2, 0]]) },
+            { kind: 'capture', size: 5, player: 'black', black: at([[3, 1], [2, 0], [0, 2], [1, 3], [2, 2]]), white: at([[2, 1], [1, 2]]), targets: at([[2, 1], [1, 2]]), solutions: at([[1, 1]]) },
+        ],
+    },
+    {
+        id: 16, kind: 'goal', name: { fr: 'Relier ses pierres', en: 'Connect your stones' }, exercises: [
+            { kind: 'goal', goal: 'connect', size: 5, black: at([[1, 2], [3, 2]]), white: [], focus: at([[1, 2], [3, 2]]), solutions: at([[2, 2]]) },
+            { kind: 'goal', goal: 'connect', size: 5, black: at([[1, 1], [2, 2]]), white: [], focus: at([[1, 1], [2, 2]]), solutions: at([[2, 1], [1, 2]]) },
+            { kind: 'goal', goal: 'connect', size: 5, black: at([[2, 1], [2, 3]]), white: at([[1, 2], [3, 2]]), focus: at([[2, 1], [2, 3]]), solutions: at([[2, 2]]) },
+        ],
+    },
+    {
+        id: 17, kind: 'goal', name: { fr: 'Couper', en: 'Cut' }, exercises: [
+            { kind: 'goal', goal: 'cut', size: 5, black: [], white: at([[1, 2], [3, 2]]), focus: at([[1, 2], [3, 2]]), solutions: at([[2, 2]]) },
+            { kind: 'goal', goal: 'cut', size: 5, black: at([[2, 1]]), white: at([[1, 1], [2, 2]]), focus: at([[1, 1], [2, 2]]), solutions: at([[1, 2]]) },
+            { kind: 'goal', goal: 'cut', size: 5, black: at([[2, 1]]), white: at([[1, 0], [3, 0]]), focus: at([[1, 0], [3, 0]]), solutions: at([[2, 0]]) },
+        ],
+    },
     { id: 5, kind: 'atari', name: { fr: 'Atari Go avec le panda', en: 'Capture Go with the panda' }, exercises: [{ kind: 'atari', size: 5, goal: 1 }] },
+    { id: 19, kind: 'atari', name: { fr: 'Atari Go en trois pierres', en: 'Capture Go to three stones' }, exercises: [{ kind: 'atari', size: 5, goal: 3 }] },
+    {
+        id: 20, kind: 'review', name: { fr: 'Révision', en: 'Review' }, exercises: [
+            { kind: 'liberties', size: 5, focus: { x: 2, y: 2 }, black: at([[2, 2], [2, 3]]), white: at([[1, 2]]) },
+            { kind: 'goal', goal: 'atari', size: 5, black: at([[1, 4]]), white: at([[2, 4]]), focus: at([[2, 4]]), solutions: at([[3, 4], [2, 3]]) },
+            { kind: 'capture', size: 5, player: 'black', black: at([[0, 1], [1, 0], [2, 1]]), white: at([[1, 1]]), targets: at([[1, 1]]), solutions: at([[1, 2]]) },
+            { kind: 'goal', goal: 'connect', size: 5, black: at([[0, 1], [1, 2]]), white: [], focus: at([[0, 1], [1, 2]]), solutions: at([[0, 2], [1, 1]]) },
+        ],
+    },
 ];
 export function levelOf(id: number): Level {
     const level = levels.find(l => l.id === id);
@@ -351,6 +458,11 @@ export function touch(state: LessonState, q: Position): LessonResult {
     if (state.game.currentPlayer !== player) return { state, events: [] };
     const r = applyMove(state.game, { type: 'place', player, position: q });
     if (!r.ok) return { state, events: [{ kind: 'interdit', at: q, reason: r.error }] };
+    if (exercise.kind === 'goal') {
+        if (!reaches(exercise, r.state, q)) return { state, events: [{ kind: 'essai', at: q }] };
+        const events: LessonEvent[] = r.captured.length ? [{ kind: 'capture', stones: r.captured }, { kind: 'reussi' }] : [{ kind: 'pose', at: q }, { kind: 'reussi' }];
+        return { state: { ...state, game: r.state, status: 'success', last: q }, events };
+    }
     if (exercise.kind === 'capture') {
         // The objective decides, not a list of answers: every move that takes all the target stones succeeds.
         const all = exercise.targets.every(t => r.captured.some(c => same(c, t)));
@@ -360,6 +472,22 @@ export function touch(state: LessonState, q: Position): LessonResult {
     const events: LessonEvent[] = r.captured.length ? [{ kind: 'capture', stones: r.captured }] : [{ kind: 'pose', at: q }];
     const won = r.state.status === 'finished' && r.state.winner === player;
     return { state: { ...state, game: r.state, last: q, hint: 0, status: won ? 'success' : 'playing' }, events: won ? [...events, { kind: 'reussi' }] : events };
+}
+
+/** Whether black's move `q`, leading to `after`, reaches the goal of the exercise: the goal decides, never a list. */
+export function reaches(exercise: Extract<Exercise, { kind: 'goal' }>, after: GameState, q: Position): boolean {
+    const groups = exercise.focus.map(f => getGroup(after, f));
+    if (exercise.goal === 'atari') return groups.every(g => g !== null && g.color === 'white' && g.liberties.length === 1);
+    if (exercise.goal === 'escape') return groups[0] !== null && groups[0]!.color === 'black' && groups[0]!.liberties.length >= 2;
+    if (exercise.goal === 'connect') return groups.every(g => g !== null && g.stones.some(s => same(s, exercise.focus[0]!)) && g.stones.some(s => same(s, exercise.focus[1]!)));
+    // Cut: whatever white answers, its two stones stay apart and the cutting stone stays on the board.
+    const [a, b] = exercise.focus as [Position, Position];
+    return getLegalMoves(after).every(reply => {
+        const r = applyMove(after, { type: 'place', player: 'white', position: reply });
+        if (!r.ok) return true;
+        const g = getGroup(r.state, a);
+        return r.state.board[q.y]![q.x] === 'black' && !(g?.stones.some(s => same(s, b)) ?? false);
+    });
 }
 
 /** The panda's answer in Atari Go, seeded by the lesson and the move number, so a replay gives the same game. */
@@ -395,6 +523,7 @@ export function hintTargets(state: LessonState): { stones: Position[]; points: P
     if (exercise.kind === 'place') points = [exercise.target];
     if (exercise.kind === 'liberties') { stones = getGroup(state.game, exercise.focus)!.stones; points = getGroup(state.game, exercise.focus)!.liberties.filter(l => !state.found.some(f => same(f, l))); }
     if (exercise.kind === 'capture') { stones = exercise.targets; points = exercise.solutions; }
+    if (exercise.kind === 'goal') { stones = exercise.focus; points = exercise.solutions; }
     if (exercise.kind === 'atari') {
         const take = getLegalMoves(state.game).filter(q => { const r = applyMove(state.game, { type: 'place', player: 'black', position: q }); return r.ok && r.captured.length > 0; });
         points = take;
