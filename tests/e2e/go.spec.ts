@@ -201,7 +201,7 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
 }
 
 for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] as const) {
-    test(`the twenty Go lessons are all on the list at ${width} × ${height}, each readable and large enough to touch`, async ({ page }, info) => {
+    test(`the twenty Go lessons are on the list at ${width} × ${height}, each reachable, readable and large enough to touch`, async ({ page }, info) => {
         test.skip(info.project.name !== (width > height ? 'desktop' : 'mobile'), 'Use the matching viewport project.');
         await page.setViewportSize({ width, height });
         await openLevel(page, 1);
@@ -209,21 +209,26 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
         await expect(page.locator('[data-go-level]')).toHaveCount(20);
         const list = await page.locator('.go-levels').evaluate(screen => {
             const buttons = [...screen.querySelectorAll<HTMLElement>('[data-go-level]')];
-            const boxes = buttons.map(b => b.getBoundingClientRect());
+            const holder = screen.querySelector<HTMLElement>('.go-level-list')!, box = holder.getBoundingClientRect();
+            const reached = buttons.map(b => { b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return r.top >= box.top - 1 && r.bottom <= box.bottom + 1; });
+            holder.scrollTop = 0;
             return {
-                scroll: document.scrollingElement!.scrollHeight - innerHeight,
-                outside: boxes.filter(b => b.top < 0 || b.bottom > innerHeight + 1 || b.left < 0 || b.right > innerWidth + 1).length,
-                small: boxes.filter(b => b.width < 44 || b.height < 44).length,
+                // The screen itself never scrolls; a long list scrolls inside its own frame.
+                scroll: document.documentElement.scrollHeight - innerHeight,
+                unreachable: reached.filter(r => !r).length,
+                small: buttons.map(b => b.getBoundingClientRect()).filter(b => b.width < 44 || b.height < 44).length,
                 clipped: buttons.filter(b => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1).map(b => b.textContent.trim()),
-                // The list reaches the bottom of the screen: no empty band under it.
-                below: innerHeight - Math.max(...boxes.map(b => b.bottom)),
+                // The list frame reaches the bottom and the sides of the screen: no empty band around it.
+                below: innerHeight - box.bottom,
+                width: box.width / innerWidth,
             };
         });
         expect(list.scroll).toBeLessThanOrEqual(0);
-        expect(list.outside).toBe(0);
+        expect(list.unreachable).toBe(0);
         expect(list.small).toBe(0);
         expect(list.clipped).toEqual([]);
         expect(list.below).toBeLessThanOrEqual(32);
+        if (width < height) expect(list.width).toBeGreaterThanOrEqual(.9);
     });
 }
 
