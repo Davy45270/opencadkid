@@ -214,7 +214,7 @@ for (const [width, height] of [[360, 569], [390, 844], [405, 720], [1280, 800]] 
                 scroll: document.scrollingElement!.scrollHeight - innerHeight,
                 outside: boxes.filter(b => b.top < 0 || b.bottom > innerHeight + 1 || b.left < 0 || b.right > innerWidth + 1).length,
                 small: boxes.filter(b => b.width < 44 || b.height < 44).length,
-                clipped: buttons.filter(b => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1).map(b => b.textContent!.trim()),
+                clipped: buttons.filter(b => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1).map(b => b.textContent.trim()),
                 // The list reaches the bottom of the screen: no empty band under it.
                 below: innerHeight - Math.max(...boxes.map(b => b.bottom)),
             };
