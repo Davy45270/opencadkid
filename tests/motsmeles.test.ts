@@ -96,13 +96,26 @@ describe('dictionary (§ 5, § 13)', () => {
             COURONNE: 'couronne', PIÈCE: 'piece', TRÉSOR: 'tresor', LOUPE: 'loupe', CRAYON: 'crayon', AMPOULE: 'ampoule',
             PLAGE: 'plage', ÉTOILE: 'etoile' };
         const pictured = dictionary.filter(e => e.image !== null);
-        expect(Object.fromEntries(pictured.map(e => [e.word, e.image]))).toEqual(
+        const own = pictured.filter(e => e.image!.startsWith('motsmeles-mot-'));
+        expect(Object.fromEntries(own.map(e => [e.word, e.image]))).toEqual(
             Object.fromEntries(Object.entries(sheet).map(([w, id]) => [w, `motsmeles-mot-${id}.webp`])));
-        for (const e of pictured) {
+        for (const e of own) {
             const file = `src/games/motsmeles/${e.image}`;
             expect(existsSync(file), file).toBe(true);
             expect(statSync(file).size, file).toBeLessThanOrEqual(8 * 1024);
         }
+        // The words drawn on the shared sheets (short words, atlas) bring their picture, kept in src/games/motscourts/.
+        const shared = pictured.filter(e => e.image!.startsWith('motscourts-'));
+        expect(shared.length).toBeGreaterThanOrEqual(120);
+        for (const e of shared) {
+            const file = `src/games/motscourts/${e.image}`;
+            expect(existsSync(file), file).toBe(true);
+            expect(statSync(file).size, file).toBeLessThanOrEqual(40 * 1024);
+        }
+        // The first level (4 × 4) gets the short words with their pictures.
+        const first = pictured.filter(e => [...e.word].length <= 4).map(e => e.word);
+        for (const w of ['LIT', 'BUS', 'NID', 'ROI', 'OURS', 'LUNE', 'VÉLO', 'BOL', 'ÂNE', 'CLÉ', 'OIE', 'RAT', 'LOUP', 'SAC', 'PIED', 'COQ'])
+            expect(first, w).toContain(w);
         // Words the spec names in its universes (§ 5) are in the dictionary, pictured or not.
         for (const w of ['CHAT', 'CHIEN', 'LAPIN', 'LION', 'GIRAFE', 'BALEINE', 'CRABE', 'FOSSILE', 'DIPLODOCUS', 'LUNE', 'MARS', 'ÉTOILE',
             'ARBRE', 'FEUILLE', 'ROSE', 'GRAINE', 'POMME', 'POIRE', 'CAROTTE', 'CHOU', 'FARINE', 'SUCRE', 'LIT', 'TABLE', 'LIVRE', 'GOMME',

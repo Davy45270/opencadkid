@@ -144,6 +144,13 @@ describe('dictionary (spec § 7)', () => {
         expect(short('en').map(w => w.word)).toEqual(expect.arrayContaining(['BED', 'BUS', 'NEST', 'KING', 'BEAR', 'MOON', 'LION', 'BIKE',
             'BOWL', 'KEY', 'RAT', 'WOLF', 'BAG', 'FOOT']));
     });
+    it('every word drawn on the shared sheets is in the dictionary, with its picture: 16 short words and 117 of the atlas', () => {
+        for (const language of ['fr', 'en'] as const) {
+            const shared = dictionaryOf(language).filter(w => w.image.startsWith('motscourts-'));
+            expect(shared.length, language).toBe(133);
+        }
+        expect(dictionaryOf('fr').map(w => w.word)).toEqual(expect.arrayContaining(['COQ', 'VACHE', 'ŒUF', 'TÊTE', 'PIZZA', 'TRACTEUR']));
+    });
     it('FR 01: É, Ç, Œ and decomposed Unicode count one cell each', () => {
         expect(graphemes('FUSÉE')).toEqual(['F', 'U', 'S', 'É', 'E']);
         expect(graphemes('FUSÉE')).toEqual(['F', 'U', 'S', 'É', 'E']);
@@ -455,8 +462,10 @@ describe('playing (spec § 5, § 9 and § 18 UX 01 … PED 02)', () => {
             for (const letter of needed) expect(keys).toContain(letter);
             // Four rows of seven keys with the eraser: the grid keeps its room on a 360 × 569 phone.
             expect(keys.length).toBeLessThanOrEqual(27);
-            // The short words drawn for the first level stay on the levels that offer their letters.
-            expect(wordsOfLevel(3, language).some(w => w.image.startsWith('motscourts-'))).toBe(false);
+            // The alphabet keyboard has A to Z and É: a word with another accent (ÂNE, ZÈBRE, ÎLE) stays on the levels
+            // that offer its letters; the pictured words of the shared sheets that fit play on level 3 too.
+            for (const w of wordsOfLevel(3, language)) expect(graphemes(w.word).every(l => /^[A-ZÉ]$/u.test(l)), w.word).toBe(true);
+            expect(wordsOfLevel(3, language).filter(w => w.image.startsWith('motscourts-')).length).toBeGreaterThanOrEqual(40);
             expect(wordsOfLevel(1, language).some(w => w.image.startsWith('motscourts-'))).toBe(true);
         }
     });
