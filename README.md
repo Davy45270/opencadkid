@@ -8,9 +8,11 @@ Play online, without installation, offline once opened.
 
 Gentle educational games for children aged **4–8**, designed for fingers and phones. Boubou the panda, CaliRoux the red panda, Pestouille the dragon, Tutu the monkey and Lumi the unicorn guide each discovery. All artwork is generated in SVG from code.
 
-**38 games available: Boubou’s baskets, Lumi’s cards, CaliRoux’s shapes, Tutu’s sounds, Pestouille’s puzzle, Pestouille’s path, Lumi’s patterns, CaliRoux’s tidy-up, Tutu’s drums, Boubou’s snack, Tutu’s hiding places, Lumi’s walk, Boubou’s bubbles, Lumi’s sweets, Lumi’s crossing, Boubou’s boxes, Lumi’s caterpillar, Boubou’s necklace, Lumi’s bricks, Boubou’s rocket, Lumi’s nuggets, Boubou’s garden, Lumi’s cubes, Lumi’s clouds, Boubou’s trip, Tutu’s surprises, CaliRoux’s water balloons, Pestouille’s kart, Boubou’s robot, Tutu’s moles, Lumi’s eggs, Pestouille’s screws, CaliRoux’s grid, CaliRoux’s buses, Word mystery (ages 5–11), The owl’s crosswords (ages 5–7), The magic dictation (6 and up) and Boubou’s studio.**
+**39 games available: Boubou’s baskets, Lumi’s cards, CaliRoux’s shapes, Tutu’s sounds, Pestouille’s puzzle, Pestouille’s path, Lumi’s patterns, CaliRoux’s tidy-up, Tutu’s drums, Boubou’s snack, Tutu’s hiding places, Lumi’s walk, Boubou’s bubbles, Lumi’s sweets, Lumi’s crossing, Boubou’s boxes, Lumi’s caterpillar, Boubou’s necklace, Lumi’s bricks, Boubou’s rocket, Lumi’s nuggets, Boubou’s garden, Lumi’s cubes, Lumi’s clouds, Boubou’s trip, Tutu’s surprises, CaliRoux’s water balloons, Pestouille’s kart, Boubou’s robot, Tutu’s moles, Lumi’s eggs, Pestouille’s screws, CaliRoux’s grid, CaliRoux’s buses, Word mystery (ages 5–11), The owl’s crosswords (ages 5–7), Little Go master, The magic dictation (6 and up) and Boubou’s studio.**
 
 In Word mystery, an owl guides children through seven levels, from a 4×4 grid to a 15×15 grid. Trace a word with a finger, tap its two ends or use the keyboard. The cards can be heard aloud, 21 words have illustrations, and a hint highlights the first letter of an unfound word.
+
+In Little Go master, Pestouille teaches the first steps of Go on a small board: put a stone on a crossing, find its liberties, capture a stone then a group, then play capture Go against a gentle panda.
 
 In The owl’s crosswords, a picture gives each word of a small crossword: the child writes its name with the offered letters, then with the whole alphabet, over three levels. A crossing letter is shared by both words, and a hint fills one letter.
 

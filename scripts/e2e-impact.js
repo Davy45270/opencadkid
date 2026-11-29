@@ -65,6 +65,7 @@ export const GAME_SPECS = {
     'autobus': ['autobus'],
     'motsmeles': ['motsmeles'],
     'motscroises': ['motscroises'],
+    'go': ['go'],
     'dictee': ['dictee'],
     'atelier': ['atelier', 'atelier-dessin', 'atelier-doigt', 'atelier-gomme'],
 };
@@ -118,6 +119,7 @@ export const SMOKE_TESTS = {
     'autobus': ['autobus', 'a bus whose child is not first is a funny try: the children shake their heads, and nothing moves'],
     'motsmeles': ['motsmeles', 'Word mystery opens a four by four grid with its owl'],
     'motscroises': ['motscroises', 'the crossword opens its first word with its picture'],
+    'go': ['go', 'the Go teacher opens its first lesson on a small board with a star to touch'],
     'dictee': ['dictee', 'words waiting for review never reach the child: every class waits for an adult review'],
     'atelier': ['atelier-dessin', 'the brush draws over the coloured model, which stays visible under the stroke'],
 };
