@@ -318,6 +318,8 @@ export function generatePuzzle(levelId: number, seed: number, language: Language
         const chosen = shuffle(pool, rng).map(item => item.word);
         const placed = layoutFrom(chosen, count, level.maxSize, rng);
         if (!placed) continue;
+        // A word alone is shown across, as it is read.
+        if (placed.length === 1) placed[0] = { ...placed[0]!, row: 0, col: 0, direction: 'across' };
         const puzzle = toPuzzle(placed, { id: puzzleId(levelId, step, seed, language), seed: String(seed) });
         if (!validatePuzzle(puzzle, { maxSize: level.maxSize }).length) return puzzle;
     }
@@ -470,7 +472,9 @@ export function applyLetter(state: State, raw: string): Result {
     if (!entry || !state.activeCell) return { state, events: [{ kind: 'refus' }] };
     const cells = getEntryCells(entry);
     const from = Math.max(0, cells.findIndex(c => same(c, state.activeCell!)));
-    const target = cells.slice(from).find(c => editable(state, c));
+    // On a given or found letter, the letter goes to the first empty cell of the word (or the next free one).
+    const target = editable(state, cells[from]!) ? cells[from]
+        : cells.find(c => editable(state, c) && !cellAt(state, c)!.value) ?? cells.slice(from).find(c => editable(state, c)) ?? cells.find(c => editable(state, c));
     if (!target) return { state, events: [{ kind: 'refus' }] };
     const cell = cellAt(state, target)!;
     const index = cells.findIndex(c => same(c, target));

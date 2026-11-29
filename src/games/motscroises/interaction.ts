@@ -79,11 +79,11 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         let revision = 0, shownEntry: string | null = null, shownKeys = '';
 
         function fit(): void {
-            // Square cells as large as the board allows, never under 44 px when the board can hold them.
+            // Square cells as large as the board allows: the grid fills the board in width or in height.
             const { width, height } = board.getBoundingClientRect();
             const { rows, cols } = session.state?.puzzle ?? initial.puzzle;
             const gap = 4;
-            const size = Math.floor(Math.min((width - gap * (cols - 1)) / cols, (height - gap * (rows - 1)) / rows, 112));
+            const size = Math.floor(Math.min((width - gap * (cols - 1)) / cols, (height - gap * (rows - 1)) / rows));
             grid.style.setProperty('--cell', `${Math.max(24, size)}px`);
         }
         function paint(state: State): void {
