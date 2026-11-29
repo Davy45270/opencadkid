@@ -92,6 +92,15 @@ const entriesOf = (index: 1 | 2): Word[] => [
 export const dictionary: readonly Word[] = entriesOf(1);
 const english: readonly Word[] = entriesOf(2);
 export const dictionaryOf = (language: Language): readonly Word[] => language === 'fr' ? dictionary : english;
+/**
+ * The words a level draws from: those that fit its grid. The short words of their own sheet stay on the levels that
+ * offer their letters: on the alphabet keyboard an accent such as Â would add a fifth row of keys.
+ */
+export function wordsOfLevel(levelId: number, language: Language): readonly Word[] {
+    const level = levelOf(levelId);
+    return dictionaryOf(language).filter(item => graphemes(item.word).length <= level.maxSize &&
+        (level.help === 'letters' || !item.image.startsWith('motscourts-')));
+}
 export const generatorVersion = '1';
 export const dictionaryVersion = '2';
 
@@ -319,7 +328,7 @@ export function fallbackPuzzle(levelId: number, step: number, seed: number, lang
 export function generatePuzzle(levelId: number, seed: number, language: Language = 'fr', step = 0): Puzzle {
     const level = levelOf(levelId);
     if (!Number.isInteger(step) || step < 0 || step >= stepsOf(level)) throw new RangeError(`Unknown step ${step}`);
-    const pool = dictionaryOf(language).filter(item => graphemes(item.word).length <= level.maxSize);
+    const pool = wordsOfLevel(level.id, language);
     for (let attempt = 0; attempt < 16; attempt++) {
         const rng = makeRng(seed + Math.imul(attempt, 0x9e3779b9));
         const drawn = level.minWords + Math.floor(rng() * (level.maxWords - level.minWords + 1));
@@ -555,8 +564,7 @@ export function letterChoices(state: State): string[] {
 /** Level 3: the whole alphabet, then the accented letters that its words use. */
 export function keyboardLetters(levelId: number, language: Language): string[] {
     const level = levelOf(levelId);
-    const accents = new Set(dictionaryOf(language).filter(item => graphemes(item.word).length <= level.maxSize)
-        .flatMap(item => graphemes(item.word)).filter(letter => !alphabet.includes(letter)));
+    const accents = new Set(wordsOfLevel(level.id, language).flatMap(item => graphemes(item.word)).filter(letter => !alphabet.includes(letter)));
     return [...alphabet, ...[...accents].sort((a, b) => a.localeCompare(b, 'fr'))];
 }
 
