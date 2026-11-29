@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../src/engines/rng';
 import {
@@ -120,7 +121,10 @@ describe('dictionary (spec § 7)', () => {
             for (const w of words) {
                 expect(w.word).toBe(w.word.normalize('NFC').toUpperCase());
                 expect(w.word).toMatch(/^\p{Lu}+$/u);
-                expect(w.image).toMatch(/^motscroises-mot-[a-z]+\.webp$/);
+                // Pictures of the game, or the short words shared with the word search; each file exists.
+                expect(w.image).toMatch(/^(motscroises-mot|motscourts)-[a-z]+\.webp$/);
+                const folder = w.image.startsWith('motscourts-') ? 'motscourts' : 'motscroises';
+                expect(existsSync(new URL(`../src/games/${folder}/${w.image}`, import.meta.url)), w.image).toBe(true);
             }
         }
         // The French and English words share their pictures.
@@ -131,6 +135,14 @@ describe('dictionary (spec § 7)', () => {
             const fit = dictionaryOf(language).filter(w => graphemes(w.word).length <= l.maxSize);
             expect(fit.length, `${language} ${l.id}`).toBeGreaterThanOrEqual(l.maxWords);
         }
+    });
+    it('the first level has the short words drawn for it: sixteen in French, fourteen in English', () => {
+        const first = levels[0]!;
+        const short = (language: 'fr' | 'en') => dictionaryOf(language).filter(w => graphemes(w.word).length <= first.maxSize);
+        expect(short('fr').map(w => w.word)).toEqual(expect.arrayContaining(['LIT', 'BUS', 'NID', 'ROI', 'OURS', 'LUNE', 'LION', 'VÉLO',
+            'BOL', 'ÂNE', 'CLÉ', 'OIE', 'RAT', 'LOUP', 'SAC', 'PIED']));
+        expect(short('en').map(w => w.word)).toEqual(expect.arrayContaining(['BED', 'BUS', 'NEST', 'KING', 'BEAR', 'MOON', 'LION', 'BIKE',
+            'BOWL', 'KEY', 'RAT', 'WOLF', 'BAG', 'FOOT']));
     });
     it('FR 01: É, Ç, Œ and decomposed Unicode count one cell each', () => {
         expect(graphemes('FUSÉE')).toEqual(['F', 'U', 'S', 'É', 'E']);
