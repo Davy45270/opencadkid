@@ -85,10 +85,23 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
             const gap = 4, landscape = innerWidth > innerHeight;
             const cellFor = (width: number, height: number) => Math.floor(Math.min((width - gap * (cols - 1)) / cols, (height - gap * (rows - 1)) / rows));
             for (const name of ['data-fit', 'data-layout']) play.removeAttribute(name);
-            for (const name of ['--mc-board-h', '--mc-pic']) play.style.removeProperty(name);
+            for (const name of ['--mc-board-h', '--mc-board-w', '--mc-pic']) play.style.removeProperty(name);
             keys.style.removeProperty('grid-template-columns');
             keys.style.removeProperty('--mc-key-size');
-            const frame = board.getBoundingClientRect();
+            keys.lastElementChild?.removeAttribute('style');
+            let frame = board.getBoundingClientRect();
+            if (landscape) {
+                // A grid that its column holds by the width (few rows) gets the width its height allows, so that it fills
+                // the height instead of leaving a band above and below; the clue and the keys keep 280 px at least.
+                const style = getComputedStyle(play);
+                const inner = play.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - parseFloat(style.columnGap);
+                const tall = Math.floor((frame.height - gap * (rows - 1)) / rows);
+                const wide = Math.min(tall * cols + gap * (cols - 1), inner - 280);
+                if (wide > frame.width + 8) {
+                    play.style.setProperty('--mc-board-w', `${Math.floor(wide)}px`);
+                    frame = board.getBoundingClientRect();
+                }
+            }
             let size = cellFor(frame.width, frame.height), room = frame.height;
             if (landscape) {
                 // A wide grid (one word of the first level) is larger across the whole width, above the clue and the keys.
@@ -116,13 +129,17 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
                     let best = 0, score = Infinity, side = 46;
                     for (let c = 1; c <= count; c++) {
                         const r = Math.ceil(count / c), w = (area.width - gap * (c - 1)) / c, h = (area.height - gap * (r - 1)) / r;
-                        // Full rows only when possible: a last row half empty would leave a hole beside the eraser.
-                        const cost = Math.abs(Math.log(w / h)) + (r * c - count);
+                        // The eraser, last key, spans the empty slots of the last row: no hole; a hole of more than one
+                        // key still costs, or the eraser would grow wider than every letter.
+                        const cost = Math.abs(Math.log(w / h)) + Math.max(0, r * c - count - 1);
                         if (w >= 44 && h >= 44 && cost < score) { best = c; score = cost; side = Math.min(w, h); }
                     }
                     if (best) {
                         keys.style.setProperty('grid-template-columns', `repeat(${best},minmax(0,1fr))`);
                         keys.style.setProperty('--mc-key-size', `${Math.floor(side)}px`);
+                        const empty = Math.ceil(count / best) * best - count;
+                        if (empty) (keys.lastElementChild as HTMLElement).style.gridColumn = `span ${empty + 1}`;
+                        else keys.lastElementChild?.removeAttribute('style');
                     }
                 }
             }
