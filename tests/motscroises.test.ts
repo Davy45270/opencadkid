@@ -132,7 +132,7 @@ describe('dictionary (spec § 7)', () => {
             expect(fit.length, `${language} ${l.id}`).toBeGreaterThanOrEqual(l.maxWords);
         }
     });
-    it('FR-01: É, Ç, Œ and decomposed Unicode count one cell each', () => {
+    it('FR 01: É, Ç, Œ and decomposed Unicode count one cell each', () => {
         expect(graphemes('FUSÉE')).toEqual(['F', 'U', 'S', 'É', 'E']);
         expect(graphemes('FUSÉE')).toEqual(['F', 'U', 'S', 'É', 'E']);
         expect(graphemes('ŒIL')).toHaveLength(3);
@@ -141,8 +141,8 @@ describe('dictionary (spec § 7)', () => {
     });
 });
 
-describe('generator (spec § 8 and § 18 GEN-01 … GEN-07)', () => {
-    it(`GEN-01: ${SEEDS} seeds per level and step give valid grids, rarely the fallback`, () => {
+describe('generator (spec § 8 and § 18 GEN 01 … GEN 07)', () => {
+    it(`GEN 01: ${SEEDS} seeds per level and step give valid grids, rarely the fallback`, () => {
         for (const language of ['fr', 'en'] as const) for (const l of levels) for (let step = 0; step < (l.steps?.length ?? 1); step++) {
             let fallbacks = 0;
             const seeds = language === 'fr' ? SEEDS : SEEDS / 10;
@@ -167,7 +167,7 @@ describe('generator (spec § 8 and § 18 GEN-01 … GEN-07)', () => {
         const directions = new Set(Array.from({ length: 50 }, (_, seed) => generatePuzzle(2, seed).entries.map(e => e.direction)).flat());
         expect(directions).toEqual(new Set(['across', 'down']));
     });
-    it('GEN-02: same seed, level, step and version give the same grid', () => {
+    it('GEN 02: same seed, level, step and version give the same grid', () => {
         for (const l of levels) for (const seed of [0, 1, 77, 2 ** 31 + 5]) {
             expect(generatePuzzle(l.id, seed, 'fr', 0)).toEqual(generatePuzzle(l.id, seed, 'fr', 0));
         }
@@ -184,7 +184,7 @@ describe('generator (spec § 8 and § 18 GEN-01 … GEN-07)', () => {
             expect(new Set(two.entries.map(e => e.direction))).toEqual(new Set(['across', 'down']));
         }
     });
-    it('GEN-03: letters that disagree at a crossing are refused', () => {
+    it('GEN 03: letters that disagree at a crossing are refused', () => {
         // CHAT and LIVRE share no letter: they can never cross.
         expect(layout(['CHAT', 'LIVRE'], 6, makeRng(1))).toBeNull();
         const bad = toPuzzle([
@@ -193,7 +193,7 @@ describe('generator (spec § 8 and § 18 GEN-01 … GEN-07)', () => {
         ], { id: 'x', seed: '0' });
         expect(validatePuzzle(bad).join(' ')).toMatch(/conflict/);
     });
-    it('GEN-04: a lateral contact that makes an undeclared word is refused', () => {
+    it('GEN 04: a lateral contact that makes an undeclared word is refused', () => {
         // NOTE under CHAT, one row lower and side by side: CN, HO, AT, TE would be read down.
         const touching = toPuzzle([
             { word: 'CHAT', row: 0, col: 0, direction: 'across' },
@@ -211,7 +211,7 @@ describe('generator (spec § 8 and § 18 GEN-01 … GEN-07)', () => {
             if (placed) expect(independentProblems(toPuzzle(placed, { id: 'x', seed: String(seed) }), 3, 0).filter(i => !/dictionary|picture|reads|word count/.test(i))).toEqual([]);
         }
     });
-    it('GEN-05: a list that cannot cross becomes several small grids, never a word left out', () => {
+    it('GEN 05: a list that cannot cross becomes several small grids, never a word left out', () => {
         const grids = puzzlesForList(['CHAT', 'LIVRE'], 6, 3);
         expect(grids.length).toBe(2);
         expect(grids.flatMap(p => p.entries.map(e => wordOf(p, e))).sort()).toEqual(['CHAT', 'LIVRE']);
@@ -221,7 +221,7 @@ describe('generator (spec § 8 and § 18 GEN-01 … GEN-07)', () => {
         expect(crossing.flatMap(p => p.entries.map(e => wordOf(p, e))).sort()).toEqual(['CHAT', 'CHIEN', 'LOUP']);
         expect(crossing.length).toBe(2);
     });
-    it('GEN-06: a grid out of bounds or not connected is rejected', () => {
+    it('GEN 06: a grid out of bounds or not connected is rejected', () => {
         const wide = toPuzzle([{ word: 'MAISON', row: 0, col: 0, direction: 'across' }], { id: 'x', seed: '0' });
         expect(validatePuzzle(wide, { maxSize: 5 }).join(' ')).toMatch(/size/);
         expect(validatePuzzle(wide, { maxSize: 6 })).toEqual([]);
@@ -233,7 +233,7 @@ describe('generator (spec § 8 and § 18 GEN-01 … GEN-07)', () => {
         const broken: Puzzle = { ...apart, entries: [{ ...apart.entries[0]!, length: 9 }, apart.entries[1]!] };
         expect(validatePuzzle(broken).join(' ')).toMatch(/bounds/);
     });
-    it('GEN-07: two words starting on the same cell share one number, numbers follow rows then columns', () => {
+    it('GEN 07: two words starting on the same cell share one number, numbers follow rows then columns', () => {
         const p = toPuzzle([
             { word: 'CHIEN', row: 0, col: 0, direction: 'down' },
             { word: 'CHAT', row: 0, col: 0, direction: 'across' },
@@ -264,7 +264,7 @@ describe('generator (spec § 8 and § 18 GEN-01 … GEN-07)', () => {
     });
 });
 
-describe('playing (spec § 5, § 9 and § 18 UX-01 … PED-02)', () => {
+describe('playing (spec § 5, § 9 and § 18 UX 01 … PED 02)', () => {
     const intersection = (s: State): Coord => {
         const [a, b] = s.puzzle.entries.map(e => new Set(getEntryCells(e).map(c => `${c.row},${c.col}`)));
         const [row, col] = [...a!].find(c => b!.has(c))!.split(',').map(Number);
@@ -287,7 +287,7 @@ describe('playing (spec § 5, § 9 and § 18 UX-01 … PED-02)', () => {
         // Inactive cells are null.
         s.puzzle.solution.forEach((row, r) => row.forEach((x, c) => expect(s.cells[r]![c] === null).toBe(x === null)));
     });
-    it('UX-01: a second touch on a crossing switches across and down', () => {
+    it('UX 01: a second touch on a crossing switches across and down', () => {
         const s = start(1, 9, 'fr', 1), x = intersection(s);
         // The crossing is given on level 1, it can still be touched.
         const first = selectCell(s, x);
@@ -299,7 +299,7 @@ describe('playing (spec § 5, § 9 and § 18 UX-01 … PED-02)', () => {
         expect(empties.length).toBeGreaterThan(0);
         expect(selectCell(s, empties[0]!)).toBe(s);
     });
-    it('UX-02: typing advances in the active word, a crossing letter is shared, erasing comes back', () => {
+    it('UX 02: typing advances in the active word, a crossing letter is shared, erasing comes back', () => {
         let s = start(3, 21);
         const e = s.puzzle.entries[0]!, cells = getEntryCells(e);
         s = selectEntry(s, e.id);
@@ -325,21 +325,21 @@ describe('playing (spec § 5, § 9 and § 18 UX-01 … PED-02)', () => {
         s = selectEntry(s, other.id);
         expect(s.cells[shared.row]![shared.col]!.value).toBe('Q');
     });
-    it('a full word is checked by itself: found, then locked (UX-03), and the next word is selected', () => {
+    it('a full word is checked by itself: found, then locked (UX 03), and the next word is selected', () => {
         let s = start(3, 5);
         const e = s.puzzle.entries[0]!;
         s = typeEntry(s, e.id);
         expect(s.completedEntryIds).toContain(e.id);
         for (const c of getEntryCells(e)) expect(s.cells[c.row]![c.col]!.locked).toBe(true);
         expect(s.activeEntryId).not.toBe(e.id);
-        // UX-03: a locked letter cannot be changed nor erased.
+        // UX 03: a locked letter cannot be changed nor erased.
         const c0 = getEntryCells(e)[0]!;
         const tried = applyLetter(selectCell(selectEntry(s, e.id), c0), 'W').state;
         expect(tried.cells[c0.row]![c0.col]!.value).toBe(solved(s, c0));
         const erased = eraseLetter(selectCell(selectEntry(s, e.id), c0));
         expect(erased.cells[c0.row]![c0.col]!.value).toBe(solved(s, c0));
     });
-    it('UX-04: a wrong word gets a neutral help, nothing is lost and the wrong letter is never locked', () => {
+    it('UX 04: a wrong word gets a neutral help, nothing is lost and the wrong letter is never locked', () => {
         let s = start(3, 8);
         const e = s.puzzle.entries[0]!, cells = getEntryCells(e);
         s = selectEntry(s, e.id);
@@ -359,7 +359,7 @@ describe('playing (spec § 5, § 9 and § 18 UX-01 … PED-02)', () => {
         expect(s.completedEntryIds).toContain(e.id);
         expect(s.errorCells).toEqual([]);
     });
-    it('UX-05: validating a found word again gives no second reward', () => {
+    it('UX 05: validating a found word again gives no second reward', () => {
         let s = start(2, 3);
         const e = s.puzzle.entries[0]!;
         s = typeEntry(s, e.id);
@@ -380,7 +380,7 @@ describe('playing (spec § 5, § 9 and § 18 UX-01 … PED-02)', () => {
         expect(computeProgress(s)).toMatchObject({ completed: s.puzzle.entries.length, total: s.puzzle.entries.length, ratio: 1 });
         expect(applyLetter(s, 'A').state).toBe(s);
     });
-    it('PED-02: the hint reveals one missing letter, locks it, and play can go on to the end', () => {
+    it('PED 02: the hint reveals one missing letter, locks it, and play can go on to the end', () => {
         let s = start(3, 31);
         const before = computeProgress(s);
         const { state, events } = revealHint(s);
@@ -430,7 +430,7 @@ describe('playing (spec § 5, § 9 and § 18 UX-01 … PED-02)', () => {
     });
 });
 
-describe('save (spec § 9 and § 18 DB-01)', () => {
+describe('save (spec § 9 and § 18 DB 01)', () => {
     it('a saved game comes back as it was, grid snapshot included', () => {
         let s = start(3, 14);
         s = applyLetter(selectEntry(s, s.puzzle.entries[1]!.id), 'A').state;
