@@ -49,7 +49,7 @@ function noGroupWithoutLiberty(state: GameState): boolean {
 }
 
 describe('rules of Go', () => {
-    it('GO-001 a free intersection takes the stone, and the turn passes to white', () => {
+    it('GO001 a free intersection takes the stone, and the turn passes to white', () => {
         const r = applyMove(createGame(5), { type: 'place', player: 'black', position: p(2, 2) });
         expect(r.ok).toBe(true);
         if (!r.ok) return;
@@ -57,7 +57,7 @@ describe('rules of Go', () => {
         expect(r.state.currentPlayer).toBe('white');
         expect(r.state.history).toHaveLength(1);
     });
-    it('GO-002 an occupied intersection, a point off the board, a wrong turn and a finished game are refused without change', () => {
+    it('GO002 an occupied intersection, a point off the board, a wrong turn and a finished game are refused without change', () => {
         const s = play(createGame(5), [2, 2]);
         const frozen = JSON.stringify(s);
         expect(applyMove(s, { type: 'place', player: 'white', position: p(2, 2) })).toEqual({ ok: false, error: 'occupied' });
@@ -68,14 +68,14 @@ describe('rules of Go', () => {
         const over = applyMove(s, { type: 'resign', player: 'white' });
         expect(over.ok && applyMove(over.state, { type: 'place', player: 'black', position: p(0, 0) })).toEqual({ ok: false, error: 'finished' });
     });
-    it('GO-003 to GO-005 a stone has four liberties in the centre, three on the edge, two in the corner', () => {
+    it('GO003 to GO005 a stone has four liberties in the centre, three on the edge, two in the corner', () => {
         const s = setup(5, [[2, 2], [2, 0], [0, 4]], []);
         expect(getGroup(s, p(2, 2))!.liberties).toHaveLength(4);
         expect(getGroup(s, p(2, 0))!.liberties).toHaveLength(3);
         expect(getGroup(s, p(0, 4))!.liberties).toHaveLength(2);
         expect(getGroup(s, p(1, 1))).toBeNull();
     });
-    it('GO-006 diagonals do not connect; GO-007 a liberty shared by two stones of a group counts once', () => {
+    it('GO006 diagonals do not connect; GO007 a liberty shared by two stones of a group counts once', () => {
         const diagonal = setup(5, [[1, 1], [2, 2]], []);
         expect(getGroup(diagonal, p(1, 1))!.stones).toHaveLength(1);
         const bent = setup(5, [[1, 1], [2, 1], [2, 2]], []);
@@ -84,7 +84,7 @@ describe('rules of Go', () => {
         // (1,2) touches (1,1) and (2,2): one liberty, not two.
         expect(sortKey(group.liberties)).toEqual(sortKey(pts([[0, 1], [1, 0], [2, 0], [3, 1], [3, 2], [2, 3], [1, 2]])));
     });
-    it('GO-008 the last liberty filled captures the stone', () => {
+    it('GO008 the last liberty filled captures the stone', () => {
         const s = setup(5, [[1, 2], [2, 1], [3, 2]], [[2, 2]]);
         const r = applyMove(s, { type: 'place', player: 'black', position: p(2, 3) });
         expect(r.ok && r.captured).toEqual([p(2, 2)]);
@@ -92,7 +92,7 @@ describe('rules of Go', () => {
         expect(r.state.board[2]![2]).toBeNull();
         expect(r.state.captures).toEqual({ black: 1, white: 0 });
     });
-    it('GO-009 a capture takes a whole group at once', () => {
+    it('GO009 a capture takes a whole group at once', () => {
         const s = setup(5, [[0, 4], [4, 4], [1, 3], [2, 3]], [[1, 4], [2, 4], [3, 4]]);
         const r = applyMove(s, { type: 'place', player: 'black', position: p(3, 3) });
         expect(r.ok).toBe(true);
@@ -101,14 +101,14 @@ describe('rules of Go', () => {
         expect(r.state.captures.black).toBe(3);
         expect(r.state.board[4]).toEqual(['black', null, null, null, 'black']);
     });
-    it('GO-010 a stone without liberty that captures nothing is a suicide, refused', () => {
+    it('GO010 a stone without liberty that captures nothing is a suicide, refused', () => {
         const s = setup(5, [], [[1, 0], [0, 1]]);
         expect(applyMove(s, { type: 'place', player: 'black', position: p(0, 0) })).toEqual({ ok: false, error: 'suicide' });
         // A group can commit suicide too: two black stones whose last liberty is the point played.
         const group = setup(5, [[0, 0]], [[1, 0], [1, 1], [0, 2]]);
         expect(applyMove(group, { type: 'place', player: 'black', position: p(0, 1) })).toEqual({ ok: false, error: 'suicide' });
     });
-    it('GO-011 a move without liberty that captures is legal: two groups taken at once', () => {
+    it('GO011 a move without liberty that captures is legal: two groups taken at once', () => {
         const s = setup(5, [[2, 0], [1, 1], [0, 2]], [[1, 0], [0, 1]]);
         const r = applyMove(s, { type: 'place', player: 'black', position: p(0, 0) });
         expect(r.ok).toBe(true);
@@ -116,7 +116,7 @@ describe('rules of Go', () => {
         expect(sortKey(r.captured)).toEqual(sortKey(pts([[1, 0], [0, 1]])));
         expect(getGroup(r.state, p(0, 0))!.liberties).toHaveLength(2);
     });
-    it('GO-012 the ko: the immediate recapture is refused, it becomes legal after a move elsewhere', () => {
+    it('GO012 the ko: the immediate recapture is refused, it becomes legal after a move elsewhere', () => {
         const s = setup(5, [[1, 0], [0, 1], [1, 2]], [[2, 0], [3, 1], [2, 2], [1, 1]]);
         const taken = play(s, [2, 1]);
         expect(taken.board[1]![1]).toBeNull();
@@ -126,7 +126,7 @@ describe('rules of Go', () => {
         const back = applyMove(later, { type: 'place', player: 'white', position: p(1, 1) });
         expect(back.ok && back.captured).toEqual([p(2, 1)]);
     });
-    it('GO-013 positional superko: any earlier position is refused, not only the last one', () => {
+    it('GO013 positional superko: any earlier position is refused, not only the last one', () => {
         const s = setup(5, [[1, 0], [0, 1], [1, 2]], [[2, 0], [3, 1], [2, 2], [1, 1]]);
         const taken = play(s, [2, 1]);
         const r = applyMove(taken, { type: 'place', player: 'white', position: p(1, 1) });
@@ -142,7 +142,7 @@ describe('rules of Go', () => {
         expect(taken.positionHashes).toContain(positionKey(s.board));
         expect(taken.positionHashes[0]).toBe(positionKey(s.board));
     });
-    it('GO-014 two passes in a row open the counting; a pass between two moves does not', () => {
+    it('GO014 two passes in a row open the counting; a pass between two moves does not', () => {
         let s = play(createGame(5), [2, 2]);
         let r = applyMove(s, { type: 'pass', player: 'white' });
         expect(r.ok && r.state.consecutivePasses).toBe(1);
@@ -154,7 +154,7 @@ describe('rules of Go', () => {
         r = applyMove(r.state, { type: 'pass', player: 'black' });
         expect(r.ok && r.state.status).toBe('scoring');
     });
-    it('GO-015 area scoring: stones plus empty points surrounded by one colour only; mixed or empty regions are neutral', () => {
+    it('GO015 area scoring: stones plus empty points surrounded by one colour only; mixed or empty regions are neutral', () => {
         // Black wall on column 2, white wall on column 3.
         const walls = setup(5, [[2, 0], [2, 1], [2, 2], [2, 3], [2, 4]], [[3, 0], [3, 1], [3, 2], [3, 3], [3, 4]]);
         const result = score(walls);
@@ -168,7 +168,7 @@ describe('rules of Go', () => {
         expect(score(mixed).white.territory).toBe(0);
         expect(score(createGame(5)).winner).toBe('draw');
     });
-    it('GO-016 the komi goes to white; captures are not added to an area score', () => {
+    it('GO016 the komi goes to white; captures are not added to an area score', () => {
         const walls = createGame(5, {
             black: pts([[2, 0], [2, 1], [2, 2], [2, 3], [2, 4]]), white: pts([[3, 0], [3, 1], [3, 2], [3, 3], [3, 4]]), rules: { komi: 7.5 },
         });
@@ -187,7 +187,7 @@ describe('rules of Go', () => {
         expect(result.black.total).toBe(15);
         expect(s.board[0]![0]).toBe('white');
     });
-    it('GO-018 undo restores the state and the history, captures included', () => {
+    it('GO018 undo restores the state and the history, captures included', () => {
         const before = setup(5, [[1, 2], [2, 1], [3, 2]], [[2, 2]], 'black');
         const after = play(before, [2, 3]);
         expect(undo(after)).toEqual(before);
@@ -195,7 +195,7 @@ describe('rules of Go', () => {
         expect(undo(two, 2)).toEqual(before);
         expect(undo(before)).toEqual(before);
     });
-    it('GO-019 after a disagreement the game resumes, its history kept', () => {
+    it('GO019 after a disagreement the game resumes, its history kept', () => {
         let s = play(createGame(5), [2, 2]);
         for (const player of ['white', 'black'] as const) {
             const r = applyMove(s, { type: 'pass', player });
@@ -208,19 +208,19 @@ describe('rules of Go', () => {
         expect(back.consecutivePasses).toBe(0);
         expect(applyMove(back, { type: 'place', player: back.currentPlayer, position: p(0, 0) }).ok).toBe(true);
     });
-    it('GO-020 resigning ends the game with the other colour as the winner', () => {
+    it('GO020 resigning ends the game with the other colour as the winner', () => {
         const r = applyMove(createGame(5), { type: 'resign', player: 'black' });
         expect(r.ok && r.state.status).toBe('finished');
         expect(r.ok && r.state.winner).toBe('white');
     });
-    it('GO-021 handicap stones on the documented points; white plays first', () => {
+    it('GO021 handicap stones on the documented points; white plays first', () => {
         const s = createGame(9, { rules: { handicap: 2 } });
         expect(s.board[6]![2]).toBe('black');
         expect(s.board[2]![6]).toBe('black');
         expect(s.currentPlayer).toBe('white');
         expect(() => createGame(5, { rules: { handicap: 2 } })).toThrow();
     });
-    it('GO-022 a position key is the exact board: two different boards never share one', () => {
+    it('GO022 a position key is the exact board: two different boards never share one', () => {
         const a = setup(3, [[0, 0]], []), b = setup(3, [], [[0, 0]]), c = setup(3, [[1, 0]], []);
         const keys = new Set([a, b, c, createGame(3)].map(s => positionKey(s.board)));
         expect(keys.size).toBe(4);
@@ -253,7 +253,7 @@ describe('rules of Go', () => {
 });
 
 describe('the panda, first opponent', () => {
-    it('AI-001 always plays a legal move, the same for the same seed, and passes when nothing is legal', () => {
+    it('AI001 always plays a legal move, the same for the same seed, and passes when nothing is legal', () => {
         let s = createGame(5, { rules: { captureGoal: 1 } });
         s = play(s, [2, 2]);
         const a = chooseMove(s, 42), b = chooseMove(s, 42);
@@ -320,7 +320,7 @@ describe('the lessons', () => {
             if (exercise.kind === 'liberties') expect(getGroup(lesson.game, exercise.focus)).not.toBeNull();
         }
     });
-    it('PED-001 every solution of a capture is accepted, not only the listed one', () => {
+    it('PED001 every solution of a capture is accepted, not only the listed one', () => {
         // Two black stones in atari share one liberty: there is one answer; the spec's first capture has one too, so a
         // second shape with two answers is checked: white (2,2) with two liberties left is not a capture in one move.
         const level = levels.find(l => l.kind === 'capture')!;

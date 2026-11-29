@@ -4,7 +4,7 @@ Audience: ages 4–8, primarily touch phones. French first, English included. No
 
 ## Catalogue
 
-`compter`, `paires`, `formes`, `sons`, `puzzle`, `chemin`, `suites`, `ranger`, `tambours`, `gouter`, `cherche`, `promenade`, `bulles`, `bonbons`, `traverse`, `caisses`, `chenille`, `collier`, `briques`, `fusee`, `pepites`, `dedale`, `empilo`, `orbite`, `essaim`, `cartons`, `arrosoir`, `derapage`, `ferraille`, `taupes`, `eclosion`, `vis`, `grille`, `autobus`, `motsmeles`, `motscroises`, `dictee` and `atelier` are implemented and present in the playable registry.
+`compter`, `paires`, `formes`, `sons`, `puzzle`, `chemin`, `suites`, `ranger`, `tambours`, `gouter`, `cherche`, `promenade`, `bulles`, `bonbons`, `traverse`, `caisses`, `chenille`, `collier`, `briques`, `fusee`, `pepites`, `dedale`, `empilo`, `orbite`, `essaim`, `cartons`, `arrosoir`, `derapage`, `ferraille`, `taupes`, `eclosion`, `vis`, `grille`, `autobus`, `motsmeles`, `motscroises`, `go`, `dictee` and `atelier` are implemented and present in the playable registry.
 
 | ID | Français | English | Guide | Skill and intended rules |
 | --- | --- | --- | --- | --- |
@@ -44,6 +44,7 @@ Audience: ages 4–8, primarily touch phones. French first, English included. No
 | autobus | Les bus de CaliRoux | CaliRoux’s buses | CaliRoux | Children wait at the bus stop, each for the bus of their colour; buses, grey cars and cones fill a little yard. Touch a vehicle: it drives straight ahead along its lane as far as it can, or backs up when it cannot go forward; a bus reaching its gate leaves with the first child, only if it is that child’s colour. No clock, no lives, no dead end: 32 scenes, each proved. |
 | motsmeles | Mystère des mots | Word mystery | Owl | Find short words in a grid, guided by an owl, at seven levels and without a timer. |
 | motscroises | Les mots croisés de la chouette | The owl’s crosswords | Owl | Write the name of a picture in a small crossword, with the offered letters then the alphabet; three levels, no timer, no penalty. |
+| go | Petit Maître Go | Little Go master | Pestouille | First lessons of Go on a 3×3 then 5×5 board: put a stone on a crossing, find liberties, capture a stone then a group, capture Go against a gentle panda. No timer, no lives, nothing lost on a wrong try. |
 | dictee | La dictée magique | The magic dictation | Lumi | For readers, 6 and up: a finite vertical feed of word cards; hear a French word, write it on a big keyboard (letters in order at the first grade), the card answers at once; spaced review of missed words. No clock, lives, streak or endless scrolling. |
 | atelier | L'atelier de Boubou | Boubou's studio | Boubou | Colour drawing regions and the background, paint over the model or on a blank page, play the model's animation; creation rather than scoring. |
 
@@ -1081,3 +1082,22 @@ A picture crossword for children who are learning to read. Each word is given by
 - Cells are square and as large as the board allows (44 CSS pixels at least on the tested phones); at level 3 the keyboard has the 26 letters in alphabetical order plus the accented letters of the level's words. On a short phone the picture card goes up beside the back button. In landscape the grid is on the left, the picture and the letters on the right.
 - The game in progress is saved after every action in `opencadkid.motscroises.partie.v1`, with a snapshot of the grid and its clues, and offered as « Reprendre » on the level list; a forged or broken save is refused. Finished levels are recorded in `opencadkid.motscroises.v1`. Every picture of the game (owl, logo, hint, eraser, the 21 word pictures and the 16 short words of the first level, kept in `src/games/motscourts/` to be shared with the word search) is precached, so that a grid played offline never lacks a picture.
 - `tests/motscroises.test.ts` reads every grid again from its solution alone (runs, numbering, connection) over 10,000 seeds per level and step, and covers selection, typing, checking, hints and the save. `tests/e2e/motscroises.spec.ts` covers touch play, the crossing switch, the gentle error, the physical keyboard, resuming after a reload and the full-screen layout at 360×569, 390×844, 405×720 and 1280×800.
+
+## Go teacher: Petit Maître Go
+
+First lessons of Go for children, guided by Pestouille. Stones go on the crossings of the lines, never in the squares. All five lessons are open from the start.
+
+| Lesson | Board | Exercises |
+| --- | --- | --- |
+| Le goban / The board | 3×3, then 5×5 | Put a stone on the star: centre, corner, edge |
+| Les libertés / Liberties | 5×5 | Touch every liberty of a stone in the centre (4), on the edge (3), in a corner (2), of two stones (6) |
+| Capturer une pierre / Capture a stone | 5×5 | Take the last liberty of one white stone, in the centre, on the edge, in a corner |
+| Capturer un groupe / Capture a group | 5×5 | Take two or three stones at once, including a move without liberty that captures first |
+| Atari Go avec le panda / Capture Go with the panda | 5×5 | The first to capture a stone wins; the child plays black |
+
+- The pure engine (`src/engines/go`) follows the teaching rules of the specification: area scoring (stones plus empty points surrounded by one colour only, neutral otherwise, komi to white, captures not added), suicide forbidden, positional superko on the exact board (passes exempt), two passes open the counting, resignation ends the game, handicap stones only on the 9, 13 and 19 boards. A refused move changes nothing and says why: occupied, off the board, suicide, repetition, wrong turn, finished. Undo replays the history from the setup; a saved game is trusted only once its history replays to the same state.
+- Capture Go is a separate goal (`captureGoal`), not classic Go. The panda, first opponent, is seeded and gentle: it does not take a stone while another move exists, avoids putting its own stones in atari and plays near the stones already on the board. Undo goes back before the child's previous move, the panda's answer included.
+- A wrong touch is a gentle try: the stone shows a moment and goes back, the guide says what to look for. A refused move shows a cross and says why. The hint is graded: a spoken reminder, then the stones concerned, then the intersection to touch. Every exercise succeeds on its objective, not on a list of answers.
+- The board is the largest square the screen allows, with intersections of 44 CSS pixels at least; the guide takes the height that is left. In landscape the board takes the height, the guide and buttons stand beside it. Arrow keys move between intersections; Enter presses one. Each intersection announces its row, column and content.
+- The lesson in progress is saved after every action in `opencadkid.go.partie.v1` and offered as « Reprendre »; finished lessons are recorded in `opencadkid.go.v1`. The board, lines and stones are drawn from the board size; the guide and the panda are the characters of the app.
+- `tests/go.test.ts` covers the acceptance cases of the rules (placement, liberties, captures, suicide, ko and superko, passes, area score, komi, undo, resume, resignation, handicap, exact position keys), the panda over 200 seeded games, and every exercise against the engine. `tests/e2e/go.spec.ts` covers touch play, liberties, captures and hints, the panda's answer, undo and resume, the keyboard, and the full-screen layout at 360×569, 390×844, 405×720 and 1280×800.
