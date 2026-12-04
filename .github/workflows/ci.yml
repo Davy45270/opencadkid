@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      base:
+        description: "Commit de base pour la sélection Vitest (obligatoire en manuel)."
+        required: true
+        type: string
       specs:
         description: "Specs Playwright (tests/e2e/x.spec.ts[:ligne], séparées par des espaces). Vide : smoke N3. Jamais la suite complète."
         required: false
@@ -27,6 +31,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -34,7 +39,20 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - name: Tests unitaires ciblés
+        env:
+          CI_COMMIT_TARGET_BRANCH: ${{ github.base_ref }}
+          CI_PREV_COMMIT_SHA: ${{ github.event.before }}
+          E2E_BASE: ${{ inputs.base }}
+        run: |
+          # Même lot témoin que la CI Woodpecker.
+          TEMOINS="tests/brand-guard.test.ts tests/coordinates.test.ts tests/drag.test.ts"
+          case "$GITHUB_EVENT_NAME" in
+            workflow_dispatch) export CI_PIPELINE_EVENT=manual ;;
+            *) export CI_PIPELINE_EVENT="$GITHUB_EVENT_NAME" ;;
+          esac
+          BASE="$(node .woodpecker/usine/base-e2e.mjs)" || exit 1
+          VITEST_TEMOINS="$TEMOINS" sh .woodpecker/usine/vitest-selection.sh "$BASE"
       - run: npm run build
       - run: npm run check:precache
       - run: npm run test:impact
