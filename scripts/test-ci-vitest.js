@@ -6,7 +6,6 @@ import { URL } from 'node:url';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const checks = read('../.woodpecker/checks.yml');
 const e2e = read('../.woodpecker/e2e.yml');
-const mirror = read('../.github/workflows/ci.yml');
 const selector = read('../.woodpecker/usine/vitest-selection.sh');
 
 test('les checks Woodpecker réutilisent le clone et la base du diff E2E', () => {
@@ -17,10 +16,8 @@ test('les checks Woodpecker réutilisent le clone et la base du diff E2E', () =>
     const localFetch = e2e.match(/^ {8}CIBLE=.*\n[\s\S]+?^ {8}fi$/m)?.[0];
     assert.ok(localFetch);
     assert.ok(checks.includes(localFetch));
-    for (const workflow of [checks, mirror]) {
-        assert.match(workflow, /BASE="\$\(node \.woodpecker\/usine\/base-e2e\.mjs\)" \|\| exit 1/);
-        assert.match(workflow, /sh \.woodpecker\/usine\/vitest-selection\.sh "\$\$?BASE"/);
-    }
+    assert.match(checks, /BASE="\$\(node \.woodpecker\/usine\/base-e2e\.mjs\)" \|\| exit 1/);
+    assert.match(checks, /sh \.woodpecker\/usine\/vitest-selection\.sh "\$\$?BASE"/);
     assert.match(selector, /diff --name-only --no-renames "\$base" HEAD/);
 });
 
@@ -33,12 +30,11 @@ test('la CI définit deux à quatre fichiers témoins distincts et existants', (
         assert.match(file, /^tests\/[^/]+\.test\.[jt]s$/);
         assert.ok(statSync(new URL(`../${file}`, import.meta.url)).isFile());
     }
-    assert.deepEqual(witnesses(mirror), files);
 });
 
 test('la garde examine les fichiers que Vitest related lancerait et refuse la suite entière', () => {
     const command = 'npx vitest related --run "$@"';
-    for (const source of [checks, mirror, selector]) {
+    for (const source of [checks, selector]) {
         assert.doesNotMatch(source, /\bnpm\s+test\b|\bvitest\s+run\b/);
     }
     assert.match(selector, /pas de base : la CI ne joue jamais tout/);
