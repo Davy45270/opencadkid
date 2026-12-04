@@ -1,10 +1,4 @@
-# Local CI (Woodpecker): the "checks" job of .github/workflows/ci.yml, same commands, same order, plus the "assets"
-# step (image budgets), which the GitHub mirror does not run.
-# Node: the official node:26 image (.nvmrc says 26), through the Harbor Docker Hub proxy, pulled on every run
-# like setup-node resolving "24". The build step also prints the fingerprint of dist/: the publication script
-# rebuilds the same commit and refuses to publish a different tree.
-# On tank01 (4 CPU per step, like the 4-vCPU GitHub runners): on the 2-CPU Contabo agent, five Vitest
-# tests went past their 5 s timeout.
+# CI Woodpecker : Vitest sélectif, sur la même base de diff que les E2E.
 labels:
   host: tank01
 
@@ -12,6 +6,25 @@ when:
   - event: push
     branch: main
   - event: [pull_request, manual]
+
+clone:
+  - name: clone
+    image: woodpeckerci/plugin-git:2.12.1
+    settings:
+      # Full history: git diff --name-only against the base.
+      depth: 0
+      partial: false
+  # Pull request: the target branch, in its own directory. The steps cannot reach the forge (the clone credentials
+  # stay in the clone steps), so the test step takes the merge-base from this local copy.
+  - name: target branch
+    image: woodpeckerci/plugin-git:2.12.1
+    settings:
+      ref: refs/heads/${CI_COMMIT_TARGET_BRANCH}
+      path: /woodpecker/cible-e2e
+      depth: 0
+      partial: false
+    when:
+      - event: pull_request
 
 steps:
   - name: npm ci
@@ -43,7 +56,15 @@ steps:
   - name: test
     image: *node
     commands:
-      - npm test
+      - |
+        # Texte public, coordonnées des zones de dépôt et fin des gestes tactiles sans navigateur.
+        TEMOINS="tests/brand-guard.test.ts tests/coordinates.test.ts tests/drag.test.ts"
+        CIBLE="$${E2E_CIBLE:-/woodpecker/cible-e2e}"
+        if [ "$${CI_PIPELINE_EVENT}" = pull_request ] && [ -d "$$CIBLE/.git" ]; then
+          git fetch -q "$$CIBLE" "+HEAD:refs/remotes/origin/$${CI_COMMIT_TARGET_BRANCH}"
+        fi
+        BASE="$(node .woodpecker/usine/base-e2e.mjs)" || exit 1
+        VITEST_TEMOINS="$$TEMOINS" sh .woodpecker/usine/vitest-selection.sh "$$BASE"
   - name: build
     image: *node
     commands:
