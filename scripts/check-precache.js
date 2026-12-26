@@ -34,7 +34,8 @@ for (const url of urls) {
 // the ceiling is that measure rounded up to 10 kB, no more.
 // Raised to 2,420,000 bytes for the Go teacher, by the owner's decision of 29 November 2026 (up to 3,000,000 allowed,
 // raised to the strict need, rounded up to 10 kB): 2,403,883 bytes measured before the game, 2,412,118 bytes with it.
-assert(compressed < 2_420_000, `Precache exceeds 2,420,000 bytes gzip: ${compressed} bytes`);
+// Boubou's cauldron takes the precache from 2,415,862 to 2,427,470 bytes. Round up to the next 10 kB.
+assert(compressed < 2_430_000, `Precache exceeds 2,430,000 bytes gzip: ${compressed} bytes`);
 // Paintings: six puzzle scenes and the path start sign, hashed WebP files, never precached, each within its 60 kB budget.
 const webp = readdirSync(new URL('assets/', root)).filter(name => name.endsWith('.webp'));
 const props = webp.filter(name => name.startsWith('cherche-'));

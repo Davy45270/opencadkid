@@ -5,7 +5,7 @@ before changing or adding a game: it is the contract of every game.
 
 ## What this is
 
-Gentle, touch-first games for young children (36 games, one of them for readers of 6 and up), an offline PWA built with Vite and TypeScript.
+Gentle, touch-first games for young children (40 games, including three word games), an offline PWA built with Vite and TypeScript.
 **No game library and no canvas game loop**: views are SVG and HTML strings injected into the DOM
 (`root.innerHTML = …`), animated with CSS classes, `requestAnimationFrame` and timers. Sound is synthesized
 (`shell/sound.ts`, oscillators, no audio file); the voice is `speechSynthesis` (`shell/speech.ts`). One exception: the
@@ -35,14 +35,14 @@ Two guards enforce it, and both must stay green:
 - `shell/`: router, storage, i18n (fr and en), sound, speech, drag, activation, coordinates, parental gate.
 - `ui/`: home screen, feedback, backdrops, illustrations. `characters/`: the five characters and their SVG.
 
-Two generations of games coexist. The 26 recent games (and `atelier`) follow the layout above. Nine older
+Two generations of games coexist. The 30 recent games (and `atelier`) follow the layout above. Nine older
 games (`compter`, `paires`, `formes`, `sons`, `puzzle`, `chemin`, `suites`, `ranger`, `tambours`) keep a
 single-file engine, are orchestrated inside `shell/router.ts` and store their records in the common `Save`
 (`shell/storage.ts`). Do not copy that older pattern for a new game.
 
 ## Adding a game
 
-The router still wires every game by hand. Copy the most recent game (`autobus`): search for `autobus` and
+The router still wires every game by hand. For a game with levels, copy `autobus`: search for `autobus` and
 `Autobus` outside its own folders and mirror **every** occurrence. Today that means:
 
 1. `src/engines/<id>/` and `src/games/<id>/` (the new code; storage key `opencadkid.<id>.v1`).
@@ -127,8 +127,10 @@ Drawings are SVG strings in code; image files are the exception (painted scenes,
 
 ## Precache budget
 
-`scripts/check-precache.js` gzips every precached file of `dist/` and fails at 2,420,000 bytes (owner's decisions of 29 November 2026: 1,000,000 bytes, then « triple it if need be » for the 133 shared word pictures, precached at their best quality, 2,403,688 bytes measured; then the strict need of the Go teacher, 2,412,118 bytes measured). A fresh build measured
-529 kB for 35 games; a game costs about 13 kB. Painted WebP scenes are never precached and stay under 60 kB each.
+`scripts/check-precache.js` gzips every precached file of `dist/` and fails at 2,430,000 bytes. The 133 shared word
+pictures are precached at their best quality. The owner's decision of 29 November 2026 allows up to 3,000,000 bytes
+as needed, rounded up to 10 kB. Boubou’s cauldron brings the total from 2,415,862 to 2,427,470 bytes for 40 games.
+Painted WebP scenes are never precached and stay under 60 kB each.
 Run `npm run build && npm run check:precache` when a change adds a game or an asset, and report the measured size.
 
 ## Continuous integration
