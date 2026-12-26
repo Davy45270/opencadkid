@@ -1698,3 +1698,126 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
 @media (prefers-reduced-motion:reduce){
     .go-point[data-marks~="star"] .go-mark::after,.go-point[data-marks~="hint-point"]::before,.go-point[data-try] .go-mark{animation:none}
 }
+
+/* Boubou's cauldron. The shelf reserves only the rows actually in use. */
+#app[data-theme="chaudron"]{
+    max-width:none;height:100dvh;min-height:0;overflow:hidden;padding:0;color:#53394c;
+    background:radial-gradient(ellipse at 50% 35%,#fffbe6 10%,transparent 65%),
+        radial-gradient(#ffffff75 2px,transparent 3px) 0 0/24px 24px,linear-gradient(#aedfdc,#ffe2af 74%);
+}
+.chaudron{
+    height:100%;margin:auto;max-width:920px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px;
+    padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+}
+.chaudron button{min-width:44px;min-height:44px;padding:0;border:2px solid #e8ba86;background:#fffdf4;box-shadow:0 3px #ab704b55,inset 0 -3px #ffedce}
+.chaudron button:active{transform:none;background:#fff1b1}
+.chaudron header{gap:4px;width:100%;max-width:560px;justify-self:center;z-index:2}
+.chaudron .round{width:48px;height:48px;padding:10px}
+.chaudron #back svg{transform:rotate(180deg)}
+.chaudron-count{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-weight:800;white-space:nowrap;font-size:clamp(14px,4vw,20px)}
+.chaudron-count svg{width:2.1em;height:2.1em}
+.game-card .chaudron-count{margin-top:auto;color:#704139}
+.chaudron [data-book]{padding:4px 8px;display:flex;align-items:center;min-height:48px}
+.chaudron [data-dream]{position:relative;width:clamp(60px,19vw,90px);height:clamp(56px,9dvh,80px);background:white;border-radius:48%;border-color:#fff;box-shadow:0 3px #9ecacb}
+.chaudron [data-dream]::after{content:"";position:absolute;left:8%;top:89%;width:14px;height:12px;border-radius:50%;background:white;box-shadow:-10px 11px 0 -2px white}
+.chaudron-stage{container-type:size;display:grid;place-items:center;position:relative;min-width:0}
+.chaudron-scene{position:relative;width:min(99cqw,100cqh);aspect-ratio:1}
+.chaudron-panda{position:absolute;width:74%;aspect-ratio:1;left:13%;top:-10%;transform-origin:50% 75%}
+@container (aspect-ratio < 4/5){
+    .chaudron-scene{aspect-ratio:4/5}
+    .chaudron-panda{width:91%;left:4.5%}
+    .chaudron .chaudron-scene [data-pot]{width:94%;left:3%}
+}
+.chaudron-panda svg+svg{position:absolute;inset:0}
+.chaudron [data-pot]{position:absolute;width:78%;left:11%;bottom:0;aspect-ratio:100/74}
+.chaudron-steam{position:absolute;bottom:82%;left:4%;width:20%;transform:rotate(-19deg);animation:chaudronSteam 2.4s ease-in-out infinite alternate}
+.chaudron-slots{position:absolute;inset:22% 0 31%;display:flex;align-items:center;justify-content:center;gap:4%}
+.chaudron-slots>*{display:grid;place-items:center;width:26%;min-width:44px;aspect-ratio:1;font-size:clamp(26px,10cqh,48px);font-weight:bold;line-height:1;border:2px dashed #fff8cc;border-radius:50%;color:#fff8cc;background:#46365088}
+.chaudron [data-take]{border-radius:50%;box-shadow:0 3px #402a5e}
+.chaudron-shelf{
+    --cell:clamp(48px,min((100vw - 54px)/var(--cols),41dvh/var(--rows)),116px);
+    display:grid;grid-template-columns:repeat(var(--cols),minmax(44px,1fr));grid-auto-rows:var(--cell);
+    width:100%;max-width:calc((var(--cell) + 10px)*var(--cols) + 16px);justify-self:center;
+    padding:8px 8px 11px;gap:6px;background:linear-gradient(#f5bc80,#d88953);border-radius:24px;
+    box-shadow:inset 0 3px #ffe0ad,0 5px #ae633f;
+}
+.chaudron [data-item]{position:relative;border-radius:24%;touch-action:none;transition:none;cursor:grab}
+.chaudron [data-twice] svg+svg{position:absolute;right:-4px;top:-5px;width:42%;height:42%;background:#fffadd;border:2px solid #f4a300;border-radius:50%}
+.chaudron [data-item].dragging{z-index:5;pointer-events:none;cursor:grabbing;box-shadow:0 7px 12px #50342d55}
+.chaudron [data-shine]{outline:3px solid #fff997;background:#ffe472;border-color:#bf6800;animation:chaudronGlow .75s alternate infinite}
+.chaudron [data-arrived]{outline:3px solid #9dfdda}
+.chaudron [data-arrived] svg{animation:chaudronPop .55s .25s both}
+@keyframes chaudronGlow{to{box-shadow:0 0 12px 6px #ffffb5,inset 0 0 15px white}}
+@keyframes chaudronSteam{to{transform:translateY(-18%) rotate(-9deg);opacity:.5}}
+@keyframes chaudronPop{from{transform:translateY(40%) scale(.25) rotate(-12deg)}65%{transform:translateY(-6%) scale(1.09) rotate(4deg)}to{transform:none}}
+
+/* The reveal grows from the pot. Keep the shelf and the book in sight. */
+.chaudron-reveal{position:absolute;inset:0;display:grid;place-items:center;border-radius:40%;background:radial-gradient(closest-side,#fffbd7 65%,#fff1c8 91%,transparent)}
+.chaudron-stage:has([data-result]) [data-pot]{opacity:.1}
+.chaudron-stage:has([data-result]) .chaudron-panda{z-index:2;top:-3%;left:-3%;width:32%;animation:chaudronLeap .75s 2;pointer-events:none}
+.chaudron [data-result]{display:grid;justify-items:center;grid-template-rows:min(81cqw,78cqh) auto;animation:chaudronPop .42s both;z-index:1}
+.chaudron [data-result]>svg{width:min(81cqw,78cqh);filter:drop-shadow(0 5px 0 #fff)}
+.chaudron [data-result] strong,.chaudron-word{border-radius:30px;background:#fffdf4;padding:4px 12px;box-shadow:0 3px #ac725633;font-size:clamp(15px,5.4cqw,28px);text-align:center}
+.chaudron [data-friends]{height:28cqh;display:flex;width:min(98cqw,120cqh)}
+.chaudron [data-friends] svg{width:20%;animation:chaudronLeap .72s infinite}
+.chaudron [data-friends] svg:nth-child(even){animation-delay:.33s}
+.chaudron [data-friends]+[data-result]{grid-template-rows:min(85cqw,54cqh) auto}
+.chaudron [data-friends]+[data-result]>svg{width:min(85cqw,54cqh)}
+.chaudron-sparks{position:absolute;width:min(97cqw,100cqh);height:85%;pointer-events:none}
+.chaudron-sparks svg{position:absolute;width:10%;height:13%;top:30%;animation:chaudronTwinkle .7s ease-in-out alternate infinite}
+.chaudron-sparks svg:nth-child(even){right:0}
+.chaudron-sparks svg:nth-child(3),.chaudron-sparks svg:nth-child(4){top:66%;animation-delay:-.4s}
+.chaudron-sparks svg:nth-child(5),.chaudron-sparks svg:nth-child(6){top:3%;margin-inline:14%;animation-delay:-.25s}
+@keyframes chaudronTwinkle{to{transform:scale(.48) rotate(30deg)}}
+
+/* Six different surprises, each still legible as a single frame. */
+.chaudron-word{position:absolute;right:2%;top:6%;transform:rotate(7deg);color:#893859}
+.chaudron-fx{position:absolute;inset:0;pointer-events:none}
+.chaudron-fx i{position:absolute;left:11%;bottom:41%;width:16%;aspect-ratio:1;border-radius:50%}
+.chaudron-fx i:nth-child(2){left:68%;width:23%;animation-delay:-.3s}
+.chaudron-fx i:nth-child(3){left:32%;bottom:32%;width:19%;animation-delay:-.6s}
+[data-reaction="bulles"] i{border:3px solid white;background:radial-gradient(circle at 30% 25%,white 9%,#82eeff80 12%,#799cd5aa 75%);animation:chaudronBubbles 1s infinite}
+[data-reaction="nuage"] i{background:#ff96c1;box-shadow:1em -1em #ffe880,-1em -1em #af87ee;animation:chaudronCloud .95s both}
+[data-reaction="atchoum"] .chaudron-panda{animation:chaudronSneeze .85s}
+[data-reaction="atchoum"] i{background:white;clip-path:polygon(0 0,100% 32%,56% 51%,92% 100%,0 66%);animation:chaudronCloud .5s .35s both}
+[data-reaction="bond"] [data-pot]{animation:chaudronLeap .49s 2}
+[data-reaction="louche"] .chaudron-panda{animation:chaudronDizzy .5s 2}
+[data-reaction="fuite"] .chaudron-slots span{animation:chaudronRun .96s both;background:#fff}
+[data-reaction="fuite"] .chaudron-slots span+span{--way:1}
+@keyframes chaudronBubbles{to{transform:translateY(-230%) scale(1.3);opacity:0}}
+@keyframes chaudronCloud{from{transform:scale(.1)}70%{transform:translateY(-35%) scale(1.6)}to{transform:scale(2);opacity:0}}
+@keyframes chaudronSneeze{35%{transform:rotate(-18deg)}50%,70%{transform:translateY(12%) rotate(18deg) scale(1.12)}}
+@keyframes chaudronLeap{45%{transform:translateY(-23%) rotate(-8deg)}80%{transform:scale(1.1,.85)}}
+@keyframes chaudronDizzy{25%{transform:rotate(-12deg) scale(1.18)}75%{transform:rotate(12deg) scale(1.18)}}
+@keyframes chaudronRun{50%{transform:translate(calc(var(--way,-1)*140%),-165%) rotate(180deg)}to{transform:translate(calc(var(--way,-1)*170%),90%) rotate(360deg) scale(.5)}}
+
+.chaudron-book{grid-template-rows:auto clamp(55px,12dvh,100px) minmax(0,1fr);background:#fff0d4}
+.chaudron-pair{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:bold;font-size:1.3rem}
+.chaudron-pair span{height:100%;aspect-ratio:1;max-width:22vw}
+.chaudron-pages{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));grid-auto-rows:1fr;gap:4px;min-height:0}
+.chaudron-pages button{border-radius:24%;position:relative}
+.chaudron-pages button svg{position:absolute;inset:0}
+.chaudron-pages button[aria-pressed=true]{background:#ffdf69;border-color:#ad653c}
+.chaudron-pages button:disabled{opacity:1;background:#f8e6c6;border-color:transparent;box-shadow:none}
+.chaudron-pages button:disabled svg{filter:brightness(0);opacity:.23}
+@media(min-width:560px){.chaudron-pages{grid-template-columns:repeat(9,minmax(44px,1fr))}}
+@media(min-width:460px) and (orientation:landscape){
+    .chaudron:not(.chaudron-book){grid-template-columns:minmax(0,1fr) max(260px,49%);grid-template-rows:auto 1fr}
+    .chaudron:not(.chaudron-book) header{grid-column:1/-1}
+    .chaudron-shelf{--cell:clamp(44px,min((48vw - 50px)/var(--cols),(100dvh - 135px)/var(--rows)),115px);align-self:center}
+}
+@media(max-height:520px) and (orientation:landscape){
+    .chaudron header{height:48px}
+    .chaudron [data-dream]{height:48px}
+    .chaudron-book{grid-template-rows:48px minmax(0,1fr);grid-template-columns:30% 1fr}
+    .chaudron-book header{grid-column:1}
+    .chaudron-book .chaudron-count{font-size:14px;gap:2px}
+    .chaudron-book .chaudron-count svg{width:1.5em}
+    .chaudron-pair{flex-direction:column;gap:0}
+    .chaudron-pair span{height:26%}
+    .chaudron-pages{grid-area:1/2/3/3;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));grid-auto-rows:minmax(44px,1fr);overflow-y:auto}
+}
+@media(prefers-reduced-motion:reduce){
+    .chaudron *{animation:none!important;transition:none!important}
+    .chaudron-sparks{display:none}
+}

@@ -22,6 +22,8 @@ const PUZZLE = ['scripts/check-precache.js', 'src/engines/puzzle/index.ts', 'src
 // The same commit restricted to the game itself: only the puzzle is touched.
 const PUZZLE_ONLY = PUZZLE.filter(f => /puzzle/.test(f));
 // A shared module used by three games (static import graph): their specs in full.
+const SPEECH = ['src/shell/speech.ts'];
+// The drag helper now crosses the threshold for short tests.
 const DRAG = ['src/shell/drag.ts'];
 // A shared module used by every game: one short test per game, never their eleven spec sets.
 const ILLUSTRATION = ['src/ui/illustration.ts'];
@@ -56,10 +58,20 @@ test('painted scenes 1.3.0 (ecf0b32..09b7347): the precache check adds the offli
     notFull(r);
 });
 test('shared module used by three games: N2, their specs in full and home', () => {
+    const r = select(SPEECH, root);
+    assert.equal(r.level, 'N2');
+    assert.deepEqual(r.games, ['go', 'motscroises', 'motsmeles']);
+    assert.deepEqual([...r.specs].sort(), [...light, ...['go', 'motscroises', 'motsmeles'].flatMap(id => GAME_SPECS[id]).map(path)].sort());
+});
+test('the drag helper reaches four games: N2, their four short tests and home', () => {
     const r = select(DRAG, root);
     assert.equal(r.level, 'N2');
-    assert.deepEqual(r.games, ['atelier', 'ranger', 'suites']);
-    assert.deepEqual([...r.specs].sort(), [...light, ...['atelier', 'ranger', 'suites'].flatMap(id => GAME_SPECS[id]).map(path)].sort());
+    assert.deepEqual(r.games, ['atelier', 'chaudron', 'ranger', 'suites']);
+    const short = r.games.map(id => {
+        const [spec, title] = SMOKE_TESTS[id];
+        return `${path(spec)}:${testLine(root, spec, title)}`;
+    });
+    assert.deepEqual([...r.specs].sort(), [...light, ...short].sort());
 });
 test('shared module used by every game: N2, one short test per game', () => {
     const r = select(ILLUSTRATION, root);

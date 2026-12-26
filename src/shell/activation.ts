@@ -10,7 +10,7 @@ export function recordActivation(target: string, type: string, accepted: boolean
 type ActivationKey = string | (() => string);
 interface TargetState { last: number; compatibilityUntil: number }
 const targets = new Map<string, TargetState>();
-const bindings = new WeakMap<HTMLElement, { action: () => void; key: ActivationKey }>();
+const bindings = new WeakMap<HTMLElement, { action: () => void; key: ActivationKey; busy?: () => boolean }>();
 function compatibilityClick(key: string): void {
     const state = targets.get(key) ?? { last: -Infinity, compatibilityUntil: -Infinity };
     state.compatibilityUntil = performance.now() + 350; targets.set(key, state);
@@ -26,10 +26,10 @@ export function acceptActivation(key: string, type: string, tap = true): boolean
 }
 /** Release commits once; browser compatibility clicks never commit a touch again. */
 let anonymousTarget = 0;
-export function bindAction(element: HTMLElement, action: () => void, key: ActivationKey = element.id || `action-${++anonymousTarget}`): void {
+export function bindAction(element: HTMLElement, action: () => void, key: ActivationKey = element.id || `action-${++anonymousTarget}`, busy?: () => boolean): void {
     const existing = bindings.get(element);
-    if (existing) { existing.action = action; existing.key = key; return; }
-    const binding = { action, key }; bindings.set(element, binding);
+    if (existing) { existing.action = action; existing.key = key; existing.busy = busy; return; }
+    const binding = { action, key, busy }; bindings.set(element, binding);
     let touch: { id: number; x: number; y: number; moved: boolean; rect: Rect; key: string } | undefined;
     const currentKey = (): string => typeof binding.key === 'function' ? binding.key() : binding.key;
     let touchClickUntil = -Infinity;
@@ -51,6 +51,7 @@ export function bindAction(element: HTMLElement, action: () => void, key: Activa
         if (start.moved || Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 12 || distanceToZone({ x: event.clientX, y: event.clientY }, start.rect) !== 0) {
             recordActivation(start.key, event.type, false, 'drag-or-outside'); return;
         }
+        if (binding.busy?.()) return recordActivation(start.key, event.type, false, 'busy');
         if (acceptActivation(start.key, event.type)) binding.action();
     });
     for (const name of ['pointercancel', 'lostpointercapture'] as const) element.addEventListener(name, event => {
@@ -61,6 +62,7 @@ export function bindAction(element: HTMLElement, action: () => void, key: Activa
         if (event.detail !== 0 && (event.pointerType === 'touch' || performance.now() <= touchClickUntil || performance.now() <= (targets.get(currentKey())?.compatibilityUntil ?? -Infinity))) {
             recordActivation(currentKey(), event.type, false, 'compatibility-click'); return;
         }
+        if (binding.busy?.()) return recordActivation(currentKey(), event.type, false, 'busy');
         recordActivation(currentKey(), event.type, true, event.detail === 0 ? 'keyboard' : 'mouse'); binding.action();
     };
 }
