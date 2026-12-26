@@ -68,8 +68,8 @@ const tart = plate + path('M9 47Q47 15 91 47L79 77Q46 89 18 75Z', toast)
 const berries = at(berry, 49, 29, .5) + at(berry, 29, 49, .47, -22) + at(berry, 69, 47, .5, 24);
 const puff = path('M12 60Q1 41 24 34Q31 12 50 23Q74 11 78 35Q104 50 83 70Q54 92 21 73Z', '#ffb346')
     + line('M30 50Q38 32 56 42L68 55', cream, 8);
-const bread = path('M7 56C6 3 92 1 93 56Q95 87 51 84Q6 88 7 56Z', '#eea34e')
-    + line('M19 44L35 51M32 29L52 43M54 25L70 40', cream, 8);
+const bread = path('M5 60C5 37 27 27 52 26C78 25 96 39 95 59Q94 80 50 80Q6 80 5 60Z', '#eea34e')
+    + line('M27 40Q35 46 34 57M47 35Q55 42 54 54M67 36Q75 43 74 55', '#fff0ca', 7);
 const slice = path('M18 45Q-5 20 31 14Q65 6 83 21Q95 34 82 45V83H18Z', '#ffdb91')
     + line('M27 44Q15 20 51 23Q84 23 73 44V74H27Z', toast, 6);
 const fondue = line('M8 48Q3 69 23 62M92 48Q97 69 77 62', ink, 7)
@@ -102,12 +102,12 @@ const meals: Record<string, string> = {
         + path('M19 45H81V80H19Z', cream) + at(tomato, 50, 62, .45) + path('M21 11H79V28H21Z', green),
     soupe: steam + bowl('#ef6642', swirl(cream)),
     'salade-de-tomates': bowl(green, at(redSlice, 31, 40, .5) + at(redSlice, 69, 37, .54)
-        + path('M41 43L63 47L59 63L37 59Z', cream) + at(leaf, 57, 27, .64, -25)),
+        + path('M41 43L63 47L59 63L37 59Z', cream) + at(leaf, 57, 38, .64, -25)),
     'tomate-en-chocolat': tomato + sauce(cocoa) + cap + face,
     compote: bowl('#ffd57e', swirl(cream) + at(apple, 68, 28, .52), pink),
     'pomme-au-chocolat': apple + line('M49 32L42 6', toast, 7) + at(sauce(cocoa), 50, 57, .9)
         + line('M34 37l4 3M56 39l4 -4M69 36l3 2', cream, 4),
-    pain: at(bread, 50, 51, 1, -22),
+    pain: at(bread, 50, 53, 1, -8),
     pizza: path('M9 29Q44 0 91 23L52 93Z', gold) + line('M10 27Q44 5 90 23', toast, 12)
         + oval(37, 39, 10, red) + oval(66, 32, 8, red) + oval(51, 64, 8, red) + spot(58, 47, 5, green),
     'tarte-aux-pommes': tart + row(5, i => at(path('M33 8Q104 55 32 91Q55 50 33 8Z', '#ffe28f')
@@ -121,8 +121,8 @@ const meals: Record<string, string> = {
         + line('M22 34l9 3M45 30l9 2M42 45l8 -3M65 41l10 -5', toast, 7),
     'soupe-aux-nouilles': bowl('#f9ad55', at(curls(cream), 45, 37, .76) + line('M32 17L85 8M35 21L91 15', ink, 4)),
     'nouilles-au-chocolat': plate + curls(cocoa) + at(bar, 54, 27, .45, 20) + face,
-    'croque-monsieur': at(slice, 50, 54, .96, -12) + path('M6 29L91 18L83 84L15 91Z', gold)
-        + at(slice, 51, 43, .88, 8) + line('M33 29L62 60M53 30L69 48', toast, 5),
+    'croque-monsieur': at(slice, 56, 58, .86) + path('M12 58H88V68Q83 80 78 69Q73 64 68 72Q62 92 55 73Q50 66 44 72Q38 82 32 71L12 68Z', gold)
+        + at(slice, 45, 43, .86) + line('M32 34L56 52M45 29L62 42', toast, 5),
     'pain-perdu': plate + at(slice, 46, 49, .85, -18) + at(sauce('#cb6925'), 44, 49, .76)
         + path('M27 33L50 24L61 41L37 51Z', cream),
     'crepe-au-chocolat': crepe + line('M28 47L44 55L47 33L64 58L70 36', cocoa, 7) + at(bar, 64, 26, .4, 25),
