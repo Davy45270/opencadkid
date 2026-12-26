@@ -15,7 +15,9 @@ function compatibilityClick(key: string): void {
     const state = targets.get(key) ?? { last: -Infinity, compatibilityUntil: -Infinity };
     state.compatibilityUntil = performance.now() + 350; targets.set(key, state);
 }
-export function resetActivations(): void { targets.clear(); }
+// A plain MouseEvent can land on a different button rendered under the finger.
+let release: { x: number; y: number; until: number } | undefined;
+export function resetActivations(): void { targets.clear(); release = undefined; }
 /** Debounce only the same logical target, including the state that gives the gesture its meaning. */
 export function acceptActivation(key: string, type: string, tap = true): boolean {
     const now = performance.now(), state = targets.get(key) ?? { last: -Infinity, compatibilityUntil: -Infinity };
@@ -35,6 +37,7 @@ export function bindAction(element: HTMLElement, action: () => void, key: Activa
     let touchClickUntil = -Infinity;
     element.addEventListener('pointerdown', event => {
         if (event.pointerType !== 'touch') {
+            release = undefined;
             touchClickUntil = -Infinity;
             const state = targets.get(currentKey()); if (state) state.compatibilityUntil = -Infinity;
             return;
@@ -48,6 +51,7 @@ export function bindAction(element: HTMLElement, action: () => void, key: Activa
     element.addEventListener('pointerup', event => {
         if (!touch || touch.id !== event.pointerId) return;
         const start = touch; touch = undefined; touchClickUntil = performance.now() + 350; compatibilityClick(start.key);
+        release = { x: event.clientX, y: event.clientY, until: touchClickUntil };
         if (start.moved || Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 12 || distanceToZone({ x: event.clientX, y: event.clientY }, start.rect) !== 0) {
             recordActivation(start.key, event.type, false, 'drag-or-outside'); return;
         }
@@ -59,7 +63,9 @@ export function bindAction(element: HTMLElement, action: () => void, key: Activa
         touch = undefined; touchClickUntil = performance.now() + 350; compatibilityClick(currentKey()); recordActivation(currentKey(), name, false, 'cancelled');
     });
     element.onclick = event => {
-        if (event.detail !== 0 && (event.pointerType === 'touch' || performance.now() <= touchClickUntil || performance.now() <= (targets.get(currentKey())?.compatibilityUntil ?? -Infinity))) {
+        const now = performance.now();
+        const redirected = !event.pointerType && release && now <= release.until && distanceToZone(release, element.getBoundingClientRect()) === 0;
+        if (event.detail !== 0 && (event.pointerType === 'touch' || redirected || now <= touchClickUntil || now <= (targets.get(currentKey())?.compatibilityUntil ?? -Infinity))) {
             recordActivation(currentKey(), event.type, false, 'compatibility-click'); return;
         }
         if (binding.busy?.()) return recordActivation(currentKey(), event.type, false, 'busy');
