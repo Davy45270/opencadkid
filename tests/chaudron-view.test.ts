@@ -186,7 +186,8 @@ it('fits the book columns in the space beside the recipe on a short phone', () =
 
 // Exercise the actual controller, including replacement buttons and the shared touch binding.
 class Button extends EventTarget {
-    dataset: { item?: string };
+    dataset: { item?: string; dish?: string };
+    scrollTop = 0;
     style = { transform: '' };
     classList = { add: vi.fn(), remove: vi.fn() };
     constructor(item?: string, private x = 0) { super(); this.dataset = { item }; }
@@ -194,9 +195,9 @@ class Button extends EventTarget {
     setPointerCapture() {}
     hasPointerCapture() { return false; }
     focus() {}
-    send(type: string, dx = 0, pointerId = 1) {
+    send(type: string, dx = 0, pointerId = 1, detail = 0) {
         const event = Object.assign(new Event(type), { pointerId, isPrimary: pointerId === 1,
-            button: 0, pointerType: 'touch', clientX: 30 + dx, clientY: 30, detail: 0 });
+            button: 0, pointerType: 'touch', clientX: 30 + dx, clientY: 30, detail });
         this.dispatchEvent(event);
         const handler = Reflect.get(this, 'on' + type) as ((e: Event) => void) | undefined;
         handler?.(event);
@@ -212,12 +213,19 @@ class Kitchen extends EventTarget {
         this.html = html;
         this.buttons.clear();
         for (const selector of ['#back', '#listen', '[data-book]', '[data-dream]']) this.buttons.set(selector, new Button());
+        if (html.includes('chaudron-pages')) this.buttons.set('.chaudron-pages', new Button());
+        for (const [, id] of html.matchAll(/data-dish="([^"]+)"[^>]+aria-pressed/g)) {
+            const dish = new Button();
+            dish.dataset.dish = id;
+            this.buttons.set(`[data-dish="${id}"]`, dish);
+        }
         if (html.includes('data-take')) this.buttons.set('[data-take]', new Button());
         this.buttons.set('[data-pot]', new Button(undefined, 100));
         for (const [, id] of html.matchAll(/data-item="([^"]+)"/g)) this.buttons.set(id!, new Button(id));
     }
     querySelector(selector: string) { return this.buttons.get(selector); }
     querySelectorAll(selector: string) {
+        if (selector === '[data-dish]:enabled') return [...this.buttons.values()].filter(b => b.dataset.dish);
         return selector === '[data-item]' ? [...this.buttons.values()].filter(b => b.dataset.item) : [];
     }
 }
@@ -232,14 +240,14 @@ function play(storage: StoragePort | undefined) {
     let dispose = show();
     const button = (id: string) => root.buttons.get(id)!;
     const mix = (a: string, b: string) => { button(a).tap(); button(b).tap(); };
-    return { root, session, button, mix, speak, resume() { dispose(); dispose = show(); } };
+    return { root, session, button, mix, speak, dispose: () => dispose(), resume: () => { dispose(); dispose = show(); } };
 }
 
 describe('mounted cauldron', () => {
     beforeEach(() => {
         vi.useFakeTimers();
         vi.stubGlobal('HTMLButtonElement', Button);
-        vi.stubGlobal('window', globalThis);
+        vi.stubGlobal('window', Object.assign(new EventTarget(), { setTimeout }));
         vi.clearAllMocks();
         resetActivations();
     });
@@ -321,6 +329,102 @@ describe('mounted cauldron', () => {
         expect(b.session.state.found).toEqual(['compote', 'pate']);
         b.mix('oeuf', 'lait');
         expect(readRecords(disk).found).toEqual(['compote', 'pate', 'flan']);
+    });
+
+    it('forgets pending dough saved then erased in another tab during the reveal', () => {
+        const disk = sharedBook(['cookie']), storage = { ...disk };
+        const { mix, button, resume } = play(storage);
+        storage.setItem = () => { throw new Error('Full'); };
+        mix('farine', 'eau');
+        const milk = button('lait');
+        writeRecords(disk, { found: ['cookie', 'pate'] });
+        window.dispatchEvent(Object.assign(new Event('storage'), { key: RECORDS_KEY }));
+        writeRecords(disk, { found: [] });
+        window.dispatchEvent(Object.assign(new Event('storage'), { key: RECORDS_KEY }));
+        expect(button('lait')).toBe(milk);
+        storage.setItem = (key, value) => disk.setItem(key, value);
+        resume();
+        mix('oeuf', 'lait');
+        expect(readRecords(disk).found).toEqual(['flan']);
+    });
+
+    it('reads only its own storage events while mounted without interrupting a drag', () => {
+        const storage = sharedBook(), { button, dispose } = play(storage);
+        const milk = button('lait');
+        milk.send('pointerdown');
+        milk.send('pointermove', 20);
+        const read = vi.spyOn(storage, 'getItem');
+        writeRecords(storage, { found: ['cookie'] });
+        window.dispatchEvent(Object.assign(new Event('storage'), { key: 'other' }));
+        expect(read).not.toHaveBeenCalled();
+        window.dispatchEvent(Object.assign(new Event('storage'), { key: RECORDS_KEY }));
+        expect(button('lait')).toBe(milk);
+        expect(read).toHaveBeenCalledTimes(1);
+        dispose();
+        window.dispatchEvent(Object.assign(new Event('storage'), { key: RECORDS_KEY }));
+        expect(read).toHaveBeenCalledTimes(1);
+    });
+
+    it('rereads the book on opening, keeps scroll on selection and clears an erased recipe', () => {
+        const storage = sharedBook(['cookie']), { button, session, root } = play(storage);
+        writeRecords(storage, { found: ['cookie', 'flan'] });
+        button('[data-book]').tap();
+        expect(session.state.found).toEqual(['cookie', 'flan']);
+        button('.chaudron-pages').scrollTop = 180;
+        button('[data-dish="flan"]').tap();
+        expect(button('.chaudron-pages').scrollTop).toBe(180);
+        expect(session.selected).toBe('flan');
+        expect(root.html).toContain('data-part="flan"');
+        writeRecords(storage, { found: ['cookie'] });
+        window.dispatchEvent(Object.assign(new Event('storage'), { key: RECORDS_KEY }));
+        expect(session.state.found).toEqual(['cookie']);
+        expect(session.selected).toBeNull();
+        expect(root.html).not.toContain('data-part=');
+    });
+
+    it.each(['pointercancel', 'lostpointercapture'])('records a drag refused on %s', type => {
+        const { root, button } = play(sharedBook());
+        button('lait').send('pointerdown');
+        button('lait').send('pointermove', 20);
+        root.ownerDocument.dispatchEvent(Object.assign(new Event(type), { pointerId: 1 }));
+        expect(activationEvents().at(-1)).toMatchObject({ target: 'chaudron:item:lait', type, accepted: false, reason: 'cancelled' });
+    });
+
+    it('records a refused compatibility click after an ingredient tap', () => {
+        const { button } = play(sharedBook());
+        button('lait').tap();
+        button('lait').send('click', 0, 1, 1);
+        expect(activationEvents().at(-1)).toMatchObject({ target: 'chaudron:item:lait', type: 'click', accepted: false, reason: 'compatibility-click' });
+    });
+
+    it('refuses commands during a reveal without debouncing the next book tap', () => {
+        const { button, session } = play(sharedBook());
+        button('farine').tap();
+        const take = button('[data-take]');
+        take.send('pointerdown');
+        button('eau').tap();
+        vi.advanceTimersByTime(1450);
+        take.send('pointerup');
+        button('[data-dream]').tap();
+        button('#listen').send('click');
+        button('[data-book]').tap();
+        expect(session.screen).toBe('play');
+        expect.soft(activationEvents().slice(-4)).toMatchObject(['take:farine', '[data-dream]', '#listen', '[data-book]'].map(
+            key => ({ target: `chaudron:play:${key}`, accepted: false, reason: 'busy' })));
+        vi.advanceTimersByTime(200);
+        button('[data-book]').tap();
+        expect(session.screen).toBe('book');
+    });
+
+    it('does not extend the final 100 ms of a reveal', () => {
+        const { root, mix } = play(sharedBook());
+        mix('farine', 'eau');
+        vi.advanceTimersByTime(1450);
+        root.dispatchEvent(new Event('pointerdown'));
+        vi.advanceTimersByTime(99);
+        expect(root.html).toContain('data-result="pate"');
+        vi.advanceTimersByTime(1);
+        expect(root.html).not.toContain('data-result');
     });
 
     it('takes flour and milk back at the same instant', () => {

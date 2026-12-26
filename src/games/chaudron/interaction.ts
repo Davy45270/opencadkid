@@ -60,11 +60,13 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
     speak: (parts: string[], rate?: number) => void, sound: () => boolean, home: () => void): () => void {
     const t = labels[locale];
     let drag: Drag | undefined, busy: Mix | undefined, timer: number | undefined, endAt = 0;
-    const gestures = bindDragEnd(root.ownerDocument, () => drag, () => { drag = undefined; });
+    const gestures = bindDragEnd(root.ownerDocument, () => drag, () => { drag = undefined; }, reason => {
+        if (drag) recordActivation(`chaudron:item:${drag.element.dataset.item}`, reason, false, 'cancelled');
+    });
     const button = (selector: string) => root.querySelector<HTMLButtonElement>(selector);
     const bind = (selector: string, action: () => void, key = selector) => {
         const el = button(selector);
-        if (el) bindAction(el, () => { if (!drag && !busy) action(); }, `chaudron:${session.screen}:${key}`);
+        if (el) bindAction(el, action, `chaudron:${session.screen}:${key}`, () => !!busy || !!drag);
     };
     const finish = () => { busy = undefined; draw(); };
     // A skip consumes the gesture, including the tail of a burst of taps.
@@ -173,9 +175,18 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         if (restore) button(restore)?.focus({ preventScroll: true });
     }
     refresh(session, readRecords(storage));
+    const onStorage = (event: StorageEvent) => {
+        if (event.key !== RECORDS_KEY) return;
+        if (drag) { load(storage); return; }
+        const previous = session.state;
+        refresh(session, readRecords(storage));
+        if (!busy && previous !== session.state) draw();
+    };
+    window.addEventListener('storage', onStorage);
     root.addEventListener('pointerdown', shorten, true);
     draw();
     return () => {
+        window.removeEventListener('storage', onStorage);
         root.removeEventListener('pointerdown', shorten, true);
         gestures.dispose();
         clearTimeout(timer);
