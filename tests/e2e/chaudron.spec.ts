@@ -3,6 +3,7 @@ import { dishes, reactions, recipes, type State } from '../../src/engines/chaudr
 import { clearSpeech, expect, media, passGate, prepare, test } from './helpers';
 
 test.use({ hasTouch: true });
+const shortPhones = [[480, 320], [568, 320], [667, 375], [844, 390]] as const;
 const card = '[data-game="chaudron"]';
 const item = (id: string) => `[data-item="${id}"]`;
 const probe = (page: Page) => page.evaluate(() => (window as unknown as {
@@ -140,6 +141,13 @@ test('the book shows silhouettes and reads a known dish with its pair', async ({
     await open(page, ['pate']);
     await page.locator('[data-book]').tap();
     await expect(page.locator('[data-dish][disabled]')).toHaveCount(43);
+    const silhouettes = page.locator('[data-dish]:disabled svg');
+    await expect(silhouettes).toHaveCount(43);
+    expect(await silhouettes.evaluateAll(drawings => drawings.every(el => {
+        const { filter, opacity } = getComputedStyle(el);
+        return filter === 'brightness(0)' && Number(opacity) > 0 && Number(opacity) < .5;
+    }))).toBe(true);
+    await expect(page.locator('[data-dish="pate"] svg')).toHaveCSS('filter', 'none');
     await page.locator('[data-dish="pate"]').tap();
     expect((await media(page)).speech.at(-1)).toBe('pâte');
     for (const id of ['farine', 'eau']) await expect(page.locator(`[data-part="${id}"]`)).toBeVisible();
@@ -151,7 +159,7 @@ test('all nineteen targets fit without scrolling or overlap even with wide type'
     await open(page, dishes.slice(0, -1));
     await page.addStyleTag({ content: '*{font-family:"DejaVu Sans",Verdana,sans-serif !important}' });
     await expect(page.locator('[data-item]')).toHaveCount(19);
-    for (const [width, height] of [[320, 568], [360, 740], [390, 844], [1280, 800]] as const) {
+    for (const [width, height] of [[320, 568], [360, 740], [390, 844], [1280, 800], ...shortPhones] as const) {
         await page.setViewportSize({ width, height });
         await expect.poll(() => page.evaluate(() => {
             const problems: string[] = [], doc = document.documentElement;
@@ -170,6 +178,38 @@ test('all nineteen targets fit without scrolling or overlap even with wide type'
         }), { message: `${width} × ${height}` }).toEqual([]);
     }
 });
+
+for (const [width, height] of shortPhones) {
+    test(`all dishes are reachable by vertical scrolling alone at ${width} × ${height}`, async ({ page }) => {
+        await open(page, dishes);
+        await page.locator('[data-book]').tap();
+        await expect(page.locator('[data-dish]:enabled')).toHaveCount(44);
+        await page.setViewportSize({ width, height });
+        const problems = await page.locator('.chaudron-pages').evaluate(pages => {
+            const issues: string[] = [];
+            for (const el of [document.documentElement, document.querySelector('.chaudron-book')!, pages]) {
+                if (el.scrollWidth > el.clientWidth) issues.push('horizontal overflow');
+            }
+            const bounds = pages.getBoundingClientRect();
+            for (const dish of pages.querySelectorAll<HTMLButtonElement>('[data-dish]')) {
+                pages.scrollTop += dish.getBoundingClientRect().top - bounds.top;
+                const b = dish.getBoundingClientRect();
+                if (b.width < 44 || b.height < 44 || b.left < 0 || b.right > innerWidth ||
+                    b.top < 0 || b.bottom > innerHeight || b.top < bounds.top - 1 || b.bottom > bounds.bottom + 1 ||
+                    !dish.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))) {
+                    issues.push(dish.dataset.dish!);
+                }
+            }
+            return issues;
+        });
+        expect(problems, `${width} × ${height}`).toEqual([]);
+        await page.locator('[data-dish="banane-au-ketchup"]').tap();
+        await expect(page.locator('[data-part="banane"]')).toBeVisible();
+        await expect(page.locator('[data-dish="banane-au-ketchup"]')).toBeInViewport();
+        await page.locator('[data-dish="flan"]').tap();
+        await expect(page.locator('[data-part="flan"]')).toBeVisible();
+    });
+}
 
 test('all five friends celebrate the last dish and play continues', async ({ page }) => {
     await open(page, dishes.slice(0, -1));
