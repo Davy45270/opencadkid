@@ -155,6 +155,52 @@ for (const delay of [0, 205, 300]) it(`the final Continue cannot click the newly
     expect(level).toBe(5);
 });
 
+it.each([0, 205, 300])('rejects a plain click redirected from Continue to Next after %i ms', delay => {
+    const first = new Button(), next = new Button(), advance = vi.fn();
+    bindAction(first as unknown as HTMLElement, () => bindAction(next as unknown as HTMLElement, advance, 'finished:next'), 'q5:continue');
+    first.send('pointerdown'); first.send('pointerup');
+    vi.advanceTimersByTime(delay);
+    next.send('click', { detail: 1, pointerType: undefined });
+    expect(advance).not.toHaveBeenCalled();
+    expect(activationEvents().at(-1)).toMatchObject({ target: 'finished:next', accepted: false, reason: 'compatibility-click' });
+});
+
+it('still rejects a redirected plain click when the action resets the level', () => {
+    const first = new Button(), next = new Button(), advance = vi.fn();
+    bindAction(first as unknown as HTMLElement, () => { resetActivations(); bindAction(next as unknown as HTMLElement, advance, 'level:fresh'); }, 'level:4');
+    first.send('pointerdown'); first.send('pointerup');
+    vi.advanceTimersByTime(205);
+    next.send('click', { detail: 1, pointerType: undefined });
+    expect(advance).not.toHaveBeenCalled();
+});
+
+it('remembers the first release when a second finger tap follows elsewhere', () => {
+    const first = new Button(), second = new Button(), next = new Button(), advance = vi.fn(), other = vi.fn();
+    second.getBoundingClientRect = () => ({ x: 200, y: 20, width: 130, height: 72 });
+    bindAction(first as unknown as HTMLElement, () => bindAction(next as unknown as HTMLElement, advance, 'c'), 'a');
+    bindAction(second as unknown as HTMLElement, other, 'b');
+    first.send('pointerdown'); first.send('pointerup');
+    vi.advanceTimersByTime(100);
+    second.send('pointerdown', { pointerId: 2, clientX: 265 }); second.send('pointerup', { pointerId: 2, clientX: 265 });
+    expect(other).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(105);
+    next.send('click', { detail: 1, pointerType: undefined });
+    expect(advance).not.toHaveBeenCalled();
+});
+
+it.each(['keyboard', 'screen reader', 'mouse', 'touch'])('accepts a fresh %s action on the next button', input => {
+    const first = new Button(), next = new Button(), advance = vi.fn();
+    bind(first, () => bind(next, advance));
+    first.send('pointerdown'); first.send('pointerup');
+    if (input === 'mouse' || input === 'touch') {
+        next.send('pointerdown', { pointerType: input, pointerId: 2 });
+        next.send('pointerup', { pointerType: input, pointerId: 2 });
+        expect(advance).toHaveBeenCalledTimes(input === 'touch' ? 1 : 0);
+        next.send('click', { detail: 1, pointerType: undefined });
+    } else next.send('click', { detail: 0, pointerType: input === 'keyboard' ? '' : undefined });
+    expect(advance).toHaveBeenCalledTimes(1);
+});
+
 it('memory can reopen a card immediately in the next turn while duplicate touches stay ignored', () => {
     let board = memory.newBoard(6, 73);
     const buttons = board.cards.map(() => new Button());

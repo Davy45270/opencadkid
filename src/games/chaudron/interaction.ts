@@ -55,12 +55,22 @@ export function snapshot(session: Session, root: ParentNode): object {
     return { ...session, busy: !!root.querySelector('[data-result], [data-reaction]'), hint: hint(session.state) };
 }
 
-interface Drag extends DragHandle { x: number; y: number; moved: boolean }
+interface Drag extends DragHandle { x: number; y: number; moved: boolean; book?: Records }
 export function mount(root: HTMLElement, session: Session, locale: Locale, storage: StoragePort | undefined,
     speak: (parts: string[], rate?: number) => void, sound: () => boolean, home: () => void): () => void {
     const t = labels[locale];
     let drag: Drag | undefined, busy: Mix | undefined, timer: number | undefined, endAt = 0;
-    const gestures = bindDragEnd(root.ownerDocument, () => drag, () => { drag = undefined; }, reason => {
+    let disposed = false;
+    const updateBook = (book: Records) => {
+        const previous = session.state;
+        refresh(session, book);
+        if (!disposed && !busy && previous !== session.state) draw();
+    };
+    const gestures = bindDragEnd(root.ownerDocument, () => drag, () => {
+        const book = drag?.book;
+        drag = undefined;
+        if (book) updateBook(book);
+    }, reason => {
         if (drag) recordActivation(`chaudron:item:${drag.element.dataset.item}`, reason, false, 'cancelled');
     });
     const button = (selector: string) => root.querySelector<HTMLButtonElement>(selector);
@@ -177,10 +187,15 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
     refresh(session, readRecords(storage));
     const onStorage = (event: StorageEvent) => {
         if (event.key !== RECORDS_KEY) return;
-        if (drag) { load(storage); return; }
-        const previous = session.state;
-        refresh(session, readRecords(storage));
-        if (!busy && previous !== session.state) draw();
+        // The live book may already have been erased when a save notification arrives.
+        const memory = storage && books.get(storage);
+        if (memory?.pending.length && event.newValue) {
+            const saved = parseRecords(event.newValue);
+            memory.pending = memory.pending.filter(id => !saved.found.includes(id));
+        }
+        const book = readRecords(storage);
+        if (drag) drag.book = book;
+        else updateBook(book);
     };
     window.addEventListener('storage', onStorage);
     root.addEventListener('pointerdown', shorten, true);
@@ -188,6 +203,7 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
     return () => {
         window.removeEventListener('storage', onStorage);
         root.removeEventListener('pointerdown', shorten, true);
+        disposed = true;
         gestures.dispose();
         clearTimeout(timer);
     };

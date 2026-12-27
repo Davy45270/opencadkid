@@ -348,6 +348,40 @@ describe('mounted cauldron', () => {
         expect(readRecords(disk).found).toEqual(['flan']);
     });
 
+    it('honours an erasure even when both storage events arrive after it', () => {
+        const disk = sharedBook(), storage = { ...disk };
+        const { mix } = play(storage);
+        storage.setItem = () => { throw new Error('Full'); };
+        mix('farine', 'eau');
+        const changes = [['pate'], []].map(found => {
+            writeRecords(disk, { found });
+            return Object.assign(new Event('storage'), { key: RECORDS_KEY, newValue: disk.getItem(RECORDS_KEY) });
+        });
+        for (const event of changes) window.dispatchEvent(event);
+        storage.setItem = (key, value) => disk.setItem(key, value);
+        vi.advanceTimersByTime(1600);
+        mix('oeuf', 'lait');
+        expect(readRecords(disk).found).toEqual(['flan']);
+    });
+
+    it.each(['outside', 'pointercancel', 'lostpointercapture', 'dispose'])('applies a deferred erasure after %s', ending => {
+        const storage = sharedBook(['pate']), { button, root, session, dispose } = play(storage);
+        button('pate').tap();
+        const milk = button('lait');
+        milk.send('pointerdown');
+        milk.send('pointermove', 20);
+        writeRecords(storage, { found: [] });
+        window.dispatchEvent(Object.assign(new Event('storage'), { key: RECORDS_KEY, newValue: storage.getItem(RECORDS_KEY) }));
+        expect(button('lait')).toBe(milk);
+        if (ending === 'outside') milk.send('pointerup', 20);
+        else if (ending === 'dispose') dispose();
+        else root.ownerDocument.dispatchEvent(Object.assign(new Event(ending), { pointerId: 1 }));
+        expect(session.state).toMatchObject({ found: [], pot: [] });
+        if (ending === 'dispose') return;
+        expect(root.buttons.has('pate')).toBe(false);
+        expect(root.buttons.has('[data-take]')).toBe(false);
+    });
+
     it('reads only its own storage events while mounted without interrupting a drag', () => {
         const storage = sharedBook(), { button, dispose } = play(storage);
         const milk = button('lait');
