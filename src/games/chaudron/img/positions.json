@@ -1,0 +1,64 @@
+{
+  "deco-balancoire-1": {
+    "x": 68,
+    "y": 18,
+    "largeur": 26
+  },
+  "deco-auvent-1": {
+    "x": 3,
+    "y": 20,
+    "largeur": 60
+  },
+  "deco-enseigne-1": {
+    "x": 25,
+    "y": 13,
+    "largeur": 24
+  },
+  "deco-lanternes-1": {
+    "x": 4,
+    "y": 29,
+    "largeur": 8,
+    "x2": 54
+  },
+  "deco-fleurs-1": {
+    "x": 6,
+    "y": 51,
+    "largeur": 26
+  },
+  "deco-table-1": {
+    "x": 28,
+    "y": 57,
+    "largeur": 51
+  },
+  "deco-balancoire-2": {
+    "x": 68,
+    "y": 18,
+    "largeur": 26
+  },
+  "deco-auvent-2": {
+    "x": 3,
+    "y": 20,
+    "largeur": 60
+  },
+  "deco-enseigne-2": {
+    "x": 25,
+    "y": 13,
+    "largeur": 24
+  },
+  "deco-lanternes-2": {
+    "x": 4,
+    "y": 29,
+    "largeur": 8,
+    "x2": 54
+  },
+  "deco-fleurs-2": {
+    "x": 6,
+    "y": 51,
+    "largeur": 26
+  },
+  "deco-table-2": {
+    "x": 28,
+    "y": 57,
+    "largeur": 51
+  }
+}

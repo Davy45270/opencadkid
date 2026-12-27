@@ -120,7 +120,7 @@ export const SMOKE_TESTS = {
     'autobus': ['autobus', 'a bus whose child is not first is a funny try: the children shake their heads, and nothing moves'],
     'motsmeles': ['motsmeles', 'Word mystery opens a four by four grid with its owl'],
     'motscroises': ['motscroises', 'the crossword opens its first word with its picture'],
-    'chaudron': ['chaudron', 'flour and water make dough for the shelf and the book'],
+    'chaudron': ['chaudron', 'E01 drag the tomatoes together and serve the sauce'],
     'go': ['go', 'the Go teacher opens its first lesson on a small board with a star to touch'],
     'dictee': ['dictee', 'words waiting for review never reach the child: every class waits for an adult review'],
     'atelier': ['atelier-dessin', 'the brush draws over the coloured model, which stays visible under the stroke'],

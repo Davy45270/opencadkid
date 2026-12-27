@@ -1,3 +1,4 @@
+import console from 'node:console';
 import assert from 'node:assert/strict';
 import { URL } from 'node:url';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -35,14 +36,23 @@ for (const url of urls) {
 // Raised to 2,420,000 bytes for the Go teacher, by the owner's decision of 29 November 2026 (up to 3,000,000 allowed,
 // raised to the strict need, rounded up to 10 kB): 2,403,883 bytes measured before the game, 2,412,118 bytes with it.
 // Boubou's cauldron takes the precache from 2,415,862 to 2,427,470 bytes. Round up to the next 10 kB.
-assert(compressed < 2_430_000, `Precache exceeds 2,430,000 bytes gzip: ${compressed} bytes`);
+// The painted board and restaurant take the last playable build from 2,428,255 to 2,911,203 bytes.
+console.log(`Precache: ${compressed} bytes gzip`);
+assert(compressed < 2_920_000, `Precache exceeds 2,920,000 bytes gzip: ${compressed} bytes`);
 // Paintings: six puzzle scenes and the path start sign, hashed WebP files, never precached, each within its 60 kB budget.
 const webp = readdirSync(new URL('assets/', root)).filter(name => name.endsWith('.webp'));
 const props = webp.filter(name => name.startsWith('cherche-'));
 const wordSearch = webp.filter(name => name.startsWith('motsmeles-'));
 const crossword = webp.filter(name => name.startsWith('motscroises-'));
 const shortWords = webp.filter(name => name.startsWith('motscourts-'));
-const assets = webp.filter(name => !props.includes(name) && !wordSearch.includes(name) && !crossword.includes(name) && !shortWords.includes(name));
+const kitchen = webp.filter(name => name.startsWith('chaudron-'));
+assert.equal(kitchen.length, 83, 'Expected the complete kitchen and terrace');
+for (const name of kitchen) {
+    assert(urls.includes(`assets/${name}`), `Cooking image not precached: ${name}`);
+    const limit = name.startsWith('chaudron-fond-') ? 54_414 : 9_976;
+    assert(statSync(new URL(`assets/${name}`, root)).size <= limit, `Cooking image over budget: ${name}`);
+}
+const assets = webp.filter(name => !kitchen.includes(name) && !props.includes(name) && !wordSearch.includes(name) && !crossword.includes(name) && !shortWords.includes(name));
 assert.equal(wordSearch.filter(name => /^motsmeles-(?:chouette|logo)-/.test(name)).length, 2, 'Expected the word-search owl and logo');
 const wordPictures = wordSearch.filter(name => name.startsWith('motsmeles-mot-'));
 assert.equal(wordPictures.length, 21, 'Expected 21 word illustrations');
@@ -62,7 +72,7 @@ for (const name of shortWords) assert(statSync(new URL(`assets/${name}`, root)).
 for (const name of shortWords) assert(urls.includes(`assets/${name}`), `Shared word picture not precached: ${name}`);
 assert.equal(assets.length, 7, `Expected six painted scenes and one start sign, found ${assets.length}`);
 assert.equal(assets.filter(name => /^panneau-[\w-]+\.webp$/.test(name)).length, 1, 'Missing the path start sign');
-assert(!urls.some(url => url.endsWith('.webp') && !/^assets\/(?:cherche|motsmeles|motscroises|motscourts)-/.test(url)), 'Paintings must not be precached');
+assert(!urls.some(url => url.endsWith('.webp') && !/^assets\/(?:chaudron|cherche|motsmeles|motscroises|motscourts)-/.test(url)), 'Paintings must not be precached');
 for (const name of assets) assert(statSync(new URL(`assets/${name}`, root)).size <= 60_000, `Painting over 60 kB: ${name}`);
 // Hide-and-seek props: twenty small WebP files, all precached so a scene is never empty offline, each within 20 kB.
 assert.equal(props.length, 20, `Expected twenty hide-and-seek props, found ${props.length}`);

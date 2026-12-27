@@ -12,7 +12,7 @@ Des petits jeux éducatifs et doux pour les enfants de **4 à 8 ans**, à jouer 
 
 Dans Mystère des mots, une chouette accompagne l’enfant à travers sept niveaux, de la grille 4×4 à la grille 15×15. On peut écouter les mots, puis les sélectionner au doigt, en deux appuis ou au clavier. Vingt et un mots sont illustrés et un indice montre la première lettre d’un mot encore à trouver.
 
-Dans **Le chaudron de Boubou**, touche ou glisse deux ingrédients. Avec de la farine et de l’eau, tu obtiens de la pâte. Et si tu mettais deux fois de la pâte ? Chaque découverte entre dans le livre illustré. Certains plats rejoignent aussi l’étagère pour un autre mélange. Deux œufs peuvent faire éternuer Boubou ! Touche son rêve pour changer d’idée. Après trois mélanges sans recette, les ingrédients à essayer brillent. Au 44ᵉ plat, les cinq amis font la fête et tu peux continuer à cuisiner.
+Dans **Le chaudron de Boubou**, glisse une tomate qui brille sur l’autre, ou touche-les l’une après l’autre. Sers la sauce à Boubou pour gagner ta première pièce. Après trois commandes, choisis une table champignon pour la terrasse. Touche une bulle pour voir le prochain geste, ouvre un sac pour voir tous ses ingrédients d’un coup ou garde tes plats dans le panier. Tu peux découvrir 44 recettes, aménager le restaurant en six étapes et changer les couleurs gratuitement. Toute la cuisine fonctionne hors ligne dès l’installation et tu gardes ton ancien livre de recettes.
 
 Dans Petit Maître Go, Pestouille apprend les premiers pas du go en vingt leçons sur un petit goban : poser une pierre sur un croisement, trouver ses libertés, mettre en atari et se sauver, capturer, relier et couper, puis jouer à l’Atari Go en une et trois pierres contre un panda gentil.
 
