@@ -388,6 +388,43 @@ test('E13 English keyboard play with reduced motion still reveals the dish', asy
     await expect(page.locator('[data-dish="pate"]')).toHaveAccessibleName('dough');
 });
 
+test('the keyboard focus survives every redraw of the basket', async ({ page }) => {
+    await open(page);
+    await page.locator(basket).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.ch-drawer button').first()).toBeFocused();
+    await page.locator('[data-tidy]').focus();
+    await page.keyboard.press('Enter');
+    await page.locator('[data-page]').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-page="0"]')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-page="1"]')).toBeFocused();
+    await page.locator(item('oeuf')).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.ch-drawer button').first()).toBeFocused();
+});
+
+test('a food in hand puts out the hints that would mix it with something else', async ({ page }) => {
+    await open(page);
+    await tap(page, cell(12));
+    await expect(page.locator('[data-cell][data-shine]')).toHaveCount(0);
+    await tap(page, cell(12));
+    await expect(page.locator('[data-cell][data-shine]')).toHaveCount(2);
+    await tap(page, cell(8));
+    await expect(page.locator('[data-cell][data-shine]')).toHaveCount(2);
+});
+
+test('two quick taps in the basket give the same food twice', async ({ page }) => {
+    await open(page);
+    await tap(page, basket);
+    await tap(page, '[data-tidy]');
+    const box = await centre(page, item('tomate'));
+    await page.touchscreen.tap(box.x, box.y);
+    await page.touchscreen.tap(box.x, box.y);
+    expect((await probe(page)).state.cells.filter(Boolean).filter(id => id === 'tomate')).toHaveLength(2);
+});
+
 test('E14 secondary touch, cancellation and rotation cannot commit a stray drop', async ({ page }) => {
     await open(page);
     const before = (await probe(page)).state;

@@ -130,9 +130,10 @@ export function take(state: State, item: string): Result {
     return available(state.found).includes(item) ? place(state, item) : refused(state);
 }
 export function fetch(state: State, item: string): Result {
-    const { [item]: count, ...basket } = state.basket;
+    const { [item]: count, ...others } = state.basket;
     if (typeof count !== 'number' || count <= 0) return refused(state);
-    if (count > 1) basket[item] = count - 1;
+    // Keep the order of the basket: the next quick tap must find the same food in the same place.
+    const basket = count > 1 ? { ...state.basket, [item]: count - 1 } : others;
     return place({ ...state, basket }, item);
 }
 

@@ -542,6 +542,17 @@ describe('mounted cauldron', () => {
         expect(chime).toHaveBeenCalledTimes(2);
     });
 
+    it('drops what it could not save when a parent erased everything while the game was closed', () => {
+        const storage = sharedBook(['cookie']), disk = { ...storage };
+        const b = play(storage);
+        storage.setItem = () => { throw new Error('Full'); };
+        b.mix('farine', 'eau');
+        writeRecords(disk, { found: [] });
+        storage.setItem = (key, value) => disk.setItem(key, value);
+        expect(newSession(storage, 1).state.found).toEqual([]);
+        expect(readRecords(storage).found).toEqual([]);
+    });
+
     it('speaks the order and next step and accepts two immediate taps on the same bag item', () => {
         const { root, session, button, speak, mix } = play(sharedBook());
         button('#listen').send('click');

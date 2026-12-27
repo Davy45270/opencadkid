@@ -47,7 +47,11 @@ function readBoard(storage?: StoragePort) {
     let memory = boards.get(key) ?? { disk: null, raw: null };
     try {
         const disk = storage?.getItem(BOARD_KEY) ?? null;
-        if (disk !== memory.disk) memory = { disk, raw: disk };
+        if (disk !== memory.disk) {
+            memory = { disk, raw: disk };
+            // A parent erased everything in another tab: what this tab could not save goes too.
+            if (disk === 'null') acknowledge(storage, null);
+        }
         boards.set(key, memory);
         return { raw: memory.raw, readable: true };
     } catch { return { raw: memory.raw, readable: false }; }
@@ -64,7 +68,7 @@ function writeBoard(storage: StoragePort | undefined, raw: string, readable: boo
     boards.set(key, { raw, disk });
 }
 export function readGame(storage: StoragePort | undefined, seed: number) {
-    const book = load(storage), board = readBoard(storage);
+    const board = readBoard(storage), book = load(storage);
     return { state: parseSave(board.raw, book.found, seed), raw: board.raw };
 }
 export function acknowledge(storage: StoragePort | undefined, raw: string | null) {

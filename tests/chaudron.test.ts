@@ -198,6 +198,10 @@ describe('the basket', () => {
         expect(back.state.basket).toEqual({});
         for (const r of [fetch(back.state, 'pate'), fetch(back.state, 'constructor'), store(back.state, 3), store({ ...back.state, shut: [0] }, 0)]) expect(r.event).toEqual({ kind: 'refused' });
     });
+    it('T11b keeps its order while a pile goes down', () => {
+        const s = { ...board({}), basket: { tomate: 2, pain: 1 } };
+        expect(Object.keys(fetch(s, 'tomate').state.basket)).toEqual(['tomate', 'pain']);
+    });
     it('T12 a full board tidies its oldest items by itself, five cells free before the new one lands', () => {
         for (const act of [(s: State) => take(s, 'eau'), (s: State) => fetch(s, 'pain')]) {
             const s = { ...full('flan', ALL), basket: { pain: 1 } }, r = act(s);

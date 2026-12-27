@@ -202,7 +202,12 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         root.innerHTML = session.screen === 'book' ? bookView(s, locale, session.selected)
             : session.screen === 'restaurant' ? restaurantView(s, locale, style, event) : gameView(s, locale, ui, event);
         root.querySelectorAll<HTMLButtonElement>('button:enabled').forEach(bind);
-        if (restore) find(restore)?.focus({ preventScroll: true });
+        if (restore) {
+            // A new page or an emptied basket place: stay close by.
+            const next = find(restore) ?? (restore.startsWith('[data-page') ? find('[data-page]') : null)
+                ?? find('.ch-drawer button') ?? find('[data-kitchen],[data-bag="panier"]');
+            next?.focus({ preventScroll: true });
+        }
         if (scroll && session.screen === 'book') find('.chaudron-pages')!.scrollTop = scroll;
         if (event) timer = window.setTimeout(() => {
             root.querySelectorAll('.ch-party,.chaudron-fx,[data-thanks],[data-arrived],.ch-flight,[data-opening]').forEach(n => n.remove());

@@ -132,6 +132,8 @@ export function gameView(s: State, locale: Locale, ui: Controls = {}, event?: Ev
     const t = labels[locale], step = guidance(s, ui.guide), hint = step && clue(s, locale, step);
     const next = works[s.works.length], arrived = event?.kind === 'merged' && event.arrived[0];
     const lit = step?.kind === 'merge' ? [step.from, step.to] : step?.kind === 'serve' ? [step.cell] : [];
+    // With another food in hand, a glowing target would lead to a different mix.
+    const quiet = ui.cell !== undefined && !lit.includes(ui.cell);
     const orders = s.orders.map(({ friend: id, dish }, i) => {
         const ready = s.cells.some((c, at) => c === dish && !s.shut.includes(at));
         const show = hint && (ui.guide === i || (ui.guide === undefined && i === 0 && s.misses >= HELP_AFTER));
@@ -152,13 +154,13 @@ export function gameView(s: State, locale: Locale, ui: Controls = {}, event?: Ev
         <div class="ch-board">${trim}${s.cells.map((id, i) => {
             const shut = s.shut.includes(i), merged = event?.kind === 'merged';
             return `<button data-cell="${i}" aria-label="${shut ? t.shut : id ? nameOf(id, locale) : t.empty}"
-                ${shut ? 'disabled' : `aria-pressed="${ui.cell === i}"`}${glow(lit.includes(i))}${merged && event.at === i ? ' data-merged' : ''}>
+                ${shut ? 'disabled' : `aria-pressed="${ui.cell === i}"`}${glow(!quiet && lit.includes(i))}${merged && event.at === i ? ' data-merged' : ''}>
                 ${shut ? image('volet') : id ? food(id) : ''}
                 ${merged && event.opened.includes(i) ? `<span data-opening>${image('volet')}</span>` : ''}</button>`;
         }).join('')}</div>
         ${ui.drawer ? drawer(s, locale, ui.drawer, ui.page ?? 0, hint?.item) : ''}
         <div class="ch-dock">
-            ${(['verger', 'garde-manger', 'panier'] as const).map(id => `<button data-bag="${id}" aria-label="${t[id]}" aria-expanded="${id === ui.drawer}"${glow(id === hint?.source)}>
+            ${(['verger', 'garde-manger', 'panier'] as const).map(id => `<button data-bag="${id}" aria-label="${t[id]}" aria-expanded="${id === ui.drawer}"${glow(!quiet && id === hint?.source)}>
                 ${bag(id)}${arrived && sackOf(arrived) === id ? `<span data-arrived="${arrived}">${food(arrived)}</span>` : ''}
                 ${id === 'panier' && Object.keys(s.basket).length ? `<small>${Object.values(s.basket).reduce((a,b) => a+b)}</small>` : ''}</button>`).join('')}
             <button data-restaurant aria-label="${t.restaurant}"${glow(!!next && s.coins >= next.cost)}>${image('restaurant')}${next ? price(next.cost, s.coins) : ''}</button>
