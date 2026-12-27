@@ -80,16 +80,19 @@ function follow(s: State, step: Step): State {
     if (step.kind === 'fetch') return fetch(s, step.item).state;
     return serve(s, step.order, step.cell).state;
 }
+/** Everything wrong with a state, in one comparison: this runs after each of 15,000 random gestures. */
 function invariants(s: State): void {
-    expect(s.cells).toHaveLength(30);
-    for (const id of owned(s)) expect(nameOf(id, 'fr'), id).not.toBe('');
-    for (const n of Object.values(s.basket)) expect(Number.isInteger(n) && n > 0).toBe(true);
-    expect(s.coins).toBeGreaterThanOrEqual(0);
-    expect(new Set(s.found).size).toBe(s.found.length);
-    expect(s.orders.length).toBe(s.served ? 2 : 1);
-    expect(new Set(s.orders.map(o => o.dish)).size).toBe(s.orders.length);
-    expect(new Set(s.orders.map(o => o.friend)).size).toBe(s.orders.length);
-    for (const o of s.orders) { expect(feasible(s.found)).toContain(o.dish); expect(friends).toContain(o.friend); }
+    const can = feasible(s.found), wrong: string[] = [], check = (ok: boolean, what: string) => { if (!ok) wrong.push(what); };
+    check(s.cells.length === 30, 'cells');
+    check(owned(s).every(id => nameOf(id, 'fr') !== ''), 'unknown item');
+    check(Object.values(s.basket).every(n => Number.isInteger(n) && n > 0), 'basket');
+    check(s.coins >= 0, 'coins');
+    check(new Set(s.found).size === s.found.length, 'book');
+    check(s.orders.length === (s.served ? 2 : 1), 'orders');
+    check(new Set(s.orders.map(o => o.dish)).size === s.orders.length, 'same dish twice');
+    check(new Set(s.orders.map(o => o.friend)).size === s.orders.length, 'same friend twice');
+    check(s.orders.every(o => can.includes(o.dish) && friends.includes(o.friend)), 'impossible order');
+    expect(wrong).toEqual([]);
 }
 
 describe('the recipe book', () => {
@@ -337,12 +340,11 @@ describe('what is saved', () => {
         let s = start([], 6); const random = makeRng(6);
         for (let i = 0; i < 200; i++) { const n = nextStep(s, s.orders[i % s.orders.length]!.dish)!; s = follow(s, n); if (random() < .2) s = tidy(s).state; if (random() < .3) s = build(s, 1).state; }
         expect(parseSave(serialise(s), s.found, 99)).toEqual(s);
-        const { found: _, ...rest } = JSON.parse(serialise(s)); expect(rest).toBeTruthy();
         expect(parseSave(serialise(s), ['flan'], 99).found).toEqual(['flan']);
     });
     it('T24 a damaged game never breaks: it is repaired or starts again, and stays playable', () => {
         const good = JSON.parse(serialise(serve(move(start([], 1), 8, 9).state, 0).state)) as Record<string, unknown>;
-        const bad: unknown[] = [undefined, null, -1, 1.5, 1e999, 'x', [], {}, [null], [[]], { constructor: 1, xyz: 3, pate: -2, pain: 1.5 }, [{ friend: 'x', dish: 'y' }], [{ id: 'table', style: 7 }], Array(30).fill('xyz'), Array(29).fill(null)];
+        const bad: unknown[] = [undefined, null, -1, 1.5, 1e308, 'x', [], {}, [null], [[]], { constructor: 1, xyz: 3, pate: -2, pain: 1.5 }, [{ friend: 'x', dish: 'y' }], [{ id: 'table', style: 7 }], Array(30).fill('xyz'), Array(29).fill(null)];
         const raws = [null, '', '{', 'null', '[]', '3', ...Object.keys(good).flatMap(k => bad.map(v => JSON.stringify({ ...good, [k]: v })))];
         for (const raw of raws) {
             let s = parseSave(raw, [], 5); invariants(s);
