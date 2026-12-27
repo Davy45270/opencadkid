@@ -9,6 +9,9 @@
     { "path": "src/games/chemin/painted/", "maxImage": 60000, "maxSide": 800 },
     { "path": "src/games/cherche/props/", "maxImage": 20000, "maxSide": 256 },
     { "path": "src/games/motscourts/", "maxImage": 40000, "maxSide": 192, "maxTotal": 1520000 },
+    { "path": "src/games/chaudron/img/chaudron-fond-cuisine.webp", "maxImage": 54192, "maxSide": 1280 },
+    { "path": "src/games/chaudron/img/chaudron-fond-terrasse.webp", "maxImage": 54414, "maxSide": 1280 },
+    { "path": "src/games/chaudron/", "maxImage": 9976, "maxSide": 256, "maxTotal": 476504 },
     { "path": "src/games/*/", "maxImage": 20000, "maxSide": 512, "maxTotal": 120000 },
     { "path": "", "maxImage": 20000, "maxSide": 512, "maxTotal": 50000 }
   ]

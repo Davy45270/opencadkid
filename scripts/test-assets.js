@@ -5,7 +5,7 @@ import { Buffer } from 'node:buffer';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { checkBudget, imageSize } from './assets.js';
+import { checkBudget, imageSize, loadBudget } from './assets.js';
 
 function png(width, height, pad = 0) {
     const b = Buffer.alloc(33 + pad);
@@ -67,5 +67,23 @@ test('budgets pass within limits and fail on an image, a side or a group over bu
 
         const strict = checkBudget(root, { rules: [{ path: 'src/games/*/', maxImage: 1e6, maxTotal: 1e6 }], ignore: ['node_modules'] });
         assert.match(strict.failures.join('\n'), /other\/loose\.png: no budget rule/);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('only the two cooking backgrounds get the larger dimensions', () => {
+    const root = mkdtempSync(join(tmpdir(), 'kitchen-test-'));
+    const img = 'src/games/chaudron/img/';
+    try {
+        mkdirSync(join(root, img), { recursive: true });
+        const body = Buffer.alloc(10);
+        body.writeUIntLE(719, 4, 3);
+        body.writeUIntLE(1279, 7, 3);
+        for (const id of ['fond-cuisine', 'fond-terrasse', 'piece']) {
+            writeFileSync(join(root, img, `chaudron-${id}.webp`), riff('VP8X', body));
+        }
+        const { failures, groups } = checkBudget(root, loadBudget());
+        assert.equal(failures.length, 1);
+        assert.match(failures[0], /chaudron-piece.webp: 720×1280 px > 256 px/);
+        assert.equal(groups[0].maxTotal, 476504);
     } finally { rmSync(root, { recursive: true, force: true }); }
 });

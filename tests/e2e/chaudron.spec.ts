@@ -1,170 +1,224 @@
 import type { Page } from '@playwright/test';
-import { dishes, reactions, recipes, type State } from '../../src/engines/chaudron';
+import { dishes, move, reactions, serialise, serve, start, works, type State } from '../../src/engines/chaudron';
 import { clearSpeech, expect, media, passGate, prepare, test } from './helpers';
 
 test.use({ hasTouch: true });
 const shortPhones = [[480, 320], [568, 320], [667, 375], [844, 390]] as const;
 const card = '[data-game="chaudron"]';
+const cell = (i: number) => `[data-cell="${i}"]`;
+const order = (i = 0) => `[data-order="${i}"]`;
 const item = (id: string) => `[data-item="${id}"]`;
+const pantry = '[data-bag="garde-manger"]', basket = '[data-bag="panier"]';
 const probe = (page: Page) => page.evaluate(() => (window as unknown as {
     __kid: { state(): { chaudron: { state: State; busy: boolean } } }
 }).__kid.state().chaudron);
 const ready = async (page: Page) => expect.poll(async () => (await probe(page)).busy).toBe(false);
-async function open(page: Page, found: string[] = [], en = false) {
+const tap = (page: Page, selector: string) => page.locator(selector).tap();
+async function open(page: Page, found: string[] = [], en = false, board?: State) {
     await prepare(page, 1, { sound: false });
-    await page.locator('#back').click();
-    await page.evaluate(({ found, en }) => {
+    await tap(page, '#back');
+    await page.evaluate(({ found, en, raw }) => {
         localStorage.setItem('opencadkid.chaudron.v1', JSON.stringify({ found }));
+        if (raw) localStorage.setItem('opencadkid.chaudron.v2', raw);
         if (en) localStorage.setItem('opencadkid.v1', JSON.stringify({ version: 1, locale: 'en', voice: true, sound: false, records: {} }));
-    }, { found, en });
+    }, { found, en, raw: board && serialise(board) });
     if (en) await page.reload();
     await clearSpeech(page);
-    await page.locator(card).tap();
+    await tap(page, card);
 }
-async function mix(page: Page, a: string, b: string) {
-    await page.locator(item(a)).tap();
-    await page.locator(item(b)).tap();
+async function mix(page: Page, a: number, b: number) {
+    await tap(page, cell(a));
+    await tap(page, cell(b));
 }
 async function centre(page: Page, selector: string) {
     const box = (await page.locator(selector).boundingBox())!;
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 // Chromium sends captured pointer events and the compatibility click as on the phone.
-async function drag(page: Page, id: string, target = '[data-pot]') {
-    const from = await centre(page, item(id)), to = await centre(page, target);
+async function drag(page: Page, id: string, target: string) {
+    const from = await centre(page, id), to = await centre(page, target);
     const client = await page.context().newCDPSession(page);
     try {
         await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+        if (id === target) await client.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:[{ x:from.x-40, y:from.y }] });
         for (let i = 1; i <= 5; i++) await client.send('Input.dispatchTouchEvent', { type: 'touchMove',
             touchPoints: [{ x: from.x + (to.x - from.x) * i / 5, y: from.y + (to.y - from.y) * i / 5 }] });
         await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     } finally { await client.detach(); }
 }
 
-test('flour and water make dough for the shelf and the book', async ({ page }) => {
+test('E01 drag the tomatoes together and serve the sauce', async ({ page }) => {
     await open(page);
-    expect((await media(page)).speech.join(' ')).toContain('deux ingrédients');
-    await mix(page, 'farine', 'eau');
-    await expect(page.locator('[data-result="pate"]')).toBeVisible();
-    expect((await media(page)).speech.slice(-3)).toEqual(['farine', 'eau', 'pâte']);
+    expect((await media(page)).speech.join(' ')).toContain('tomate');
+    await expect(page.locator('[data-cell][data-shine]')).toHaveCount(2);
+    await drag(page, cell(8), cell(9));
+    await expect(page.locator('[data-result="sauce-tomate"]')).toBeVisible();
+    await expect(page.locator(cell(4))).toBeEnabled();
+    await expect(page.locator(cell(4) + ' > img')).toHaveAttribute('src', /aliment-farine/);
     await expect(page.locator('[data-book]')).toHaveText('1 / 44');
-    await expect(page.locator('[data-item="pate"][data-arrived]')).toBeVisible();
-    await page.locator('[data-result]').tap();
-    await ready(page);
+    await drag(page, cell(9), '.ch-bubble');
+    const { state } = await probe(page);
+    expect(state.cells[9]).toBeNull();
+    expect(state).toMatchObject({ served: 1, coins: 1, found: ['sauce-tomate'] });
+    await expect(page.locator('[data-order]')).toHaveCount(2);
+    await expect(page.locator('[data-coins]')).toHaveText('1');
 });
 
-test('both ingredients can be dragged with a finger', async ({ page }) => {
+test('E02 two taps mix and a tap on the friend serves, even during the reveal', async ({ page }) => {
     await open(page);
-    await drag(page, 'farine');
-    expect((await probe(page)).state.pot).toEqual(['farine']);
-    await drag(page, 'eau');
-    await expect(page.locator('[data-result="pate"]')).toBeVisible();
+    await mix(page, 8, 9);
+    expect((await media(page)).speech.slice(-3)).toEqual(['tomate', 'tomate', 'sauce tomate']);
+    await tap(page, cell(9));
+    await tap(page, '.ch-guest');
+    expect((await probe(page)).state).toMatchObject({ coins: 1, served: 1, shut: [0,25,29] });
 });
 
-test('dropping outside returns the ingredient and a tap takes it back from the pot', async ({ page }) => {
+test('E03 outside, shutter, self and a repeated selection all leave the board intact', async ({ page }) => {
     await open(page);
-    await drag(page, 'lait', '[data-book]');
-    expect((await probe(page)).state.pot).toEqual([]);
-    await expect(page.locator('.dragging')).toHaveCount(0);
-    await page.locator(item('lait')).tap();
-    await page.locator('[data-take]').tap();
-    expect((await probe(page)).state.pot).toEqual([]);
+    const before = (await probe(page)).state;
+    for (const to of ['[data-book]', cell(4), cell(8)]) {
+        await drag(page, cell(8), to);
+
+        expect((await probe(page)).state).toEqual(before);
+        await expect(page.locator('.dragging,[aria-pressed=true]')).toHaveCount(0);
+    }
+    await mix(page,8,8);
+    await expect(page.locator('[aria-pressed=true]')).toHaveCount(0);
+    await mix(page,1,2);
+    expect((await probe(page)).state.cells.slice(1,3)).toEqual([null,'farine']);
 });
 
-test('two eggs produce all six animations and leave the shelf alone', async ({ page }) => {
-    await open(page);
+test('E04 two eggs show six distinct reactions without losing either egg', async ({ page }) => {
+    const s = serve(move(start([], 1),8,9).state,0).state;
+    s.cells[2] = 'oeuf';
+    await open(page, s.found, false, s);
     const seen = new Set<string>(), animations = new Set<string>();
-    for (const _ of reactions) {
-        await mix(page, 'oeuf', 'oeuf');
+    for (const [i] of reactions.entries()) {
+        await mix(page, 2, 3);
         const reaction = page.locator('[data-reaction]');
         await expect(reaction).toBeVisible();
         seen.add((await reaction.getAttribute('data-reaction'))!);
         animations.add(await reaction.evaluate(el => el.getAnimations({ subtree: true })
             .filter(a => a instanceof CSSAnimation).map(a => a.animationName).sort().join(',')));
-        await ready(page);
-        await expect(page.locator('[data-item]')).toHaveCount(8);
-        expect((await probe(page)).state.pot).toEqual([]);
+        expect((await probe(page)).state.cells).toEqual(s.cells);
+        if (i === 2) await expect(page.locator('[data-step]')).toBeVisible();
     }
     expect(seen).toEqual(new Set(reactions));
     expect(animations.size).toBe(reactions.length);
-});
-
-test('another dream and the glowing ingredients after three surprises', async ({ page }) => {
-    await open(page);
-    const first = (await probe(page)).state.dream;
-    await page.locator('[data-dream]').tap();
-    const dream = (await probe(page)).state.dream;
-    expect(dream).not.toBe(first);
-    for (let i = 0; i < 3; i++) { await mix(page, 'oeuf', 'oeuf'); await ready(page); }
-    const { a, b } = recipes.find(r => r.dish === dream)!;
-    for (const id of [a, b]) await expect(page.locator(item(id))).toHaveAttribute('data-shine', '');
-    await mix(page, a, b);
-    await expect(page.locator(`[data-result="${dream}"]`)).toBeVisible();
-    await expect(page.locator('[data-shine]')).toHaveCount(0);
-});
-
-test('a burst of taps during the celebration cannot mix again', async ({ page }) => {
-    await open(page);
-    await mix(page, 'farine', 'eau');
-    const { x, y } = await centre(page, item('tomate'));
-    for (let i = 0; i < 5; i++) await page.touchscreen.tap(x, y);
     await ready(page);
-    expect((await probe(page)).state).toMatchObject({ found: ['pate'], pot: [], misses: 0 });
 });
 
-test('a second finger cannot add an ingredient while the first is held', async ({ page }) => {
+test('E05 two quick portions of flour, two doughs and bread', async ({ page }) => {
     await open(page);
-    const flour = { ...await centre(page, item('farine')), id: 1 };
-    const water = { ...await centre(page, item('eau')), id: 2 };
-    const client = await page.context().newCDPSession(page);
-    try {
-        await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [flour] });
-        await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [flour, water] });
-        await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    } finally { await client.detach(); }
-    expect((await probe(page)).state).toMatchObject({ pot: ['farine'], found: [], misses: 0 });
-    await page.locator(item('eau')).tap();
-    await expect(page.locator('[data-result="pate"]')).toBeVisible();
+    await tap(page, pantry);
+    for (const id of ['farine','farine','eau','eau']) await tap(page, item(id));
+    expect((await probe(page)).state.cells.slice(2,12)).toEqual(['farine','oeuf','farine','farine','lait','eau','tomate','tomate','pomme','eau']);
+    await mix(page,2,7);
+    await mix(page,5,11);
+    await mix(page,7,11);
+    expect((await probe(page)).state.cells[11]).toBe('pain');
+    await expect(page.locator('[data-book]')).toHaveText('2 / 44');
 });
 
-test('a reload during the reveal already finds the new dish', async ({ page }) => {
+test('E06 basket stores, retrieves, clears and automatically makes room', async ({ page }) => {
+    const s = start([], 5);
+    s.shut = [];
+    s.cells.fill('flan');
+    await open(page, [], false, s);
+    await drag(page,cell(0),basket);
+    await tap(page,basket);
+    await expect(page.locator(item('flan'))).toHaveText('1');
+    await tap(page,item('flan'));
+    expect((await probe(page)).state.cells).toEqual(s.cells);
+    await tap(page,pantry);
+    await tap(page,item('farine'));
+    const { state } = await probe(page);
+    expect(state.cells.filter(v => !v)).toHaveLength(4);
+    expect(state.basket).toEqual({ flan:5 });
+    await tap(page,basket);
+    await tap(page,'[data-tidy]');
+    expect((await probe(page)).state.basket).toEqual({ flan:30, farine:1 });
+});
+
+// Use only the pictures and highlighted controls, including pagination.
+async function follow(page: Page, index: number) {
+    const before = (await probe(page)).state.served;
+    await tap(page, order(index));
+    for (let n=0; n<40; n++) {
+        if ((await probe(page)).state.served !== before) return;
+        const bubble = page.locator(order(index) + ' [data-step]');
+        await expect(bubble.locator('img').first()).toBeVisible();
+        const step = await bubble.getAttribute('data-step');
+        if (step === 'serve') await tap(page, order(index));
+        else if (step === 'merge') {
+            const cells = page.locator('[data-cell][data-shine]');
+            await expect(cells).toHaveCount(2);
+            await cells.first().tap();
+            await cells.last().tap();
+        } else {
+            expect(['fetch','take']).toContain(step);
+            if (!await page.locator('[data-bag][data-shine][aria-expanded=true]').count()) await tap(page,'[data-bag][data-shine]');
+            await tap(page,'.ch-drawer [data-shine]');
+        }
+    }
+    throw new Error('The illustrated steps did not lead to service');
+}
+test('E07 the illustrated hint leads from an empty board to service', async ({ page }) => {
     await open(page);
-    await mix(page, 'farine', 'eau');
-    expect((await probe(page)).busy).toBe(true);
+    await tap(page,basket);
+    await tap(page,'[data-tidy]');
+    await follow(page,0);
+    await follow(page,1);
+    expect((await probe(page)).state.coins).toBe(2);
+});
+
+test('E08 three services buy a table, free changes survive a reload', async ({ page }) => {
+    await open(page);
+    await tap(page,'[data-restaurant]');
+    await expect(page.locator('[data-style="1"] .missing')).toHaveCount(3);
+    await tap(page,'[data-kitchen]');
+    for (let i=0;i<3;i++) await follow(page,0);
+    await expect(page.locator('[data-restaurant]')).toHaveAttribute('data-shine','');
+    await tap(page,'[data-restaurant]');
+    await tap(page,'[data-style="2"]');
+    await tap(page,'[data-build]');
+    await expect(page.locator('[data-seat]')).toHaveCount(1);
+    await expect(page.locator('[data-work="table"] img')).toHaveAttribute('src',/table-2-/);
+    await tap(page,'[data-work="table"]');
     await page.reload();
-    await page.locator(card).tap();
-    await page.locator('[data-book]').tap();
+    await tap(page,card);
+    await tap(page,'[data-restaurant]');
+    await expect(page.locator('[data-work="table"] img')).toHaveAttribute('src',/table-1-/);
+    expect((await probe(page)).state.coins).toBe(0);
+});
+
+test('E09 immediate reload keeps the dish, book and board', async ({ page }) => {
+    await open(page);
+    await mix(page,1,17);
+    const { state, busy } = await probe(page);
+    expect(busy).toBe(true);
+    await page.reload();
+    await tap(page,card);
+    expect((await probe(page)).state).toEqual(state);
+    await tap(page,'[data-book]');
     await expect(page.locator('[data-dish="pate"]')).toBeEnabled();
 });
 
-test('the book shows silhouettes and reads a known dish with its pair', async ({ page }) => {
-    await open(page, ['pate']);
-    await page.locator('[data-book]').tap();
-    await expect(page.locator('[data-dish][disabled]')).toHaveCount(43);
-    const silhouettes = page.locator('[data-dish]:disabled svg');
-    await expect(silhouettes).toHaveCount(43);
-    expect(await silhouettes.evaluateAll(drawings => drawings.every(el => {
-        const { filter, opacity } = getComputedStyle(el);
-        return filter === 'brightness(0)' && Number(opacity) > 0 && Number(opacity) < .5;
-    }))).toBe(true);
-    await expect(page.locator('[data-dish="pate"] svg')).toHaveCSS('filter', 'none');
-    await page.locator('[data-dish="pate"]').tap();
-    expect((await media(page)).speech.at(-1)).toBe('pâte');
-    for (const id of ['farine', 'eau']) await expect(page.locator(`[data-part="${id}"]`)).toBeVisible();
-    await page.locator('#back').tap();
-    await expect(page.locator('[data-pot]')).toBeVisible();
-});
-
-test('all nineteen targets fit without scrolling or overlap even with wide type', async ({ page }) => {
-    await open(page, dishes.slice(0, -1));
+test('E10 all targets fit beside thirty foods and an open bag, even with wide type', async ({ page }) => {
+    const s = serve(move(start(dishes,1),8,9).state,0).state;
+    s.shut = [];
+    s.cells.fill('flan');
+    await open(page, dishes, false, s);
+    await tap(page,pantry);
+    await expect(page.locator('[data-cell] img')).toHaveCount(30);
+    await expect(page.locator('[data-item]')).toHaveCount(5);
     await page.addStyleTag({ content: '*{font-family:"DejaVu Sans",Verdana,sans-serif !important}' });
-    await expect(page.locator('[data-item]')).toHaveCount(19);
     for (const [width, height] of [[320, 568], [360, 740], [390, 844], [1280, 800], ...shortPhones] as const) {
         await page.setViewportSize({ width, height });
         await expect.poll(() => page.evaluate(() => {
             const problems: string[] = [], doc = document.documentElement;
             if (doc.scrollHeight > innerHeight || doc.scrollWidth > innerWidth) problems.push('scroll');
-            const targets = [...document.querySelectorAll('.chaudron button, [data-pot]')];
+            const targets = [...document.querySelectorAll('.chaudron button')];
             for (const [i, el] of targets.entries()) {
                 const b = el.getBoundingClientRect(), name = el.getAttribute('aria-label') ?? 'pot';
                 if (b.width < 44 || b.height < 44 || b.left < 0 || b.top < 0 || b.bottom > innerHeight || b.right > innerWidth) problems.push(name);
@@ -211,28 +265,58 @@ for (const [width, height] of shortPhones) {
     });
 }
 
-test('all five friends celebrate the last dish and play continues', async ({ page }) => {
-    await open(page, dishes.slice(0, -1));
-    await mix(page, 'banane', 'sauce-tomate');
-    await expect(page.locator('[data-friends] > svg')).toHaveCount(5);
+test('E11 all five friends celebrate the last dish and play continues', async ({ page }) => {
+    await open(page, dishes.filter(d => d !== 'sauce-tomate'));
+    await mix(page,8,9);
+    await expect(page.locator('[data-friends] > img')).toHaveCount(5);
     await ready(page);
-    await mix(page, 'farine', 'eau');
-    await expect(page.locator('[data-result="pate"]')).toBeVisible();
+    await mix(page,1,17);
+    expect((await probe(page)).state.cells[17]).toBe('pate');
+    await tap(page,order());
+    expect((await probe(page)).state.coins).toBe(1);
 });
 
-test('the home card counts dishes and parents can clear the book', async ({ page }) => {
-    await open(page, dishes.slice(0, 7));
-    await page.locator('#back').tap();
-    await expect(page.locator(card)).toContainText('7 / 44');
+test('the swing finishes the restaurant with a party and orders stay open', async ({ page }) => {
+    const s = start(dishes,1);
+    s.works = works.slice(0,-1).map(w => ({ id:w.id, style:1 }));
+    s.coins = 5;
+    await open(page,dishes,false,s);
+    await tap(page,'[data-restaurant]');
+    await tap(page,'[data-build]');
+    await expect(page.locator('[data-friends] img')).toHaveCount(5);
+    await expect(page.locator('[data-seat]')).toHaveCount(6);
+    for (const [width,height] of [[320,568],[480,320],[844,390],[1280,800]] as const) {
+        await page.setViewportSize({ width, height });
+        for (const work of works) {
+            const target = page.locator(`[data-work="${work.id}"]`).first();
+            const box = (await target.boundingBox())!;
+            expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+            const before = (await probe(page)).state.works.find(w => w.id === work.id)!;
+            await target.tap();
+            expect((await probe(page)).state.works).toContainEqual({ id:work.id, style:3-before.style });
+        }
+    }
+    await tap(page,'[data-kitchen]');
+    await follow(page,0);
+});
+
+test('E12 home counts dishes and parental erasure clears both saves', async ({ page }) => {
+    await open(page, dishes.slice(0,7));
+    await mix(page,8,9);
+    await tap(page,order());
+    await tap(page,'#back');
+    await expect(page.locator(card)).toContainText('8 / 44');
     await expect(page.locator(card + ' .small-stars')).toHaveCount(0);
-    await page.locator('#parents').tap(); await passGate(page);
-    await page.locator('#erase').tap(); await page.locator('#yes').tap();
-    expect(await page.evaluate(() => localStorage.getItem('opencadkid.chaudron.v1'))).toBe('{"found":[]}');
-    await page.locator('#close').tap();
+    await tap(page,'#parents'); await passGate(page);
+    await tap(page,'#erase'); await tap(page,'#yes');
+    expect(await page.evaluate(() => [1,2].map(n => localStorage.getItem(`opencadkid.chaudron.v${n}`)))).toEqual(['{"found":[]}', 'null']);
+    await tap(page,'#close');
     await expect(page.locator(card)).toContainText('0 / 44');
+    await tap(page,card);
+    expect((await probe(page)).state).toMatchObject({ coins:0, served:0, cells:start([],1).cells });
 });
 
-test('English keyboard play with reduced motion still reveals the dish', async ({ page }) => {
+test('E13 English keyboard play with reduced motion still reveals the dish', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, [], true);
     await page.getByRole('button', { name: 'flour', exact: true }).press('Enter');
@@ -240,8 +324,109 @@ test('English keyboard play with reduced motion still reveals the dish', async (
     await expect(page.locator('[data-result]')).toHaveText('dough');
     expect((await media(page)).speech.slice(-3)).toEqual(['flour', 'water', 'dough']);
     expect(await page.locator('.chaudron').evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
-    await ready(page);
-    await page.locator('[data-book]').tap();
+    for (const target of [pantry, '[data-restaurant]', '#back', '[data-book]']) {
+        await tap(page,target);
+        expect(await page.locator('.chaudron').innerHTML()).not.toMatch(/pâte|Recettes|chaudron de Boubou|Retour|Tout ranger|Écouter|Sac du/);
+    }
     await expect(page.locator('[data-dish="pate"]')).toHaveAccessibleName('dough');
-    expect(await page.locator('.chaudron').innerHTML()).not.toMatch(/pâte|Recettes|chaudron de Boubou|Retour/);
+});
+
+test('E14 secondary touch, cancellation and rotation cannot commit a stray drop', async ({ page }) => {
+    await open(page);
+    const before = (await probe(page)).state;
+    const flour = { ...await centre(page,cell(1)), id:1 }, water = { ...await centre(page,cell(17)), id:2 };
+    const client = await page.context().newCDPSession(page);
+    try {
+        await client.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[flour] });
+        await client.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[flour,water] });
+        await client.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+        await expect(page.locator(cell(1))).toHaveAttribute('aria-pressed','true');
+        await tap(page,cell(1));
+        for (const rotate of [false,true]) {
+            await client.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[flour] });
+            await client.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:[{ ...water, id:1 }] });
+            await expect(page.locator('.dragging')).toHaveCount(1);
+            await expect(page.locator(cell(17))).toHaveClass(/ch-over/);
+            if (rotate) {
+                await page.setViewportSize({ width:844, height:390 });
+                await expect(page.locator('.dragging')).toHaveCount(0);
+            }
+            await client.send('Input.dispatchTouchEvent', { type:rotate ? 'touchEnd' : 'touchCancel', touchPoints:[] });
+            await expect(page.locator('.dragging')).toHaveCount(0);
+            expect((await probe(page)).state).toEqual(before);
+        }
+    } finally { await client.detach(); }
+});
+
+test('E15 a legacy book alone starts a fresh board with all its recipes intact', async ({ page }) => {
+    await open(page,['pate']);
+    const { state } = await probe(page);
+    expect(state).toEqual(start(['pate'],state.seed));
+    await page.locator('[data-book]').tap();
+    await expect(page.locator('[data-dish][disabled]')).toHaveCount(43);
+    const silhouettes = page.locator('[data-dish]:disabled img');
+    await expect(silhouettes).toHaveCount(43);
+    expect(await silhouettes.evaluateAll(drawings => drawings.every(el => {
+        const { filter, opacity } = getComputedStyle(el);
+        return filter === 'brightness(0)' && Number(opacity) > 0 && Number(opacity) < .5;
+    }))).toBe(true);
+    await expect(page.locator('[data-dish="pate"] img')).toHaveCSS('filter', 'none');
+    await page.locator('[data-dish="pate"]').tap();
+    expect((await media(page)).speech.at(-1)).toBe('pâte');
+    for (const id of ['farine', 'eau']) await expect(page.locator(`[data-part="${id}"]`)).toBeVisible();
+    await page.locator('#back').tap();
+    await expect(page.locator('[data-pot]')).toBeVisible();
+});
+
+test('E16 all paintings decode offline after installation before the first game', async ({ page, context }) => {
+    await page.goto('/');
+    await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+        if (!navigator.serviceWorker.controller) await new Promise<void>(resolve => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once:true }));
+    });
+    await context.setOffline(true);
+    try {
+        await page.reload();
+        await tap(page,card);
+        const count = await page.evaluate(async () => {
+            const urls = new Set<string>();
+            for (const key of await caches.keys()) for (const req of await (await caches.open(key)).keys()) {
+                if (/\/assets\/chaudron-.*\.webp/.test(req.url)) urls.add(req.url.split('?')[0]!);
+            }
+            await Promise.all([...urls].map(async url => {
+                const img = new Image();
+                img.src = url;
+                await img.decode();
+            }));
+            return urls.size;
+        });
+        expect(count).toBe(83);
+        for (const target of [pantry,'[data-restaurant]','#back','[data-book]']) {
+            await tap(page,target);
+            await page.locator('.chaudron img').evaluateAll(async images => {
+                await Promise.all(images.map(img => (img as HTMLImageElement).decode()));
+            });
+        }
+    } finally { await context.setOffline(false); }
+});
+
+test('two open kitchens share one payment and parental erasure reaches the other tab', async ({ page, context }) => {
+    await open(page);
+    await mix(page,8,9);
+    const other = await context.newPage();
+    try {
+        await other.goto('/');
+        await tap(other,card);
+        await Promise.all([tap(page,order()),tap(other,order())]);
+        for (const tab of [page,other]) {
+            await expect.poll(async () => (await probe(tab)).state.coins).toBe(1);
+            expect((await probe(tab)).state.served).toBe(1);
+        }
+        await tap(page,'#back');
+        await tap(page,'#parents'); await passGate(page);
+        await tap(page,'#erase'); await tap(page,'#yes');
+        await expect.poll(async () => (await probe(other)).state).toMatchObject({
+            coins:0, served:0, found:[], cells:start([],1).cells,
+        });
+    } finally { await other.close(); }
 });
