@@ -102,7 +102,7 @@ The router still wires every game by hand. For a game with levels, copy `autobus
 
 ## Assets: images and their budgets
 
-Drawings are SVG strings in code; image files are the exception (painted scenes, hide-and-seek props, icons).
+Drawings are SVG strings in code; image files are the exception (painted scenes, hide-and-seek props, word pictures, the kitchen, icons).
 `scripts/assets.js` (no dependency) handles them:
 
 | Command | Does |
@@ -125,12 +125,21 @@ Drawings are SVG strings in code; image files are the exception (painted scenes,
   with `free-tex-packer-core` as a devDependency (discuss it first).
 - A drawing made for the games enters the repository only with its author's agreement.
 
+### Boubou’s cauldron
+
+Keep the recipe book in `opencadkid.chaudron.v1` and the rest of the game in `opencadkid.chaudron.v2`.
+The router clears both through the game’s empty book write. Preserve the independent oracle in
+`tests/chaudron.test.ts`. Check the controller in `tests/chaudron-view.test.ts` and touch input in
+`tests/e2e/chaudron.spec.ts`. The 83 `chaudron-*.webp` files in `src/games/chaudron/img/` total 476,504 bytes.
+Keep the terrace coordinates in `positions.json` relative to the complete painting.
+
 ## Precache budget
 
-`scripts/check-precache.js` gzips every precached file of `dist/` and fails at 2,430,000 bytes. The 133 shared word
+`scripts/check-precache.js` gzips every precached file of `dist/` and fails at 2,920,000 bytes. The 133 shared word
 pictures are precached at their best quality. The owner's decision of 29 November 2026 allows up to 3,000,000 bytes
-as needed, rounded up to 10 kB. Boubou’s cauldron brings the total from 2,415,862 to 2,427,470 bytes for 40 games.
-Painted WebP scenes are never precached and stay under 60 kB each.
+as needed, rounded up to 10 kB. The painted kitchen and terrace bring the total from 2,428,255 to
+2,911,203 bytes. All their pictures must be precached. The six puzzle scenes and path sign stay outside
+the precache and under 60 kB each.
 Run `npm run build && npm run check:precache` when a change adds a game or an asset, and report the measured size.
 
 ## Continuous integration
