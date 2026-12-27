@@ -12,7 +12,7 @@ Gentle educational games for children aged **4–8**, designed for fingers and p
 
 In Word mystery, an owl guides children through seven levels, from a 4×4 grid to a 15×15 grid. Trace a word with a finger, tap its two ends or use the keyboard. The cards can be heard aloud, 21 words have illustrations, and a hint highlights the first letter of an unfound word.
 
-In **Boubou’s cauldron**, drag one glowing tomato onto the other, or tap them in turn. Serve the sauce to Boubou for your first coin. After three orders, choose a mushroom table for the terrace. Tap a friend’s bubble for a picture hint, open a bag for more ingredients or tuck dishes away in the basket. Discover all 44 recipes and decorate the restaurant in six steps. You can change the colours for free and keep cooking. The whole kitchen works offline after installation, and your old recipe book comes with you.
+In **Boubou’s cauldron**, drag one glowing tomato onto the other, or tap them in turn. Serve the sauce to Boubou for your first coin. After three orders, choose a mushroom table for the terrace. Tap a friend’s bubble for a picture hint, open a bag to see all its ingredients at once or tuck dishes away in the basket. Discover all 44 recipes and decorate the restaurant in six steps. You can change the colours for free and keep cooking. The whole kitchen works offline after installation, and your old recipe book comes with you.
 
 In Little Go master, Pestouille teaches the first steps of Go in twenty lessons on a small board: put a stone on a crossing, find its liberties, put in atari and escape, capture, connect and cut, then play capture Go to one and three stones against a gentle panda.
 
