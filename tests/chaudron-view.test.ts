@@ -160,8 +160,14 @@ it('offers all bases, paginates even a full basket and guides the first merge', 
     expect(html.match(/data-shine/g)).toHaveLength(2);
     expect(html.match(/chaudron-volet/g)).toHaveLength(4);
     const items = (page: string) => [...page.matchAll(/data-item="([^"]+)"/g)].map(m => m[1]);
-    expect([...items(gameView(s, 'fr', { drawer: 'verger' })), ...[0,1].flatMap(page =>
-        items(gameView(s, 'fr', { drawer: 'garde-manger', page })))].sort()).toEqual(available(dishes).sort());
+    const orchard = gameView(s, 'fr', { drawer: 'verger' });
+    const pantry = gameView(s, 'fr', { drawer: 'garde-manger' });
+    expect(orchard + pantry).not.toContain('data-page');
+    expect(items(orchard)).toHaveLength(5);
+    expect(items(pantry)).toHaveLength(7);
+    expect([...items(orchard), ...items(pantry)].sort()).toEqual(available(dishes).sort());
+    expect(items(gameView(start([], 1), 'fr', { drawer: 'garde-manger' }))).toEqual(
+        ['farine', 'oeuf', 'lait', 'fromage', 'chocolat', 'eau']);
     const all = [...available(dishes), ...dishes];
     s.basket = Object.fromEntries(all.map(id => [id, 3]));
     expect(Array.from({ length: 14 }, (_, page) => {
@@ -206,7 +212,11 @@ it('keeps both ingredients for every localized reaction and shows both restauran
             const r = build(paid, 2);
             s = r.state;
             const after = restaurantView(s, locale, 1, r.event);
-            expect(after.match(/data-seat/g)).toHaveLength(i+1);
+            const seats = [...after.matchAll(/data-seat="(\w+)"[^>]*><img [^>]*chaudron-ami-(\w+)/g)];
+            expect(seats.map(m => m[2])).toEqual(['pandaroux', 'dragon', 'singe', 'licorne'].slice(0, i+1));
+            expect(after.match(/data-new-seat/g)).toHaveLength(1);
+            if (i >= 4) expect(seats[1]![1]).toBe('stool');
+            if (i === 5) expect(seats[3]![1]).toBe('swing');
             expect(after).toContain(`data-work="${w.id}"`);
             expect(after.includes('data-friends')).toBe(i === 5);
             expect(after).not.toContain('undefined');

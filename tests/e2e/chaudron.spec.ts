@@ -4,6 +4,7 @@ import { clearSpeech, expect, media, passGate, prepare, test } from './helpers';
 
 test.use({ hasTouch: true });
 const shortPhones = [[480, 320], [568, 320], [667, 375], [844, 390]] as const;
+const sizes = [[320, 568], [360, 740], [390, 844], [1280, 800], ...shortPhones] as const;
 const card = '[data-game="chaudron"]';
 const cell = (i: number) => `[data-cell="${i}"]`;
 const order = (i = 0) => `[data-order="${i}"]`;
@@ -211,13 +212,21 @@ test('E10 all targets fit beside thirty foods and an open bag, even with wide ty
     await open(page, dishes, false, s);
     await tap(page,pantry);
     await expect(page.locator('[data-cell] img')).toHaveCount(30);
-    await expect(page.locator('[data-item]')).toHaveCount(5);
+    await expect(page.locator('[data-item]')).toHaveCount(7);
     await page.addStyleTag({ content: '*{font-family:"DejaVu Sans",Verdana,sans-serif !important}' });
-    for (const [width, height] of [[320, 568], [360, 740], [390, 844], [1280, 800], ...shortPhones] as const) {
+    for (const [width, height] of sizes) {
         await page.setViewportSize({ width, height });
         await expect.poll(() => page.evaluate(() => {
             const problems: string[] = [], doc = document.documentElement;
             if (doc.scrollHeight > innerHeight || doc.scrollWidth > innerWidth) problems.push('scroll');
+            for (const counter of document.querySelectorAll('.chaudron-count,[data-coins]')) {
+                if (parseFloat(getComputedStyle(counter).fontSize) < 15) problems.push('small counter');
+            }
+            if (innerWidth > innerHeight) for (const order of document.querySelectorAll('[data-order]')) {
+                const guest = order.querySelector('.ch-guest')!.getBoundingClientRect();
+                const bubble = order.querySelector('.ch-bubble')!.getBoundingClientRect();
+                if (guest.right > bubble.left || Math.abs(bubble.width - bubble.height) > 1 || bubble.width < 44) problems.push('order');
+            }
             const targets = [...document.querySelectorAll('.chaudron button')];
             for (const [i, el] of targets.entries()) {
                 const b = el.getBoundingClientRect(), name = el.getAttribute('aria-label') ?? 'pot';
@@ -230,6 +239,51 @@ test('E10 all targets fit beside thirty foods and an open bag, even with wide ty
             }
             return problems;
         }), { message: `${width} × ${height}` }).toEqual([]);
+    }
+});
+
+test('opening and closing either bag keeps every square in place', async ({ page }) => {
+    await open(page, dishes);
+    const positions = () => page.locator('[data-cell]').evaluateAll(cells => cells.map(el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x, y, width, height];
+    }));
+    for (const [width, height] of sizes) {
+        await page.setViewportSize({ width, height });
+        const before = await positions();
+        expect(before).toHaveLength(30);
+        for (const bag of [pantry, '[data-bag="verger"]']) {
+            await tap(page, bag);
+            await expect(page.locator('[data-item]')).toHaveCount(bag === pantry ? 7 : 5);
+            expect(await positions()).toEqual(before);
+            await tap(page, bag);
+            await expect(page.locator('.ch-drawer')).toHaveCount(0);
+            expect(await positions()).toEqual(before);
+            await expect(page.locator(basket)).toBeVisible();
+            await expect(page.locator('[data-restaurant]')).toBeVisible();
+        }
+    }
+});
+
+test('all seven pantry ingredients are visible together and can be taken', async ({ page }) => {
+    await open(page, dishes);
+    const ingredients = ['farine', 'oeuf', 'lait', 'fromage', 'chocolat', 'eau', 'glacon'];
+    for (const [width, height] of sizes) {
+        await page.setViewportSize({ width, height });
+        await tap(page, basket);
+        await tap(page, '[data-tidy]');
+        await tap(page, pantry);
+        await expect(page.locator('[data-page]')).toHaveCount(0);
+        await expect(page.locator('[data-item]')).toHaveCount(7);
+        for (const id of ingredients) {
+            const target = page.locator(item(id));
+            await expect(target).toBeInViewport({ ratio: 1 });
+            const box = (await target.boundingBox())!;
+            expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+        }
+        for (const id of ingredients) await tap(page, item(id));
+        const { cells, shut } = (await probe(page)).state;
+        expect(cells.filter((id, i) => id && !shut.includes(i))).toEqual(ingredients);
     }
 });
 
@@ -284,9 +338,12 @@ test('the swing finishes the restaurant with a party and orders stay open', asyn
     await tap(page,'[data-restaurant]');
     await tap(page,'[data-build]');
     await expect(page.locator('[data-friends] img')).toHaveCount(5);
-    await expect(page.locator('[data-seat]')).toHaveCount(6);
+    await expect(page.locator('[data-seat]')).toHaveCount(4);
+    await expect(page.locator('[data-seat="swing"] img')).toHaveAttribute('src', /ami-licorne/);
+    await expect(page.locator('.ch-finale img')).toHaveCount(5);
     for (const [width,height] of [[320,568],[480,320],[844,390],[1280,800]] as const) {
         await page.setViewportSize({ width, height });
+        if (width > height) expect((await page.locator('.ch-terrace').boundingBox())!.width).toBeGreaterThanOrEqual(width / 2);
         for (const work of works) {
             const target = page.locator(`[data-work="${work.id}"]`).first();
             const box = (await target.boundingBox())!;

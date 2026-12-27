@@ -96,9 +96,9 @@ export function clue(s: State, locale: Locale, step: Step) {
 function drawer(s: State, locale: Locale, id: Drawer, page: number, wanted?: string) {
     const t = labels[locale], basket = id === 'panier';
     const items = basket ? Object.keys(s.basket) : available(s.found).filter(item => sackOf(item) === id);
-    const size = basket ? 4 : 5, pages = Math.ceil(items.length / size);
+    const size = 4, pages = basket ? Math.ceil(items.length / size) : 1;
     const start = page < pages ? page * size : 0;
-    const batch = items.slice(start, start + size);
+    const batch = basket ? items.slice(start, start + size) : items;
     return `<div class="ch-drawer" data-open="${id}">
         ${batch.map(item => `<button data-item="${item}" aria-label="${nameOf(item, locale)}${basket ? ` × ${s.basket[item]}` : ''}"${glow(item === wanted)}>
             ${food(item)}${basket ? `<small>${s.basket[item]}</small>` : ''}</button>`).join('')}
@@ -178,18 +178,24 @@ function furnishing(id: Work, style: number, locale: Locale, built: boolean) {
 export function restaurantView(s: State, locale: Locale, style: number, event?: Event) {
     const t = labels[locale], next = works[s.works.length], affordable = next && next.cost <= s.coins;
     const scene = `background-image:url('${url('fond-terrasse')}')`;
-    const seats = [[14,61],[77,59],[43,49],[72,27],[8,40],[39,38]];
+    const count = s.works.length;
+    const guests = [
+        ['pandaroux', 'left', 1], ['dragon', count >= 5 ? 'stool' : 'right', count >= 5 ? 5 : 2],
+        ['singe', 'counter', 3], ['licorne', count === 6 ? 'swing' : 'floor', count === 6 ? 6 : 4],
+    ] as const;
     return `<section class="chaudron ch-restaurant" style="${scene}" aria-label="${t.restaurant}">
         <header>${back(locale)}${wallet(s.coins, locale)}</header>
         <div class="ch-terrace" style="${scene}">
-            <span class="ch-cook">${friend('panda')}${pot}</span>
-            ${s.works.map((_, i) => `<span data-seat${i === s.works.length - 1 && event?.kind === 'built' ? ' data-new-seat' : ''} style="left:${seats[i]![0]}%;top:${seats[i]![1]}%">${friend(friends[1 + i % 4]!)}</span>`).join('')}
             ${s.works.map((w, i) => furnishing(works[i]!.id, w.style, locale, true)).join('')}
             ${next ? furnishing(next.id, style, locale, false) : ''}
+            <span class="ch-cook">${friend('panda')}${pot}</span>
+            ${guests.slice(0, count).map(([id, seat, arrival]) =>
+                `<span data-seat="${seat}"${arrival === count && event?.kind === 'built' ? ' data-new-seat' : ''}>${friend(id)}</span>`).join('')}
         </div>
         <div class="ch-build">
             ${next ? [1,2].map(n => `<button data-style="${n}" aria-pressed="${n === style}" aria-label="${t[next.id]} ${n}, ${t.coins} ${next.cost}">
-                ${image(`deco-${next.id}-${n}`)}${price(next.cost, s.coins)}</button>`).join('') : `<strong>${t.finished}</strong>`}
+                ${image(`deco-${next.id}-${n}`)}${price(next.cost, s.coins)}</button>`).join('') : `<div class="ch-finale" role="img" aria-label="${t.finished}">
+                <div>${friends.map(friend).join('')}</div><span>♥ ♥ ♥ ♥ ♥</span></div>`}
             ${affordable ? `<button data-build aria-label="${t.build}">${icon('check')}</button>` :
                 `<button data-kitchen aria-label="${t.kitchen}${next ? `, ${t.missing} ${next.cost - s.coins}` : ''}">${image('chaudron')}</button>`}
         </div>${celebration(s, locale, event)}
