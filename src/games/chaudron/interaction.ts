@@ -1,5 +1,5 @@
 import { characters } from '../../characters/model';
-import { build, fetch, give, HELP_AFTER, isDish, move, nameOf, restyle, serve, store, take, tidy, type Event, type State } from '../../engines/chaudron';
+import { build, fetch, give, HELP_AFTER, isDish, move, nameOf, restyle, serve, store, take, tidy, welcomes, type Event, type State } from '../../engines/chaudron';
 import { recordActivation } from '../../shell/activation';
 import { bindDragEnd, type DragHandle } from '../../shell/drag';
 import type { Locale } from '../../shell/i18n';
@@ -57,7 +57,7 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
     }
     const gestures = bindDragEnd(doc, () => drag, () => {
         drag?.over?.classList.remove('ch-over');
-        find('.ch-orders')?.classList.remove('ch-offer');
+        find('.ch-orders')?.removeAttribute('data-offer');
         drag = undefined;
         if (pending) { pending = false; sync(); }
     }, reason => {
@@ -174,7 +174,8 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
             drag.moved = true;
             if (drag.from === undefined) return;
             drag.element.classList.add('dragging');
-            find('.ch-orders')?.classList.toggle('ch-offer', isDish(session.state.cells[drag.from]));
+            const s = session.state, held = s.cells[drag.from];
+            find('.ch-orders')?.setAttribute('data-offer', s.orders.flatMap((_, i) => welcomes(s, i, held) ? i : []).join(' '));
             drag.element.style.transform = `translate(${dx}px,${dy}px) scale(1.3)`;
             drag.over?.classList.remove('ch-over');
             drag.over = target(e);

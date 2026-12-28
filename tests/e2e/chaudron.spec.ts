@@ -87,7 +87,23 @@ test('a dish nobody asked for can be dragged or tapped to any friend, who thanks
     await tap(page, '.ch-bubble');
     const { state } = await probe(page);
     expect([state.cells[2], state.cells[5], state.coins, state.orders]).toEqual([null, null, 0, s.orders]);
-    await expect(page.locator('.ch-offer')).toHaveCount(0);
+    await expect(page.locator('[data-offer]')).toHaveCount(0);
+});
+
+test('the friend who asked stands out, and the help lights one thing at a time', async ({ page }) => {
+    const s = serve(move(start([], 5), 8, 9).state, 0).state;
+    s.cells[2] = s.orders[0]!.dish;
+    s.cells[5] = 'pizza';
+    await open(page, s.found, false, s);
+    await expect(page.locator(cell(2))).toHaveAttribute('data-shine');
+    await tap(page, cell(2));
+    await expect(page.locator('[data-order][data-shine]')).toHaveCount(1);
+    await tap(page, cell(2));
+    await tap(page, cell(5));
+    await expect(page.locator('[data-order][data-shine]')).toHaveCount(2);
+    await tap(page, cell(5));
+    await tap(page, order(1));
+    await expect(page.locator(cell(2))).not.toHaveAttribute('data-shine');
 });
 
 test('E03 outside, shutter, self and a repeated selection all leave the board intact', async ({ page }) => {

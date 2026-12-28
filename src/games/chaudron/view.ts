@@ -1,5 +1,5 @@
 import { characters } from '../../characters/model';
-import { available, complete, dishes, friends, HELP_AFTER, help, isDish, nameOf, nextStep, recipes, sackOf, works, type Event, type State, type Step } from '../../engines/chaudron';
+import { available, complete, dishes, friends, HELP_AFTER, help, isDish, nameOf, nextStep, recipes, sackOf, welcomes, works, type Event, type State, type Step } from '../../engines/chaudron';
 import type { Locale } from '../../shell/i18n';
 import { icon, svg } from '../../ui/svg';
 import { book, food, image, url } from './art';
@@ -134,10 +134,11 @@ export function gameView(s: State, locale: Locale, ui: Controls = {}, event?: Ev
     const lit = step?.kind === 'merge' ? [step.from, step.to] : step?.kind === 'serve' ? [step.cell] : [];
     // With another food in hand, a glowing target would lead to a different mix.
     const quiet = ui.cell !== undefined && !lit.includes(ui.cell);
-    const offered = ui.cell !== undefined && isDish(s.cells[ui.cell]);
-    const asked = (id: string | null) => s.orders.some(o => o.dish === id);
+    const held = ui.cell === undefined ? null : s.cells[ui.cell];
+    // The help shows one thing at a time: a dish waiting for its friend keeps quiet meanwhile.
+    const asked = (id: string | null) => (!step || step.kind === 'serve') && s.orders.some(o => o.dish === id);
     const orders = s.orders.map(({ friend: id, dish }, i) => {
-        const ready = offered || s.cells.some((c, at) => c === dish && !s.shut.includes(at));
+        const ready = isDish(held) ? welcomes(s, i, held) : s.cells.some((c, at) => c === dish && !s.shut.includes(at));
         const show = hint && (ui.guide === i || (ui.guide === undefined && i === 0 && s.misses >= HELP_AFTER));
         return `<button data-order="${i}" aria-label="${request(s, locale, i)}"${glow(ready)}>
             <span class="ch-guest">${friend(id)}${i === 0 ? pot : ''}</span>

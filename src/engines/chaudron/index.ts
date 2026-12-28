@@ -158,6 +158,10 @@ function choose(state: State, slot: number): string {
 
 export const isDish = (item?: string | null): boolean => !!item && byDish.has(item);
 
+/** Who to point at with this dish in hand: the friend who asked for it, or else everyone. */
+export const welcomes = (state: State, order: number, item?: string | null): boolean =>
+    isDish(item) && (state.orders[order]!.dish === item || !state.orders.some(o => o.dish === item));
+
 /** Any finished dish pleases any friend. Only the dish they asked for pays a coin and changes the order. */
 export function give(state: State, order: number, cell: number): Result {
     const request = state.orders[order], dish = state.cells[cell];
