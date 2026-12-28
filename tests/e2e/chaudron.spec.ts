@@ -68,10 +68,26 @@ test('E01 drag the tomatoes together and serve the sauce', async ({ page }) => {
 test('E02 two taps mix and a tap on the friend serves, even during the reveal', async ({ page }) => {
     await open(page);
     await mix(page, 8, 9);
-    expect((await media(page)).speech.slice(-3)).toEqual(['tomate', 'tomate', 'sauce tomate']);
+    expect((await media(page)).speech.slice(-4)).toEqual(['tomate', 'tomate', 'sauce tomate', 'Sers le plat à Boubou.']);
     await tap(page, cell(9));
     await tap(page, '.ch-guest');
     expect((await probe(page)).state).toMatchObject({ coins: 1, served: 1, shut: [0,25,29] });
+});
+
+test('a dish nobody asked for can be dragged or tapped to any friend, who thanks for it', async ({ page }) => {
+    const s = start([], 5);
+    s.cells[2] = 'pain';
+    s.cells[5] = 'flan';
+    await open(page, [], false, s);
+    await drag(page, cell(2), '.ch-guest');
+    await expect(page.locator('[data-thanks]')).toBeVisible();
+    expect((await media(page)).speech).toContain('Merci !');
+    await tap(page, cell(5));
+    await expect(page.locator(order())).toHaveAttribute('data-shine');
+    await tap(page, '.ch-bubble');
+    const { state } = await probe(page);
+    expect([state.cells[2], state.cells[5], state.coins, state.orders]).toEqual([null, null, 0, s.orders]);
+    await expect(page.locator('.ch-offer')).toHaveCount(0);
 });
 
 test('E03 outside, shutter, self and a repeated selection all leave the board intact', async ({ page }) => {

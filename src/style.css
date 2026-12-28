@@ -1747,6 +1747,8 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d5b7,inset 0 2px 4
 .ch-bubble svg{width:19%;flex:none}
 .ch-bubble[data-step]:not([data-step=serve]){border-radius:28%;width:61%;padding:1%}
 .ch-orders [data-shine] .ch-bubble,.ch-dock [data-shine],.ch-drawer [data-shine],.ch-dock [aria-expanded=true]{filter:drop-shadow(0 0 4px white) drop-shadow(0 0 6px #fff300);background-color:#fff282}
+.ch-orders.ch-offer .ch-bubble{filter:drop-shadow(0 0 4px white) drop-shadow(0 0 6px #fff300);background-color:#fff282}
+.ch-orders [data-shine] .ch-guest>img,.ch-offer .ch-guest>img{animation:chaudronLeap 1.1s infinite}
 .ch-board{
     grid-area:board;position:relative;display:grid;grid-template:repeat(6,minmax(0,1fr))/repeat(5,minmax(0,1fr));
     padding:clamp(10px,4vmin,30px);border-radius:7%;background:var(--wood);

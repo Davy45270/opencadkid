@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { available, base, build, COLS, complete, dishes, fetch, friends, help, move, nameOf, nextStep, parseRecords, parseSave, reactions, recipes, restyle, ROWS,
+import { available, base, build, COLS, complete, dishes, fetch, friends, give, help, move, nameOf, nextStep, parseRecords, parseSave, reactions, recipes, restyle, ROWS,
     sackOf, serialise, serve, start, store, take, tidy, unlocks, works, type State, type Step } from '../src/engines/chaudron';
 import { makeRng } from '../src/engines/rng';
 
@@ -296,6 +296,17 @@ describe('orders', () => {
         const inBasket = store(s, 9).state;
         expect(serve(inBasket, 0).event).toEqual({ kind: 'absent', dish: 'sauce-tomate' });
         expect(nextStep(inBasket, 'sauce-tomate')).toEqual({ kind: 'fetch', item: 'sauce-tomate' });
+    });
+    it('T18b any finished dish can be given to any friend, and only the one they asked for pays', () => {
+        const s = { ...start([], 1), cells: start([], 1).cells.with(9, 'pain') }, r = give(s, 0, 9);
+        expect(r.event).toEqual({ kind: 'gifted', dish: 'pain', friend: 'panda', cell: 9 });
+        expect(r.state).toEqual({ ...s, cells: s.cells.with(9, null), born: s.born.with(9, 0) });
+        const asked = move(start([], 1), 8, 9).state;
+        expect(give(asked, 0, 9)).toEqual(serve(asked, 0, 9));
+        for (const [order, cell] of [[0, 8], [0, 2], [0, 99], [1, 9]] as const)
+            expect(give(s, order, cell)).toEqual({ state: s, event: { kind: 'refused' } });
+        const closed = { ...s, cells: s.cells.with(s.shut[0]!, 'pain') };
+        expect(give(closed, 0, s.shut[0]!).event).toEqual({ kind: 'refused' });
     });
     it('T19 after the first service one order is a single mix and the other takes several, all five friends come, and serving the orders alone fills the book', () => {
         for (let seed = 1; seed <= 20; seed++) {

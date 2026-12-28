@@ -1,4 +1,5 @@
-import { build, fetch, HELP_AFTER, move, nameOf, restyle, serve, store, take, tidy, type Event, type State } from '../../engines/chaudron';
+import { characters } from '../../characters/model';
+import { build, fetch, give, HELP_AFTER, isDish, move, nameOf, restyle, serve, store, take, tidy, type Event, type State } from '../../engines/chaudron';
 import { recordActivation } from '../../shell/activation';
 import { bindDragEnd, type DragHandle } from '../../shell/drag';
 import type { Locale } from '../../shell/i18n';
@@ -56,6 +57,7 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
     }
     const gestures = bindDragEnd(doc, () => drag, () => {
         drag?.over?.classList.remove('ch-over');
+        find('.ch-orders')?.classList.remove('ch-offer');
         drag = undefined;
         if (pending) { pending = false; sync(); }
     }, reason => {
@@ -81,12 +83,14 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         if (!saved) { sync(); return; }
         const rect = (from === undefined ? source : find(cell(from))!).getBoundingClientRect();
         Object.assign(session, saved);
-        if (event.kind === 'served') {
+        if (event.kind === 'served' || event.kind === 'gifted') {
             ui = {};
             words.push(t.thanks, request(state, locale, Number(source.dataset.order)));
         } else if (event.kind === 'merged') {
             words.push(name(event.dish));
             for (const id of event.arrived) words.push(t.arrived + ' !', name(id));
+            const guest = state.orders.find(o => o.dish === event.dish);
+            if (guest) words.push(`${t.give} ${characters[guest.friend][locale]}.`);
         } else if (event.kind === 'miss' && state.misses === HELP_AFTER) {
             ui.guide ??= 0;
             words.push(...instructions(ui.guide));
@@ -94,6 +98,7 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
         draw(event);
         if (event.kind === 'merged' || event.kind === 'miss') fly('', rect, cell(event.kind === 'merged' ? event.at : event.to));
         if (event.kind === 'placed') fly('aliment-' + event.item, rect, cell(event.at));
+        if (event.kind === 'gifted') fly('aliment-' + event.dish, rect, selector(source) + ' .ch-guest');
         if (event.kind === 'served') fly('piece', rect, '[data-coins]');
         if (words.length) speak(words, 1);
         if (fresh) chime(sound());
@@ -121,8 +126,8 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
             if (id && from === undefined) { ui.cell = at; speak([name(id)], 1); }
         } else if (d.order !== undefined) {
             const order = Number(d.order);
-            const selected = from !== undefined && s.cells[from] === s.orders[order]!.dish;
-            return play(serve(s, order, selected ? from : drop), el);
+            if (from !== undefined && isDish(s.cells[from])) return play(give(s, order, from), el, [], from);
+            return play(serve(s, order, drop), el);
         } else if (d.bag) {
             if (d.bag === 'panier' && from !== undefined) {
                 ui.drawer = undefined;
@@ -169,6 +174,7 @@ export function mount(root: HTMLElement, session: Session, locale: Locale, stora
             drag.moved = true;
             if (drag.from === undefined) return;
             drag.element.classList.add('dragging');
+            find('.ch-orders')?.classList.toggle('ch-offer', isDish(session.state.cells[drag.from]));
             drag.element.style.transform = `translate(${dx}px,${dy}px) scale(1.3)`;
             drag.over?.classList.remove('ch-over');
             drag.over = target(e);
