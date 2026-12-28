@@ -138,7 +138,7 @@ Keep the terrace coordinates in `positions.json` relative to the complete painti
 `scripts/check-precache.js` gzips every precached file of `dist/` and fails at 2,920,000 bytes. The 133 shared word
 pictures are precached at their best quality. The owner's decision of 29 November 2026 allows up to 3,000,000 bytes
 as needed, rounded up to 10 kB. The painted kitchen and terrace bring the total from 2,428,255 to
-2,911,515 bytes. All their pictures must be precached. The six puzzle scenes and path sign stay outside
+2,911,831 bytes. All their pictures must be precached. The six puzzle scenes and path sign stay outside
 the precache and under 60 kB each.
 Run `npm run build && npm run check:precache` when a change adds a game or an asset, and report the measured size.
 

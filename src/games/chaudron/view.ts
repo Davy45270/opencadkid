@@ -1,5 +1,5 @@
 import { characters } from '../../characters/model';
-import { available, complete, dishes, friends, HELP_AFTER, help, nameOf, nextStep, recipes, sackOf, works, type Event, type State, type Step } from '../../engines/chaudron';
+import { available, complete, dishes, friends, HELP_AFTER, help, isDish, nameOf, nextStep, recipes, sackOf, welcomes, works, type Event, type State, type Step } from '../../engines/chaudron';
 import type { Locale } from '../../shell/i18n';
 import { icon, svg } from '../../ui/svg';
 import { book, food, image, url } from './art';
@@ -134,8 +134,11 @@ export function gameView(s: State, locale: Locale, ui: Controls = {}, event?: Ev
     const lit = step?.kind === 'merge' ? [step.from, step.to] : step?.kind === 'serve' ? [step.cell] : [];
     // With another food in hand, a glowing target would lead to a different mix.
     const quiet = ui.cell !== undefined && !lit.includes(ui.cell);
+    const held = ui.cell === undefined ? null : s.cells[ui.cell];
+    // The help shows one thing at a time: a dish waiting for its friend keeps quiet meanwhile.
+    const asked = (id: string | null) => (!step || step.kind === 'serve') && s.orders.some(o => o.dish === id);
     const orders = s.orders.map(({ friend: id, dish }, i) => {
-        const ready = s.cells.some((c, at) => c === dish && !s.shut.includes(at));
+        const ready = isDish(held) ? welcomes(s, i, held) : s.cells.some((c, at) => c === dish && !s.shut.includes(at));
         const show = hint && (ui.guide === i || (ui.guide === undefined && i === 0 && s.misses >= HELP_AFTER));
         return `<button data-order="${i}" aria-label="${request(s, locale, i)}"${glow(ready)}>
             <span class="ch-guest">${friend(id)}${i === 0 ? pot : ''}</span>
@@ -149,12 +152,12 @@ export function gameView(s: State, locale: Locale, ui: Controls = {}, event?: Ev
         </header>
         <div class="ch-orders">${orders}${s.served ? '' : `<span class="ch-visitor">${friend('pandaroux')}</span>`}
             ${reaction(s, locale, event)}
-            ${event?.kind === 'served' ? `<span data-thanks>${friend(event.friend === 'panda' ? 'panda-fete' : event.friend)}♥</span>` : ''}
+            ${event?.kind === 'served' || event?.kind === 'gifted' ? `<span data-thanks>${friend(event.friend === 'panda' ? 'panda-fete' : event.friend)}♥</span>` : ''}
         </div>
         <div class="ch-board">${trim}${s.cells.map((id, i) => {
             const shut = s.shut.includes(i), merged = event?.kind === 'merged';
             return `<button data-cell="${i}" aria-label="${shut ? t.shut : id ? nameOf(id, locale) : t.empty}"
-                ${shut ? 'disabled' : `aria-pressed="${ui.cell === i}"`}${glow(!quiet && lit.includes(i))}${merged && event.at === i ? ' data-merged' : ''}>
+                ${shut ? 'disabled' : `aria-pressed="${ui.cell === i}"`}${glow(!quiet && (lit.includes(i) || (!shut && asked(id))))}${merged && event.at === i ? ' data-merged' : ''}>
                 ${shut ? image('volet') : id ? food(id) : ''}
                 ${merged && event.opened.includes(i) ? `<span data-opening>${image('volet')}</span>` : ''}</button>`;
         }).join('')}</div>

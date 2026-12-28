@@ -36,7 +36,7 @@ export type Event = { kind: 'refused' } | { kind: 'moved'; from: number; to: num
     | { kind: 'merged'; dish: string; at: number; fresh: boolean; arrived: string[]; opened: number[] }
     | { kind: 'placed'; item: string; at: number; tidied: string[] }
     | { kind: 'stored'; item: string } | { kind: 'tidied' }
-    | { kind: 'absent'; dish: string } | ({ kind: 'served'; cell: number } & Order)
+    | { kind: 'absent'; dish: string } | ({ kind: 'served' | 'gifted'; cell: number } & Order)
     | { kind: 'built' | 'restyled'; work: string; style: number };
 type Result = { state: State; event: Event };
 const refused = (state: State): Result => ({ state, event: { kind: 'refused' } });
@@ -154,6 +154,23 @@ function choose(state: State, slot: number): string {
     const fresh = choices.filter(d => !state.found.includes(d));
     const pool = fresh.length ? fresh : choices;
     return pool[Math.floor(makeRng(state.seed + state.served * 2 + slot)() * pool.length)]!;
+}
+
+export const isDish = (item?: string | null): boolean => !!item && byDish.has(item);
+
+/** Who to point at with this dish in hand: the friend who asked for it, or else everyone. */
+export const welcomes = (state: State, order: number, item?: string | null): boolean =>
+    isDish(item) && (state.orders[order]!.dish === item || !state.orders.some(o => o.dish === item));
+
+/** Any finished dish pleases any friend. Only the dish they asked for pays a coin and changes the order. */
+export function give(state: State, order: number, cell: number): Result {
+    const request = state.orders[order], dish = state.cells[cell];
+    if (!request || !dish || !isDish(dish) || !open(state, cell)) return refused(state);
+    if (dish === request.dish) return serve(state, order, cell);
+    const cells = [...state.cells], born = [...state.born];
+    cells[cell] = null;
+    born[cell] = 0;
+    return { state: { ...state, cells, born, misses: 0 }, event: { kind: 'gifted', dish, friend: request.friend, cell } };
 }
 
 export function serve(state: State, order: number, cell?: number): Result {
